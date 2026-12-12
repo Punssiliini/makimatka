@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Mäkimatka</title>
+<meta name="claude:search" content="Mäkimatka on kosketuksella ohjattava roguelike-mäkihyppypeli puhelimelle. Pelaaja hyppää maailmancupin kauden satiirisesti nimetyissä mäissä karsintoineen ja kahdella kierroksella, ohjaa lentoasentoa sormella ja valitsee telemark- tai tasajalka-alastulon näytön reunoista. Kisojen välissä kerätään kortteja ja Valmennuskeskuksessa ostetaan pysyviä päivityksiä. Deluxe Ski Jumpin henkinen talvinen sivukuva.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b2342">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--deep:#0b2342;--snow:#f4f8fc;--red:#e63946;--gold:#ffc53d;--ice:#9fd3ff;--ink:#f4f8fc;--mute:#a9bdd4;--good:#5ee08a;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.45 "Pixelify Sans",system-ui,monospace;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2,h3,.big{font-family:"Pixelify Sans",monospace;font-weight:700;line-height:1.05;margin:0}
+button{font:700 20px "Pixelify Sans",monospace;letter-spacing:.02em;border:0;padding:14px 28px;min-height:52px;background:var(--red);color:#fff;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.ghost{background:rgba(255,255,255,.12)}
+button:disabled{opacity:.4}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<style>
+/* pixel-art UI skin */
+.pill,.stats div,.steps li,.mod,.board div:not(.cut),.shop div,.judges div{background:rgba(14,39,71,.94);border:2px solid #3d6296;box-shadow:0 0 0 2px #061226,inset 0 2px 0 #1f4370;backdrop-filter:none;-webkit-backdrop-filter:none}
+.board div.me{background:#7a1e2a;border-color:#e63946}
+.mod{background:#3a2a10;border-color:#c89a2a}
+button{border:0;background:#e63946;box-shadow:inset -3px -4px 0 #a51f2b,inset 3px 3px 0 #ff8a92,0 0 0 3px #1a0a10,0 6px 0 3px #1a0a10;margin:3px 3px 9px;text-shadow:2px 2px 0 #7a1420;letter-spacing:.04em}
+button:active{transform:translateY(3px);box-shadow:inset -3px -4px 0 #a51f2b,inset 3px 3px 0 #ff8a92,0 0 0 3px #1a0a10,0 3px 0 3px #1a0a10}
+button.ghost{background:#1f4370;box-shadow:inset -3px -4px 0 #0e2747,inset 3px 3px 0 #4f78b0,0 0 0 3px #061226,0 6px 0 3px #061226;text-shadow:2px 2px 0 #061226}
+.card{text-shadow:none;-webkit-font-smoothing:antialiased;border:0;box-shadow:inset -3px -4px 0 #b9cde6,0 0 0 3px #061226,0 6px 0 3px #061226}
+.card.r3{box-shadow:inset -3px -4px 0 #160a20,0 0 0 3px #061226,0 6px 0 3px #061226}
+.card .ic{box-shadow:inset -2px -2px 0 rgba(0,0,0,.3),inset 2px 2px 0 rgba(255,255,255,.25)}
+.scr{background:linear-gradient(180deg,rgba(8,24,48,0),rgba(8,24,48,.35) 28%,rgba(8,24,48,.88) 60%)}
+#tTitle{text-shadow:4px 4px 0 #061226,8px 8px 0 rgba(6,18,38,.45)}
+h2{text-shadow:3px 3px 0 #061226}
+.kick{text-shadow:2px 2px 0 #061226}
+#hint,#flash{text-shadow:2px 2px 0 #061226,4px 4px 0 rgba(0,0,0,.35)}
+.steps li b{box-shadow:inset -2px -2px 0 #b9cde6}
+.perks span{background:#1f4370;border:2px solid #3d6296}
+.perks span.c{background:#3a1e5a;border-color:#8a3ffc}
+.cc{background:#3d6296}
+.pad{border-radius:50%;border-width:3px;box-shadow:0 0 0 2px #061226,inset 0 3px 0 rgba(255,255,255,.12)}
+.maine{text-shadow:3px 3px 0 #061226}
+#gauge,.zone{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);display:none}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pill{background:rgba(6,20,40,.62);padding:6px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#hName{font:700 19px/1.05 "Pixelify Sans",monospace}
+#hSub{font-size:12px;color:var(--mute)}
+#hearts{display:flex;gap:3px;justify-content:flex-end}
+#hearts svg{width:18px;height:18px}
+#hRound{font:700 14px "Pixelify Sans",monospace;text-align:right;color:var(--gold)}
+#hLead{font-size:12px;text-align:right;color:var(--mute);max-width:150px}
+#wind{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font:700 16px "Pixelify Sans",monospace}
+#wind svg{width:24px;height:15px}
+#req{margin-top:4px;font:700 14px "Pixelify Sans",monospace}
+#timer{font:700 14px "Pixelify Sans",monospace;color:var(--mute);margin-top:4px}
+#hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);text-align:center;font:700 23px/1.15 "Pixelify Sans",monospace;text-shadow:0 2px 10px rgba(0,0,0,.6);padding:0 14%}
+#flash{position:absolute;left:0;right:0;top:60%;text-align:center;font:700 36px "Pixelify Sans",monospace;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+.zone{position:absolute;display:none;align-items:center;justify-content:center;font:700 15px "Pixelify Sans",monospace;letter-spacing:.04em;opacity:.45;transition:background .2s,opacity .2s;border:2px dashed rgba(255,255,255,.35)}
+#zTel{right:calc(env(safe-area-inset-right) + 8px);top:34%;bottom:calc(env(safe-area-inset-bottom) + 190px);width:min(30%,130px);background:rgba(94,224,138,.18)}
+#zTwo{left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(34%,150px);height:min(22%,150px);background:rgba(159,211,255,.18)}
+.zone.hot{opacity:1!important;border-style:solid}
+#zTel.hot{background:rgba(94,224,138,.5)}
+#zTwo.hot{background:rgba(159,211,255,.5)}
+.pad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(11,35,66,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:#fff;font:700 12px "Pixelify Sans",monospace;text-shadow:0 1px 4px rgba(0,0,0,.5);transition:background .12s,opacity .2s,transform .12s;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.pad svg{width:24px;height:24px}
+#padL{left:calc(env(safe-area-inset-left) + 22px)}#padR{right:calc(env(safe-area-inset-right) + 22px)}
+.pad.dim{opacity:.4}.pad.tap{background:rgba(255,197,61,.7);transform:scale(.9)}
+.pad.hot{background:rgba(94,224,138,.6);border-color:#5ee08a}
+#stick{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 26px);width:140px;height:140px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.08),rgba(255,255,255,.2));border:2px solid rgba(255,255,255,.45);display:none;transition:opacity .2s}
+#stick.dim{opacity:.45}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#f4f8fc;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#knob.on{background:#ffc53d}
+#stick b{position:absolute;left:0;right:0;text-align:center;font:700 11px "Pixelify Sans",monospace;color:#fff;text-shadow:0 1px 4px #000}
+#gauge{position:absolute;left:calc(env(safe-area-inset-left) + 14px);top:30%;width:20px;height:32%;background:linear-gradient(#ff6b6b,#ffc53d 25%,#5ee08a 42%,#5ee08a 58%,#ffc53d 75%,#ff6b6b);opacity:.92;display:none}
+#gauge i{position:absolute;left:-6px;right:-6px;height:6px;background:#fff;box-shadow:0 0 0 2px #0b2342;top:50%}
+#gauge i.frz{background:#9fd3ff}
+#gauge b{position:absolute;left:28px;font:700 12px "Pixelify Sans",monospace;color:#fff;white-space:nowrap;text-shadow:0 1px 4px #000}
+#speed{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:50%;font:700 22px "Pixelify Sans",monospace;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+</style>
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="zone" id="zTwo">TASAJALKA</div>
+  <div class="zone" id="zTel">TELE&shy;MARK</div>
+  <div class="pad" id="padL"><svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>taakse</div>
+  <div class="pad" id="padR"><svg viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>eteen</div>
+  <div id="stick"><b style="top:6px">eteen</b><b style="bottom:6px">taakse</b><div id="knob"></div></div>
+  <div class="row">
+    <div class="pill"><div id="hName"></div><div id="hSub"></div><div id="wind"></div><div id="req"></div><div id="timer"></div></div>
+    <div class="pill"><div id="hearts"></div><div id="hRound"></div><div id="hLead"></div></div>
+  </div>
+  <div id="gauge"><b style="top:-2px">eteen</b><b style="bottom:-2px">taakse</b><i></i></div>
+  <div id="speed"></div>
+  <div id="flash"></div>
+  <div id="hint"></div>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 22px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 18px);background:linear-gradient(180deg,rgba(8,26,50,.6),rgba(8,26,50,.94) 50%)}
+.scr.on{display:block}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:100%;justify-content:center}
+.kick{font:700 15px "Pixelify Sans",monospace;color:var(--ice)}
+#tTitle{font-size:clamp(56px,16vw,88px);letter-spacing:-.01em}
+#tTitle span{color:var(--red)}
+.steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;background:rgba(255,255,255,.07);padding:8px 12px;font-size:14.5px;line-height:1.35}
+.steps li b{display:grid;place-items:center;width:32px;height:32px;background:var(--snow);color:var(--deep);font:700 16px "Pixelify Sans",monospace}
+.muted{color:var(--mute);font-size:14px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:rgba(255,255,255,.08);padding:9px 6px;text-align:center}
+.stats b{display:block;font:700 24px/1.1 "Pixelify Sans",monospace}
+.stats span{font-size:12px;color:var(--mute)}
+.mod{background:rgba(255,197,61,.14);padding:10px 12px}
+.mod h3{font-size:19px;color:var(--gold)}
+.perks{display:flex;flex-wrap:wrap;gap:6px}
+.perks span{font-size:13px;background:rgba(255,255,255,.1);padding:3px 10px}
+.perks span.c{background:rgba(180,90,255,.28)}
+.btns{display:grid;gap:10px}
+.cc{display:inline-block;font:700 11px "Pixelify Sans",monospace;background:rgba(255,255,255,.16);padding:1px 5px;margin-left:6px;vertical-align:2px}
+</style>
+<section class="scr on" id="sTitle"><div class="wrap">
+  <div class="kick">Roguelike-mäkihyppy · Maailmancup</div>
+  <h1 id="tTitle">MÄKI<span>MATKA</span></h1>
+  <p class="muted">14 kisaa: Suomen kiertue, MM-kisat, Mäkiviikko, lentomäki ja huipennuksena olympialaiset. Jokaisessa kisassa on tähtitavoite: tähdet = (pisteet + bonukset) × kerroin. Tavoitteet kasvavat kisa kisalta, joten tarvitset kortteja, joiden kertoimet kasautuvat. Kolme sydäntä. Kaatuminen, putoaminen karsinnassa tai jääminen toiselta kierrokselta vie sydämen.</p>
+  <ul class="steps">
+    <li><b>1</b><span><strong>Napauta</strong>, kun tuuli on hyvä. Sitten lähdet liikkeelle.</span></li>
+    <li><b>2</b><span><strong>Napauta juuri ennen nokkaa</strong>, niin ponnistat.</span></li>
+    <li><b>3</b><span><strong>Naputtele alakulmia</strong> ja katso hyppääjää: oikea kulma kallistaa eteen, vasen taakse. Lentojälki kertoo asennon: vihreä on hyvä, keltainen vino ja punainen huono. Taakse nojatessa suksien kärjet nousevat, eteen nojatessa ne painuvat. Huono asento ei kaada, mutta hyppy lyhenee: hyppääjä vajoaa nopeammin. Jos kädet alkavat huitoa, asento on karkaamassa.</span></li>
+    <li><b>4</b><span><strong>Paina molempia kulmia yhtä aikaa</strong>, niin teet alastulon. Ajoissa painettuna tulee telemark. Myöhään painettuna tai yli TM-rajan tulee tasajalka, josta saa vähemmän pisteitä.</span></li>
+  </ul>
+  <div class="stats" id="tStats"></div>
+  <div class="btns"><button id="bStart">Ura: uusi kausi</button><button class="ghost" id="bPrac">Harjoittelu</button><button class="ghost" id="bShop">Valmennuskeskus</button></div>
+</div></section>
+
+<section class="scr" id="sIntro"><div class="wrap">
+  <div class="kick" id="iKick"></div>
+  <h2 id="iName" style="font-size:clamp(40px,11vw,60px)"></h2>
+  <div class="muted" id="iHill" style="margin-top:-6px"></div>
+  <div class="stats" id="iStats"></div>
+  <div class="mod" id="iMod"></div>
+  <div class="perks" id="iPerks"></div>
+  <button id="bJump"></button>
+</div></section>
+
+<style>
+.dist{font-size:clamp(60px,18vw,92px);text-align:center}
+.verdict{text-align:center;font:700 21px "Pixelify Sans",monospace}
+.judges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.judges div{background:rgba(255,255,255,.09);text-align:center;padding:6px 0;font:700 19px "Pixelify Sans",monospace}
+.judges div.x{opacity:.4;text-decoration:line-through}
+.judges small{display:block;font:400 10px "Pixelify Sans",monospace;color:var(--mute)}
+.board{display:grid;gap:3px;font-size:14.5px}
+.board div{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;align-items:center;background:rgba(255,255,255,.06);padding:5px 10px}
+.board div.me{background:rgba(230,57,70,.35);font-weight:600}
+.board div.cut{background:none;padding:0 10px;color:var(--mute);font-size:12px;display:block;text-align:center}
+.board i{font-style:normal;font:700 16px "Pixelify Sans",monospace;text-align:right}
+.board em{font-style:normal;color:var(--mute);font-size:13px;text-align:right}
+.board span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board h3{font-size:16px;color:var(--ice);margin:8px 0 2px}
+</style>
+<style>
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hb{display:grid;gap:1px;text-align:left;padding:9px 11px;min-height:0;margin:0;background:rgba(14,39,71,.94);box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;text-shadow:none;font:500 13px "Pixelify Sans",monospace;letter-spacing:0;color:#f4f8fc}
+.hb b{font-size:16px}.hb span{color:#a9bdd4}.hb em{font-style:normal;color:#9fd3ff;font-size:12px}
+.hb.on{background:#7a1e2a;box-shadow:0 0 0 2px #ffc53d,0 0 0 4px #061226}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;min-height:40px;margin:0;font:500 14px "Pixelify Sans",monospace;letter-spacing:0;background:#1f4370;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;text-shadow:none}
+.chip.on{background:#3a2a10;box-shadow:0 0 0 2px #ffc53d,0 0 0 4px #061226;color:#ffc53d}
+</style>
+<section class="scr" id="sPrac"><div class="wrap">
+  <div class="kick">Vapaa harjoittelu</div>
+  <h2 style="font-size:40px">Harjoittelu</h2>
+  <div class="kick" style="color:#f4f8fc">Mäki</div>
+  <div class="hgrid" id="pHills"></div>
+  <div class="kick" style="color:#f4f8fc">Olosuhteet</div>
+  <div class="chips" id="pMods"></div>
+  <p class="muted" id="pInfo"></p>
+  <div class="btns"><button id="bPracGo">Mäkeen</button><button class="ghost" id="bPracBack">Takaisin</button></div>
+</div></section>
+<section class="scr" id="sResult"><div class="wrap">
+  <div class="kick" id="rKick" style="text-align:center"></div>
+  <div class="dist big" id="rDist"></div>
+  <div class="verdict" id="rVerdict"></div>
+  <div class="judges" id="rJudges"></div>
+  <div class="board" id="rBoard"></div>
+  <button id="bNext"></button>
+  <button class="ghost" id="bNext2" style="display:none"></button>
+</div></section>
+
+<style>
+#mapCv,#ceCv{width:100%;image-rendering:pixelated;box-shadow:0 0 0 3px #3d6296,0 0 0 6px #061226;display:block}
+#mapCv{aspect-ratio:200/300;max-height:56vh;object-fit:contain;background:#1e4a86}
+#ceCv{aspect-ratio:200/150}
+#ceBoard div{grid-template-columns:62px minmax(0,1fr) auto auto}
+#jOv{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 12px calc(env(safe-area-inset-bottom) + 42px);background:linear-gradient(180deg,rgba(6,18,38,0) 35%,rgba(6,18,38,.8));z-index:5}
+#jDist{font:700 58px/1 "Pixelify Sans",monospace;text-shadow:4px 4px 0 #061226}
+#jCards{display:flex;gap:7px;min-height:96px;align-items:flex-start}
+.jc{width:54px;padding:7px 0 5px;text-align:center;background:#f4f8fc;color:#0b2342;font:700 21px "Pixelify Sans",monospace;box-shadow:inset -3px -3px 0 #b9cde6,0 0 0 2px #0e2747,0 0 0 4px #061226;transform:translateY(90px);opacity:0;transition:transform .38s cubic-bezier(.3,1.7,.5,1),opacity .15s}
+.jc::after{content:"";display:block;width:4px;height:22px;background:#7a4a2a;margin:5px auto -30px;box-shadow:1px 0 0 #4a2a1a}
+.jc small{display:block;font-size:10px;color:#56688a}
+.jc.up{transform:none;opacity:1}.jc.x{opacity:.45}.jc.x b{text-decoration:line-through}
+.jfall{font:700 30px "Pixelify Sans",monospace;color:#ff6b6b;text-shadow:3px 3px 0 #061226}
+#jSum{font:700 20px "Pixelify Sans",monospace;color:#ffc53d;text-shadow:2px 2px 0 #061226;opacity:0;transition:opacity .3s}
+#jLines{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:20px}
+.jl{font:500 15px "Pixelify Sans",monospace;color:#f4f8fc;text-shadow:2px 2px 0 #061226;animation:jpop .3s ease-out}
+.jl b{font-weight:700}.jl.jc2 b{color:#9fd3ff}.jl.jm b{color:#ff6b8a;font-size:18px}.jl.base b{color:#ffffff}
+.jl.fin{font:700 32px "Pixelify Sans",monospace;color:#ffc53d;text-shadow:3px 3px 0 #061226;animation:jpop2 .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes jpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes jpop2{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.jc{transition:none}.jl,.jl.fin{animation:none}}
+</style>
+<div id="jOv"><div id="jDist"></div><div id="jCards"></div><div id="jSum"></div><div id="jLines"></div></div>
+<section class="scr" id="sMap"><div class="wrap">
+  <div class="kick" id="mKick"></div>
+  <h2 id="mTitle" style="font-size:clamp(34px,10vw,48px)"></h2>
+  <canvas id="mapCv" width="200" height="300"></canvas>
+  <div class="muted" id="mInfo" style="color:#f4f8fc"></div>
+  <button id="bMapGo">Kisapaikalle</button>
+</div></section>
+<section class="scr" id="sCere"><div class="wrap">
+  <div class="kick" id="ceKick"></div>
+  <h2 id="ceTitle" style="font-size:clamp(36px,11vw,54px);color:#ffc53d"></h2>
+  <canvas id="ceCv" width="200" height="150"></canvas>
+  <div class="board" id="ceBoard"></div>
+  <button id="bCere">Jatka</button>
+</div></section>
+<section class="scr" id="sComp"><div class="wrap">
+  <div class="kick" id="cKick"></div>
+  <h2 id="cTitle" style="font-size:clamp(36px,10vw,52px)"></h2>
+  <div class="verdict" id="cVerdict" style="text-align:left"></div>
+  <div class="stats" id="cStats"></div>
+  <div class="board" id="cBoard"></div>
+  <button id="bComp"></button>
+</div></section>
+
+<style>
+.cards{display:grid;gap:12px}
+.card{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;text-align:left;background:#f4f8fc;color:#0b2342;padding:13px 15px;min-height:86px;font:inherit;letter-spacing:0}
+.card .ic{width:52px;height:52px;display:grid;place-items:center;color:#fff}
+.card .ic svg{width:30px;height:30px}
+.card h3{font-size:21px}
+.card p{margin:2px 0 0;font-size:14px;line-height:1.35;color:#3a4d66}
+.card small{font:700 12px "Pixelify Sans",monospace;color:#7a8aa0}
+.card.r1 .ic{background:#2b6cb0}.card.r2 .ic{background:#d69e2e}.card.r3{background:#2a1838;color:#f4e9ff}.card.r3 p{color:#cdb6e6}.card.r3 small{color:#b28ad6}.card.r3 .ic{background:#8a3ffc}
+</style>
+<section class="scr" id="sCards"><div class="wrap">
+  <div class="kick" id="kCards">Kisojen välissä</div>
+  <h2 style="font-size:38px">Valitse kortti</h2>
+  <div class="cards" id="cList"></div>
+</div></section>
+
+<style>
+.shop{display:grid;gap:8px}
+.shop div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(255,255,255,.07);padding:10px 12px}
+.shop h3{font-size:18px}
+.shop p{margin:0;font-size:13px;color:var(--mute);line-height:1.3}
+.shop button{min-height:44px;padding:8px 14px;font-size:17px;min-width:86px}
+.shop .done{font:700 15px "Pixelify Sans",monospace;color:var(--good);padding:0 8px}
+.maine{font:700 30px "Pixelify Sans",monospace;color:var(--gold)}
+</style>
+<section class="scr" id="sShop"><div class="wrap">
+  <div class="kick">Pysyvät päivitykset</div>
+  <h2 style="font-size:40px">Valmennuskeskus</h2>
+  <div class="maine" id="shMaine"></div>
+  <p class="muted">Mainetta kertyy kauden lopussa maailmancupin pisteistä, voitoista ja palkintopalleista. Päivitykset ovat voimassa jokaisella kaudella, ja avatut kortit tulevat mukaan korttivalintoihin.</p>
+  <div class="shop" id="shList"></div>
+  <button class="ghost" id="bShopBack">Takaisin</button>
+</div></section>
+
+<section class="scr" id="sEnd"><div class="wrap">
+  <div class="kick" id="eKick"></div>
+  <h2 id="eTitle" style="font-size:clamp(40px,11vw,60px)"></h2>
+  <div class="stats" id="eStats"></div>
+  <div class="board" id="eBoard"></div>
+  <div class="perks" id="ePerks"></div>
+  <div class="btns"><button id="bEShop">Valmennuskeskus</button><button class="ghost" id="bAgain">Päävalikko</button></div>
+</div></section>
+
+<script>
+// Shared physics for the ski jump game (also used by node tuning)
+const G = 9.81, DT = 1 / 120;
+const RAD = Math.PI / 180;
+function smooth(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+function buildHill(K, HS) {
+  const v0 = (21.5 + 0.04 * K) * 1.05;
+  const beta = (K >= 170 ? 35 : 34.5) * RAD;
+  const h0 = 0.035 * K + 1;
+  const tableAng = (K >= 170 ? 11 : 10.5) * RAD;
+  // landing profile
+  const step = 0.5, n = Math.ceil(2.2 * K / step);
+  const hx = [], hy = [], hs = [];
+  let x = 0, y = -h0, s = 0;
+  for (let i = 0; i <= n; i++) {
+    hx.push(x); hy.push(y); hs.push(s);
+    const ang = beta * smooth(-0.05 * K, 0.28 * K, x) * (1 - smooth(HS * 0.98, HS * 1.45, x));
+    const dx = step, dy = -Math.tan(ang) * step;
+    x += dx; y += dy; s += Math.hypot(dx, dy);
+  }
+  // inrun (built backwards from edge)
+  const tableLen = 7, trans = 0.22 * K, total = 0.62 * K + 20;
+  const ix = [], iy = [];
+  let bx = 0, by = 0;
+  for (let sb = 0; sb <= total; sb += 0.5) {
+    ix.push(bx); iy.push(by);
+    let ang = tableAng;
+    if (sb > tableLen) ang = tableAng + (beta + 2 * RAD - tableAng) * smooth(tableLen, tableLen + trans, sb);
+    bx -= Math.cos(ang) * 0.5; by += Math.sin(ang) * 0.5;
+  }
+  ix.reverse(); iy.reverse();
+  return { K, HS, v0, beta, h0, tableAng, hx, hy, hs, step, ix, iy, inLen: total, tableLen, liftScale: 1 };
+}
+
+function hillY(h, x) {
+  if (x <= 0) return h.hy[0];
+  const i = Math.min(h.hx.length - 2, Math.floor(x / h.step));
+  const t = (x - h.hx[i]) / h.step;
+  return h.hy[i] + (h.hy[i + 1] - h.hy[i]) * t;
+}
+function hillS(h, x) {
+  const i = Math.max(0, Math.min(h.hx.length - 2, Math.floor(x / h.step)));
+  const t = (x - h.hx[i]) / h.step;
+  return h.hs[i] + (h.hs[i + 1] - h.hs[i]) * t;
+}
+function hillAng(h, x) { return Math.atan2(hillY(h, x - 0.5) - hillY(h, x + 0.5), 1); }
+
+const KD = 0.0060, KL = 0.0050;
+// state: {x,y,vx,vy}; mods: {lift, drag, wind, landing}
+function stepFlight(h, st, p, mods, dt = DT) {
+  const rvx = st.vx - mods.wind, rvy = st.vy;
+  const sp = Math.hypot(rvx, rvy);
+  let lm = h.liftScale * mods.lift * (1 - 0.4 * p * p);
+  let dm = mods.drag * (1 + 0.7 * p * p);
+  if (mods.landing) { lm *= mods.landing; dm *= 1.15; }
+  // lift ramps in during first 0.4s (opening V)
+  const ramp = Math.min(1, 0.35 + st.t / 0.8);
+  lm *= ramp;
+  const ax = -KD * dm * sp * rvx + KL * lm * sp * (-rvy);
+  const ay = -G - KD * dm * sp * rvy + KL * lm * sp * rvx;
+  st.vx += ax * dt; st.vy += ay * dt;
+  st.x += st.vx * dt; st.y += st.vy * dt; st.t += dt;
+}
+
+function takeoff(h, q, speedMul, powerMul) {
+  const v = h.v0 * speedMul * (0.985 + 0.015 * q);
+  const J = 3.0 * powerMul * (0.25 + 0.75 * q);
+  const a = h.tableAng;
+  return { x: 0, y: 0.05, vx: v * Math.cos(a) + J * Math.sin(a), vy: -v * Math.sin(a) + J * Math.cos(a), t: 0 };
+}
+
+function simulate(h, q, pFn, mods, speedMul = 1, powerMul = 1) {
+  const st = takeoff(h, q, speedMul, powerMul);
+  for (let i = 0; i < 4000; i++) {
+    stepFlight(h, st, pFn(st.t), mods);
+    if (st.y <= hillY(h, st.x)) break;
+  }
+  const ang = hillAng(h, st.x);
+  const nx = Math.sin(ang), ny = Math.cos(ang);
+  const vn = Math.abs(st.vx * nx + st.vy * ny);
+  return { d: hillS(h, st.x), vn, t: st.t, x: st.x };
+}
+
+function calibrate(h) {
+  let lo = 0.1, hi = 4;
+  for (let k = 0; k < 40; k++) {
+    h.liftScale = (lo + hi) / 2;
+    const r = simulate(h, 1, () => 0, { lift: 1, drag: 1, wind: 0 });
+    if (r.d < h.HS) lo = h.liftScale; else hi = h.liftScale;
+  }
+  return h;
+}
+
+if (typeof module !== 'undefined') module.exports = { buildHill, calibrate, simulate, hillY, hillS, hillAng };
+
+{
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener('resize', resize); resize();
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 1.22;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const f1 = v => v.toFixed(1);
+
+// ---------- Season content ----------
+const EVENTS = { sk: { n: 'Suomen kiertue', len: 3 }, mv: { n: 'Mäkiviikko', len: 4 }, mm: { n: 'MM-kisat', big: true }, ol: { n: 'Olympialaiset', big: true } };
+const COMPS = [
+  { city: 'Kuusamaa', hill: 'Rukkatunturi', c: 'FIN', land: 'Suomi', K: 120, HS: 142, sky: 'night', ev: 'sk', en: 1, mx: 150, my: 38, ramp: 'steel' },
+  { city: 'Kuoppio', hill: 'Puijomäki', c: 'FIN', land: 'Suomi', K: 120, HS: 130, sky: 'overcast', ev: 'sk', en: 2, mx: 142, my: 74, ramp: 'concrete' },
+  { city: 'Hollola', hill: 'Hollolan suurmäki', c: 'FIN', land: 'Suomi', K: 116, HS: 130, sky: 'golden', ev: 'sk', en: 3, mx: 130, my: 100, ramp: 'concrete' },
+  { city: 'Lillehamari', hill: 'Lysgårdsbakkelse', c: 'NOR', land: 'Norja', K: 123, HS: 140, sky: 'clear', mx: 72, my: 66, ramp: 'ground' },
+  { city: 'Faaluni', hill: 'Lugnetin lakeus', c: 'SWE', land: 'Ruotsi', K: 120, HS: 132, sky: 'dusk', ev: 'mm', mx: 92, my: 92, ramp: 'steel' },
+  { city: 'Sappooro', hill: 'Ookurayama-mäki', c: 'JPN', land: 'Japani', K: 123, HS: 137, sky: 'dawn', mx: 189, my: 137, ramp: 'ground' },
+  { city: 'Enkelinperä', hill: 'Titlis-Pitlis', c: 'SUI', land: 'Sveitsi', K: 125, HS: 140, sky: 'day', mx: 76, my: 228, ramp: 'wood' },
+  { city: 'Oberstorppa', hill: 'Schattenpörg', c: 'GER', land: 'Saksa', K: 120, HS: 137, sky: 'night', ev: 'mv', en: 1, mx: 94, my: 212, ramp: 'ground' },
+  { city: 'Karmis-Parttenkinker', hill: 'Olympiaschantsi', c: 'GER', land: 'Saksa', K: 125, HS: 142, sky: 'clear', ev: 'mv', en: 2, mx: 108, my: 206, ramp: 'modern' },
+  { city: 'Inssibrykki', hill: 'Pergiseli', c: 'AUT', land: 'Itävalta', K: 120, HS: 128, sky: 'night', ev: 'mv', en: 3, mx: 122, my: 214, ramp: 'modern' },
+  { city: 'Pispanhofen', hill: 'Pauli Ausserleitneri', c: 'AUT', land: 'Itävalta', K: 125, HS: 142, sky: 'night', ev: 'mv', en: 4, mx: 136, my: 206, ramp: 'wood' },
+  { city: 'Sakkopane', hill: 'Wielka Kroketti', c: 'POL', land: 'Puola', K: 125, HS: 140, sky: 'day', mx: 152, my: 176, ramp: 'wood' },
+  { city: 'Plänikkä', hill: 'Lentsikka (lentomäki)', c: 'SLO', land: 'Slovenia', K: 200, HS: 240, sky: 'golden', mx: 132, my: 236, ramp: 'ground' },
+  { city: 'Pretassi', hill: 'Olympiamäki', c: 'ITA', land: 'Italia', K: 128, HS: 143, sky: 'night', ev: 'ol', final: true, mx: 112, my: 258, ramp: 'concrete' }
+];
+const RIVALS = [
+  ['Takanoku Funaki', 'JPN', .95], ['Kazuyosi Okabe', 'JPN', .82], ['Noriaki Kasaii', 'JPN', .86], ['Masahiko Haradaa', 'JPN', .78],
+  ['Janne Ahopää', 'FIN', .97], ['Matti Hautamakkara', 'FIN', .9], ['Jani Soinninen', 'FIN', .84], ['Ari-Pekka Nikkala', 'FIN', .8],
+  ['Toni Niemelin', 'FIN', .76], ['Risto Jussilainen', 'FIN', .7], ['Kalle Keiturinen', 'FIN', .72], ['Tami Kiurula', 'FIN', .69],
+  ['Adam Małyszek', 'POL', .98], ['Robert Matejka', 'POL', .72], ['Stefan Hulaa', 'POL', .74],
+  ['Sven Hannawaldo', 'GER', .96], ['Martin Schmidtt', 'GER', .93], ['Jens Weissvlog', 'GER', .85], ['Dieter Thomas', 'GER', .8],
+  ['Michael Uhrmanni', 'GER', .78], ['Michael Neumayeri', 'GER', .76],
+  ['Andreas Goldburger', 'AUT', .92], ['Thomas Morgenstörn', 'AUT', .94], ['Gregor Schlierensauer', 'AUT', .97],
+  ['Andreas Vidhölzli', 'AUT', .84], ['Martin Höllvarth', 'AUT', .83], ['Wolfgang Loitzli', 'AUT', .75],
+  ['Primož Peterkka', 'SLO', .9], ['Robert Kranjetz', 'SLO', .85], ['Jernej Damjanovski', 'SLO', .77],
+  ['Simon Ammaan', 'SUI', .95], ['Andreas Küttelini', 'SUI', .8],
+  ['Espen Bredesenn', 'NOR', .85], ['Roar Ljökelsöy', 'NOR', .9], ['Anders Jakobsenn', 'NOR', .89], ['Lasse Ottesenn', 'NOR', .74],
+  ['Jakub Jandaa', 'CZE', .86], ['Roman Koudelkka', 'CZE', .8], ['Dmitri Vassiljevski', 'RUS', .8], ['Alan Alborni', 'USA', .7]
+].map(([n, c, s]) => ({ n, c, s }));
+const WCP = [100, 80, 60, 50, 45, 40, 36, 32, 29, 26, 24, 22, 20, 18, 16, 15, 14, 13, 12, 11];
+const ME = 'Sinä';
+
+const MODS = {
+  calm: { n: 'Tasaiset olosuhteet', d: 'Ei yllätyksiä. Nauti.' },
+  gusty: { n: 'Puuskittainen', d: 'Tuuli heittelee, ja tasapaino horjuu 40 % helpommin.' },
+  tail: { n: 'Myötätuuli', d: 'Tuuli puhaltaa keskimäärin selästä. Odota hyvää hetkeä.' },
+  head: { n: 'Vastatuuli', d: 'Kantava tuuli kaikille. Kärki lentää pitkälle.' },
+  ice: { n: 'Jäinen latu', d: 'Vauhtia 2,5 % enemmän, ponnistusikkuna 25 % kapeampi.' },
+  snow: { n: 'Lumisade', d: 'Latu on hidas: vauhtia 2 % vähemmän.' },
+  fog: { n: 'Sumu', d: 'Tuulimittari ei näy. Hyppää tunteella.' },
+  crowd: { n: 'Täysi katsomo', d: 'Yleisö kantaa: tuomarit antavat sinulle +0,5.' }
+};
+const ICONS = {
+  ski: '<path d="M3 20 L21 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M5 22 L22 11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".6"/>',
+  eye: '<circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.2" fill="none"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+  wing: '<path d="M2 16 C8 6 16 4 22 4 C18 9 14 14 4 18 Z" fill="currentColor"/>',
+  helm: '<path d="M4 16 C4 8 9 4 14 4 C19 4 21 9 21 13 L13 13 L12 16 Z" fill="currentColor"/>',
+  calm: '<path d="M3 12 H21 M6 7 H18 M6 17 H18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  land: '<path d="M4 20 L20 20 M8 20 L11 10 L14 20 M11 10 L11 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
+  spring: '<path d="M6 20 L18 17 L6 14 L18 11 L6 8 L18 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+  heart: '<path d="M12 21 C5 15 2 12 2 8 A5 5 0 0 1 12 6 A5 5 0 0 1 22 8 C22 12 19 15 12 21 Z" fill="currentColor"/>',
+  wind: '<path d="M3 9 H15 A3 3 0 1 0 12 6 M3 14 H19 A3 3 0 1 1 16 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/>',
+  star: '<path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21 L12 17 L5.5 21 L7.5 14 L2 9.5 L9 9 Z" fill="currentColor"/>',
+  crown: '<path d="M3 18 L5 7 L10 12 L12 5 L14 12 L19 7 L21 18 Z" fill="currentColor"/>',
+  shield: '<path d="M12 2 L20 5 V11 C20 16 16 20 12 22 C8 20 4 16 4 11 V5 Z" fill="currentColor"/>',
+  clock: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M12 7 V12 L16 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+  skull: '<path d="M12 3 C7 3 4 6.5 4 11 C4 14 6 15.5 7 16 V20 H17 V16 C18 15.5 20 14 20 11 C20 6.5 17 3 12 3 Z" fill="currentColor"/><circle cx="9" cy="11" r="2" fill="#2a1838"/><circle cx="15" cy="11" r="2" fill="#2a1838"/>'
+};
+// lock: price in Maine to unlock in the shop (0 = available from start)
+const PERKS = [
+  { id: 'vaha', n: 'Fluorivaha', d: 'Vauhtia +1,5 %.', r: 1, ic: 'ski', f: s => s.speed += .015 },
+  { id: 'pon', n: 'Räjähtävä ponnistus', d: 'Ponnistusvoima +15 %.', r: 1, ic: 'spring', f: s => s.power += .15 },
+  { id: 'ajo', n: 'Tarkka silmä', d: 'Ponnistusikkuna 50 % leveämpi.', r: 1, ic: 'eye', f: s => s.window *= 1.5 },
+  { id: 'puku', n: 'Liitopuku', d: 'Kantovoima +3 %.', r: 1, ic: 'wing', f: s => s.lift += .03 },
+  { id: 'kyp', n: 'Virtaviivakypärä', d: 'Ilmanvastus −4 %.', r: 1, ic: 'helm', f: s => s.drag -= .04 },
+  { id: 'her', n: 'Rautaiset hermot', d: 'Tasapaino horjuu 25 % hitaammin.', r: 1, ic: 'calm', f: s => s.instab *= .75 },
+  { id: 'tel', n: 'Telemark-taituri', d: 'Telemarkin raja +6 % K, telemarkin tyyli +0,5.', r: 1, ic: 'land', f: s => { s.telTol += .06; s.telStyle += .5; } },
+  { id: 'vai', n: 'Iskunvaimentimet', d: 'Kestät 20 % kovemman alastulon ja 4 % pidemmän hypyn.', r: 1, ic: 'shield', f: s => { s.crashThr *= 1.2; s.farTol += .04; } },
+  { id: 'syd', n: 'Varasydän', d: '+1 sydän (enintään 5).', r: 1, ic: 'heart', max: 2, f: s => { s.maxHearts = Math.min(5, s.maxHearts + 1); s.hearts = Math.min(s.maxHearts, s.hearts + 1); } },
+  { id: 'jaa', n: 'Jäätynyt hetki', d: 'Kun päästät irti, asento pysyy 1,0 s eikä 0,5 s.', r: 1, ic: 'clock', f: s => s.freeze = 1.0, max: 1 },
+  { id: 'suo', n: 'Tuomarien suosikki', d: 'Jokainen tuomari antaa +1 pisteen.', r: 2, ic: 'star', f: s => s.style += 1, max: 2 },
+  { id: 'tuu', n: 'Tuulensieppaaja', d: 'Vastatuuli kantaa 50 % enemmän, myötätuuli haittaa puolet vähemmän.', r: 2, ic: 'wind', f: s => s.windKeeper = true, max: 1 },
+  { id: 'kul', n: 'Kultainen kypärä', d: 'Kaikki pisteesi +6 %.', r: 2, ic: 'crown', f: s => s.pts += .06, lock: 60 },
+  { id: 'pel', n: 'Suojelusenkeli', d: 'Seuraava kaatuminen muuttuu horjahdukseksi.', r: 2, ic: 'shield', f: s => s.saves++, max: 3 },
+  { id: 'vet', n: 'Ikuinen veteraani', d: 'Jokaisen kisan jälkeen kantovoima +1 % loppukauden ajan.', r: 2, ic: 'up', f: s => s.veteran++, lock: 70 },
+  { id: 'kot', n: 'Mäkikotkan siivet', d: 'Kantovoima +5 %.', r: 2, ic: 'wing', f: s => s.lift += .05, lock: 90 },
+  { id: 'las', n: 'Lasikanuuna', d: 'Kantovoima +7 %, mutta sydänten enimmäismäärä −1.', r: 3, ic: 'skull', f: s => { s.lift += .07; s.maxHearts = Math.max(1, s.maxHearts - 1); s.hearts = Math.min(s.hearts, s.maxHearts); } },
+  { id: 'kii', n: 'Hurja vauhti', d: 'Vauhtia +3 %, mutta tasapaino horjuu 35 % nopeammin.', r: 3, ic: 'skull', f: s => { s.speed += .03; s.instab *= 1.35; } },
+  { id: 'uhk', n: 'Pyhä uhkapeli', d: '×1,3 kerroin kaikkiin tähtiin, mutta tavoitteen alitus vie kaksi sydäntä.', r: 3, ic: 'skull', max: 1, f: s => { s.doubleCrash = true; }, sc: (c, a) => a.mult(1.3) },
+  { id: 'tel2', n: 'Telemark-pakko', d: 'Telemarkin tyyli +2, mutta tasajalka antaa −2.', r: 3, ic: 'skull', max: 1, f: s => { s.telStyle += 2; s.twoStyle -= 2; }, lock: 40 },
+  { id: 'tma', n: 'Telemark-taide', d: '+15 ★ jokaisesta telemarkista.', r: 1, ic: 'land', max: 3, sc: (c, a) => { if (c.tel) a.chips(15); } },
+  { id: 'kmet', n: 'K-pisteen metsästäjä', d: '+2 ★ jokaisesta metristä yli K-pisteen.', r: 1, ic: 'target', max: 2, sc: (c, a) => { if (c.overK > 0) a.chips(Math.round(c.overK * 2)); } },
+  { id: 'sar', n: 'Sarjatyöläinen', d: '+25 ★ jokaiseen hyppyyn.', r: 1, ic: 'plus', max: 3, sc: (c, a) => a.chips(25) },
+  { id: 'myo', n: 'Myötätuulen sankari', d: '×1,4 kerroin, kun hyppäät myötätuulessa.', r: 1, ic: 'wind', max: 1, sc: (c, a) => { if (c.wind < -.2) a.mult(1.4); } },
+  { id: 'rau', n: 'Rauhallinen lento', d: '×1,3 kerroin, jos lentojälki pysyy vihreänä.', r: 1, ic: 'calm', max: 2, sc: (c, a) => { if (c.avgP < .15) a.mult(1.3); } },
+  { id: 'koti', n: 'Kotiyleisö', d: '×1,5 kerroin Suomen kisoissa.', r: 1, ic: 'flag', max: 1, sc: (c, a) => { if (c.home) a.mult(1.5); } },
+  { id: 'yo', n: 'Yöhaukka', d: '×1,4 kerroin iltakisoissa.', r: 1, ic: 'moon', max: 1, sc: (c, a) => { if (c.night) a.mult(1.4); } },
+  { id: 'perf', n: 'Täydellisyys', d: '×1,5 kerroin, jos ponnistus on täydellinen.', r: 2, ic: 'eye', max: 2, sc: (c, a) => { if (c.perfect) a.mult(1.5); } },
+  { id: 'lum', n: 'Lumipallo', d: 'Peräkkäiset telemarkit kasvattavat kerrointa +0,1× kukin. Muu alastulo nollaa.', r: 2, ic: 'snowball', max: 1, sc: (c, a, run) => { if (c.tel) { run.telStreak = (run.telStreak || 0) + 1; a.mult(1 + .1 * run.telStreak); } else run.telStreak = 0; } },
+  { id: 'arvo', n: 'Arvokisaguru', d: '×1,6 kerroin MM-kisoissa ja olympialaisissa.', r: 2, ic: 'trophy', max: 1, sc: (c, a) => { if (c.big) a.mult(1.6); } },
+  { id: 'kasv', n: 'Kasvava itseluottamus', d: '+0,05× kerroin jokaisesta jo hypätystä kisasta.', r: 2, ic: 'up', max: 1, sc: (c, a, run) => a.mult(1 + .05 * run.i) },
+  { id: 'hsk', n: 'Mäen kuningas', d: '×2 kerroin HS:n yli, mutta ×0,5 jos jäät alle K-pisteen.', r: 3, ic: 'crown', max: 1, sc: (c, a) => { if (c.dist >= c.HS) a.mult(2); else if (c.dist < c.K) a.mult(.5); } }
+];
+const SHOP = [
+  { id: 'ski', cat: 'gear', n: 'Sukset', d: 'Vauhtia +1 % per taso.', max: 5, cost: [15, 30, 50, 80, 120], f: (s, l) => s.speed += .01 * l },
+  { id: 'suit', cat: 'gear', n: 'Hyppypuku', d: 'Kantovoima +1,2 % per taso.', max: 5, cost: [20, 40, 65, 100, 150], f: (s, l) => s.lift += .012 * l },
+  { id: 'boot', cat: 'gear', n: 'Monot', d: 'Tasapaino 7 % vakaampi ja ponnistus +2 % per taso.', max: 5, cost: [15, 30, 50, 80, 120], f: (s, l) => { s.instab *= Math.pow(.93, l); s.power += .02 * l; } },
+  { id: 'gym', n: 'Voimasali', d: 'Ponnistusvoima +5 % per taso.', max: 3, cost: [20, 45, 80], f: (s, l) => s.power += .05 * l },
+  { id: 'tun', n: 'Tuulitunneli', d: 'Kantovoima +1,5 % per taso.', max: 3, cost: [30, 60, 100], f: (s, l) => s.lift += .015 * l },
+  { id: 'bal', n: 'Tasapainolauta', d: 'Tasapaino horjuu 8 % hitaammin per taso.', max: 3, cost: [20, 40, 70], f: (s, l) => s.instab *= Math.pow(.92, l) },
+  { id: 'tim', n: 'Ajoitusvalmentaja', d: 'Ponnistusikkuna +20 % per taso.', max: 2, cost: [25, 55], f: (s, l) => s.window *= 1 + .2 * l },
+  { id: 'hrt', n: 'Sisu', d: 'Kausi alkaa neljällä sydämellä.', max: 1, cost: [150], f: (s, l) => { s.hearts += l; s.maxHearts += l; } }
+];
+
+// ---------- Persistence ----------
+let meta = { maine: 0, lv: {}, un: [], best: 0, bestRank: 0, seasons: 0, pb: {} };
+try { const m = JSON.parse(localStorage.getItem('makimatka-meta') || 'null'); if (m) meta = Object.assign(meta, m); } catch (e) {}
+function saveMeta() { try { localStorage.setItem('makimatka-meta', JSON.stringify(meta)); } catch (e) {} }
+
+// ---------- State ----------
+let run, comp, hill, J, phase = 'title', cam = { x: 0, y: 0, s: 0 }, parts = [], tFlash = 0, scenery, timeScale = 1, slowT = 0, shake = 0;
+
+function newRun() {
+  run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], wc: {}, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null };
+  for (const it of SHOP) { const l = meta.lv[it.id] || 0; if (l) it.f(run, l); }
+  for (const r of RIVALS) run.wc[r.n] = 0; run.wc[ME] = 0;
+}
+function pickMod(i) {
+  if (i === 0) return 'calm';
+  const keys = Object.keys(MODS).filter(k => k !== 'calm');
+  return Math.random() < .2 ? 'calm' : keys[Math.floor(Math.random() * keys.length)];
+}
+function makeBackdrop(i) {
+  const def = COMPS[i % COMPS.length];
+  hill = buildHill(def.K, def.HS); hill.def = def; hill.mod = 'calm';
+  hill.xAtS = s => { const a = hill.hs; let lo = 0, hi = a.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m] < s) lo = m; else hi = m; } return hill.hx[lo]; };
+  buildScenery(); J = null;
+}
+function setupHill(idx = run.i, mod = null) {
+  const def = COMPS[idx];
+  hill = calibrate(buildHill(def.K, def.HS));
+  hill.def = def; hill.mod = mod === 'random' ? pickMod(1) : mod || pickMod(idx);
+  hill.flying = def.K >= 170;
+  hill.windMean = hill.mod === 'tail' ? -1.1 : hill.mod === 'head' ? 1.0 : rnd(-.3, .4);
+  hill.windVar = hill.mod === 'gusty' ? 2.2 : 1.1;
+  hill.mv = def.K < 100 ? 2 : def.K < 170 ? 1.8 : 1.2;
+  hill.base = hill.flying ? 120 : 60;
+  hill.xAtS = s => { const a = hill.hs; let lo = 0, hi = a.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (a[m] < s) lo = m; else hi = m; } return hill.hx[lo]; };
+  buildScenery();
+}
+function telMax() { return hill.K * (1.2 + run.telTol); }
+function twoMax() { return Math.max(hill.HS * 1.1, hill.K * 1.2 * 1.06) * (1 + run.farTol); }
+function buildScenery() {
+  const K = hill.K;
+  const mk = n => { const ph = [rnd(0, 6), rnd(0, 6), rnd(0, 6)]; return Array.from({ length: n }, (_, i) => Math.sin(i * .21 + ph[0]) * .5 + Math.sin(i * .07 + ph[1]) * .8 + Math.sin(i * .53 + ph[2]) * .18); };
+  const trees = [];
+  for (let x = -0.6 * K; x < 2.1 * K; x += rnd(3, 9)) { if (x > -4 && x < 4) continue; if (x > 0 && x < hill.HS * 1.15 && Math.random() < .7) continue; const front = (x < -8 || x > hill.HS * 1.15) && Math.random() < .35; trees.push({ x, h: front ? rnd(9, 14) : rnd(7, 12), side: front }); }
+  const crowd = [];
+  for (let i = 0; i < 180; i++) crowd.push({ x: hill.HS * 1.22 + rnd(0, K * .45), dy: rnd(1.5, 6), c: ['#e63946', '#ffc53d', '#2b6cb0', '#f4f8fc', '#5ee08a', '#8a3ffc'][i % 6], flag: Math.random() < .12 });
+  const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * .6, r: rnd(.4, 1.4) }));
+  scenery = { far: mk(140), mid: mk(140), trees, crowd, stars };
+}
+
+// ---------- Competition / AI ----------
+function aiJump(r) {
+  const form = run.i * .005 + (hill.def.ev && EVENTS[hill.def.ev].big ? .015 : 0);
+  if (Math.random() < .015) { const d = Math.round(hill.HS * rnd(.6, .85) * 2) / 2; return { d, pts: Math.max(0, Math.round((hill.base + (d - hill.K) * hill.mv + rnd(24, 33)) * 10) / 10), fell: true }; }
+  let d = hill.HS * (0.63 + 0.27 * r.s + form + gauss() * .028) + (hill.mod === 'head' ? hill.HS * .02 : hill.mod === 'tail' ? -hill.HS * .02 : 0);
+  d = Math.round(Math.min(d, hill.HS * 1.08) * 2) / 2;
+  const tel = d <= hill.K * 1.2;
+  let st = 0; for (let k = 0; k < 3; k++) st += clamp(Math.round((15.6 + r.s * 2.9 - (tel ? 0 : 1.4) + gauss() * .45) * 2) / 2, 13, 20);
+  return { d, pts: Math.max(0, Math.round((hill.base + (d - hill.K) * hill.mv + st) * 10) / 10) };
+}
+function newComp() {
+  setupHill();
+  const sorted = Object.entries(run.wc).sort((a, b) => b[1] - a[1]);
+  const myRank = sorted.findIndex(e => e[0] === ME) + 1;
+  comp = { prequal: run.i > 0 && myRank <= 10 && run.wc[ME] > 0, round: 'qual', res: {}, out: false, heartLost: false, myRank };
+  comp.res.qual = {}; comp.target = compTarget(run.i, hill); comp.stars = 0;
+  if (comp.prequal) comp.round = 'r1';
+}
+function prepRound() {
+  // compute AI results for current round & field
+  const rd = comp.round;
+  if (rd === 'qual') { comp.field = RIVALS.map(r => r.n); }
+  else if (rd === 'r1') {
+    if (!comp.res.qual || !Object.keys(comp.res.qual).length || comp.prequal) { comp.res.qual = {}; for (const r of RIVALS) comp.res.qual[r.n] = aiJump(r); }
+    const q = Object.entries(comp.res.qual).filter(e => e[0] !== ME).sort((a, b) => b[1].pts - a[1].pts).map(e => e[0]);
+    comp.field = q.slice(0, comp.out ? 30 : 29);
+  } else {
+    const r1 = comp.res.r1; const all = Object.entries(r1).sort((a, b) => b[1].pts - a[1].pts).map(e => e[0]);
+    comp.field = all.slice(0, 20).filter(n => n !== ME);
+    if (!comp.out && all.indexOf(ME) >= 20) comp.field = all.slice(0, 20);
+  }
+  const R = {};
+  for (const n of comp.field) if (n !== ME) R[n] = aiJump(RIVALS.find(r => r.n === n));
+  comp.res[rd] = R;
+}
+function needLine() {
+  if (comp.practice) return null;
+  const rd = comp.round, R = comp.res[rd];
+  const ai = Object.values(R).map(r => r.pts).sort((a, b) => b - a);
+  let need, label;
+  if (rd === 'qual') { need = ai[29] + .1; label = 'Jatkoon'; }
+  else if (rd === 'r1') { need = ai[19] + .1; label = 'Toiselle kierr.'; }
+  else {
+    const tot = Object.keys(R).map(n => comp.res.r1[n].pts + R[n].pts).sort((a, b) => b - a);
+    need = tot[0] + .1 - comp.res.r1[ME].pts; label = 'Voittoon';
+  }
+  const d = hill.K + (need / run.pts - hill.base - 52 - (hill.mod === 'crowd' ? 1.5 : 0) - run.style * 3) / hill.mv;
+  return { d: Math.round(d * 2) / 2, label };
+}
+function leader() {
+  if (comp.practice) return null;
+  const rd = comp.round, R = comp.res[rd];
+  let best = null;
+  for (const n in R) { const v = rd === 'r2' ? comp.res.r1[n].pts + R[n].pts : R[n].pts; if (!best || v > best.v) best = { n, v, d: R[n].d }; }
+  return best;
+}
+
+// ---------- Jumper ----------
+function newJump() {
+  J = { stickY: 0, startT: 0, s: 3.2, v: 0, x: 0, y: 0, t: 0, q: -1, p: 0, n: 0, pAbs: 0, pN: 0, landT: null, landKind: null, wind: 0, pose: 'tuck', ang: 0, spin: 0, readyT: 12, res: null, outV: 0, extT: -1, freezeT: 0, finger: false, vOpen: 0, dist: 0 };
+  parts = []; releaseStick(); pads.nudge = null;
+  phase = 'ready';
+  setHint('Napauta, kun tuuli on hyvä');
+  const nl = needLine(); J.need = nl;
+}
+function curWind(t) { return hill.windMean + hill.windVar * (Math.sin(t * .45 + hill.K) * .6 + Math.sin(t * 1.13 + 2) * .4); }
+function effWind(w) { let e = w * (hill.flying ? .35 : 1); if (run.windKeeper) e *= e > 0 ? 1.5 : .5; return e; }
+function speedMul() { return run.speed * (hill.mod === 'ice' ? 1.025 : hill.mod === 'snow' ? .98 : 1); }
+function inrunPos(s) {
+  const i = clamp(s / .5, 0, hill.ix.length - 1.001), k = Math.floor(i), f = i - k;
+  return { x: lerp(hill.ix[k], hill.ix[k + 1], f), y: lerp(hill.iy[k], hill.iy[k + 1], f), ang: Math.atan2(hill.iy[k + 1] - hill.iy[k], hill.ix[k + 1] - hill.ix[k]) };
+}
+const L = () => (hill.ix.length - 1) * .5;
+let T = 0;
+function startInrun() { phase = 'inrun'; setHint('Napauta juuri ennen nokkaa!'); }
+function tapTakeoff() {
+  if (J.q >= 0) return;
+  const d = L() - J.s;
+  const iceM = hill.mod === 'ice' ? .75 : 1;
+  const win = 8 * run.window * iceM, perf = 2.4 * run.window * iceM;
+  if (d <= perf) { J.q = 1; flash('Täydellinen ponnistus!', '#5ee08a'); }
+  else if (d <= win) { J.q = clamp(1 - (d - perf) / (win - perf), .15, 1); flash(J.q > .6 ? 'Hyvä ponnistus' : 'Vähän aikaisin', J.q > .6 ? '#f4f8fc' : '#ffc53d'); }
+  else { J.q = .05; flash('Aivan liian aikaisin!', '#ff6b6b'); }
+  J.extT = 0;
+}
+function launch() {
+  if (J.q < 0) { J.q = 0; J.extT = 0; flash('Myöhässä!', '#ff6b6b'); }
+  const st = takeoff(hill, J.q, speedMul(), run.power);
+  Object.assign(J, st, { t: 0 });
+  J.p = (1 - J.q) * .25 * (Math.random() < .5 ? -1 : 1) + rnd(-.05, .05);
+  phase = 'flight';
+  for (let i = 0; i < 18; i++) parts.push({ x: rnd(-1.5, 0), y: .1, vx: rnd(2, 10) * (.5 + J.q), vy: rnd(0, 3), life: rnd(.3, .7), c: '#fff', r: rnd(.08, .2) });
+  if (J.q >= 1) { slowT = .35; shake = .25; }
+  $('padL').classList.remove('dim'); $('padR').classList.remove('dim');
+  J.pv = 0;
+  setHint('');
+}
+const ctrl = { id: null, y: 0 };
+
+function updateFlight(dt) {
+  if (!J.landKind) {
+    const early = .3 + .7 * sm(J.t / .9);
+    const lam = .05 * run.instab * (hill.mod === 'gusty' ? 1.4 : 1) * early;
+    const sig = .45 * run.instab * (hill.mod === 'gusty' ? 1.5 : 1) * early;
+    J.n += -.67 * J.n * dt + gauss() * Math.sqrt(dt) * sig;
+    J.pv *= Math.exp(-12 * dt);
+    J.p += (lam * J.p + J.n + J.pv) * dt;
+  }
+  J.pAbs += Math.abs(J.p); J.pN++;
+  J.vOpen = sm((J.t - .12) / .7);
+  const w = curWind(T); J.wind = w;
+  const mods = { lift: run.lift + run.vetLift, drag: run.drag, wind: effWind(w), landing: J.landKind ? .93 : 0 };
+  stepFlight(hill, J, J.p, mods, dt);
+  J.p = clamp(J.p, -1, 1); if (Math.abs(J.p) >= 1) J.pv = 0;
+  const gy = hillY(hill, J.x), h = J.y - gy;
+  if (J.y <= gy) { J.y = gy; touchdown(); return; }
+  const sa = hillAng(hill, J.x), closing = -J.vy - J.vx * Math.tan(sa);
+  J.tti = closing > .1 ? h / closing : 99;
+  const hot = !J.landKind && (J.tti < 1 || h < 1.5) && J.t > .8;
+  $('padL').classList.toggle('hot', hot); $('padR').classList.toggle('hot', hot);
+  if (!J.landKind) setHint(hot ? (hillS(hill, J.x) > telMax() - 4 ? 'Molemmat! (yli TM-rajan: tasajalka)' : 'Molemmat kulmat: alastulo!') : '');
+  if (Math.random() < .55) { const a = Math.abs(J.p); parts.push({ x: J.x - .6, y: J.y + .1, vx: J.vx * .15, vy: 0, life: .7, c: a < .18 ? 'rgba(94,224,138,.8)' : a < .4 ? 'rgba(255,197,61,.8)' : 'rgba(255,107,107,.85)', r: .14 }); }
+}
+function landInput() {
+  if (J.landKind || J.t < .35) return;
+  J.landKind = 'land'; J.landT = J.t; J.pv = 0;
+  $('padL').classList.remove('hot'); $('padR').classList.remove('hot');
+  setHint('Alastulo…');
+}
+function nudge(side) {
+  if (phase !== 'flight' || J.landKind) return;
+  pads.nudge = { t: performance.now(), p: J.p };
+  J.pv += side === 'R' ? -1.15 : 1.15;
+  const el = $(side === 'R' ? 'padR' : 'padL'); el.classList.add('tap'); setTimeout(() => el.classList.remove('tap'), 110);
+}
+function touchdown() {
+  const d = hillS(hill, J.x), ang = hillAng(hill, J.x);
+  const vn = Math.abs(J.vx * Math.sin(ang) + J.vy * Math.cos(ang));
+  J.dist = Math.round(d * 2) / 2; J.vnLand = vn;
+  let why = null, kind = null;
+  if (!J.landKind) why = 'Et tehnyt alastuloa!';
+  else {
+    const dt = J.t - J.landT;
+    const telOk = d <= telMax() && dt >= .18;
+    if (telOk) kind = dt > .95 ? 'telStiff' : 'tel';
+    else kind = dt < .04 ? 'twoLate' : dt > 1.1 ? 'twoStiff' : 'two';
+    const thr = (kind.startsWith('tel') ? 10.5 : 12.5) * run.crashThr;
+    if (d > twoMax()) why = 'Liian pitkä: polvet pettivät!';
+    else if (vn > thr) why = 'Liian kova alastulo!';
+  }
+  if (why) {
+    if (run.saves > 0) { run.saves--; flash('Suojelusenkeli pelasti!', '#ffc53d'); land('save'); return; }
+    crash(why); return;
+  }
+  land(kind);
+}
+function hideFlightHud() { for (const id of ['padL', 'padR']) { $(id).style.display = 'none'; $(id).classList.remove('hot'); } $('stick').style.display = 'none'; $('gauge').style.display = 'none'; $('zTel').style.display = $('zTwo').style.display = 'none'; $('zTel').classList.remove('hot'); $('zTwo').classList.remove('hot'); }
+function land(kind) {
+  J.pose = kind.startsWith('tel') ? 'tel' : 'two'; J.landQ = kind; J.landVis = J.pose; J.landAng0 = J.drawAng || 0;
+  phase = 'landed'; J.after = 0; J.poseT = 0;
+  hideFlightHud();
+  J.outV = Math.hypot(J.vx, J.vy) * .9;
+  for (let i = 0; i < 26; i++) parts.push({ x: J.x, y: J.y, vx: rnd(-2, 6), vy: rnd(1, 5), life: rnd(.5, 1.1), c: '#fff', r: rnd(.1, .25) });
+  const names = { tel: 'Telemark!', telLate: 'Myöhäinen telemark', telStiff: 'Jäykkä telemark', two: 'Tasajalka', twoLate: 'Hätäinen tasajalka', twoStiff: 'Jäykkä tasajalka', save: 'Horjahdus' };
+  flash(f1(J.dist) + ' m', kind === 'tel' ? '#5ee08a' : '#f4f8fc');
+  setHint(names[kind]);
+}
+function crash(why) {
+  phase = 'crash'; J.after = 0; J.crashWhy = why; J.pose = 'crash'; J.landAng0 = J.drawAng || 0;
+  if (!J.dist) J.dist = Math.round(hillS(hill, Math.max(0, J.x)) * 2) / 2;
+  J.spin = rnd(5, 9) * (Math.random() < .5 ? -1 : 1);
+  J.air = J.y > hillY(hill, J.x) + .2; J.outV = Math.hypot(J.vx || 0, J.vy || 0) * .5;
+  hideFlightHud();
+  for (let i = 0; i < 40; i++) parts.push({ x: J.x, y: J.y, vx: rnd(-4, 8), vy: rnd(1, 7), life: rnd(.6, 1.4), c: '#fff', r: rnd(.12, .3) });
+  flash('Kaatuminen!', '#ff6b6b'); setHint(why); shake = .4;
+}
+
+// ---------- Scoring ----------
+function judge() {
+  if (J.res === 'crash') { const d = J.dist; const pts = Math.max(0, Math.round((hill.base + (d - hill.K) * hill.mv + 24) * run.pts * 10) / 10); return { crashed: true, judges: [], points: d > 0 ? pts * .6 : 0 }; }
+  const avgP = J.pAbs / Math.max(1, J.pN);
+  let base = { tel: 18.6, telLate: 16.2, telStiff: 17, two: 16.8, twoLate: 15.8, twoStiff: 15.8, save: 13 }[J.landQ];
+  if (J.landQ.startsWith('tel')) base += run.telStyle; else if (J.landQ !== 'save') base += run.twoStyle;
+  base -= avgP * 4.5;
+  if (J.q < .3) base -= .5;
+  if (J.landQ === 'tel') base -= clamp((J.vnLand - 6.5) * .25, 0, 1.2);
+  base += run.style + (hill.mod === 'crowd' ? .5 : 0);
+  const judges = Array.from({ length: 5 }, () => Math.round(clamp(base + rnd(-.7, .7), 8, 20) * 2) / 2);
+  const sorted = [...judges].sort((a, b) => a - b);
+  const style = sorted[1] + sorted[2] + sorted[3];
+  const lo = judges.indexOf(sorted[0]); let hi = judges.lastIndexOf(sorted[4]); if (hi === lo) hi = judges.indexOf(sorted[4], lo + 1);
+  const dp = Math.max(0, hill.base + (J.dist - hill.K) * hill.mv);
+  const points = Math.round((dp + style) * run.pts * 10) / 10;
+  return { crashed: false, judges, lo, hi, style, dp, points };
+}
+
+// ---------- Input ----------
+const stick = { id: null };
+function releaseStick() { pads.L = pads.R = null; }
+const pads = { L: null, R: null, tL: -9999, tR: -9999, nudge: null };
+function padHit(x, y) {
+  for (const [side, id] of [['L', 'padL'], ['R', 'padR']]) { const r = $(id).getBoundingClientRect(); if (r.width && Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= r.width / 2 + 28) return side; }
+  return null;
+}
+function pressSide(side, id) {
+  const now = performance.now(), other = side === 'L' ? 'R' : 'L';
+  pads[side] = id; pads['t' + side] = now;
+  if (phase !== 'flight' || J.landKind) return;
+  if (J.t > .6 && pads[other] !== null && now - pads['t' + other] < 150) {
+    if (pads.nudge && now - pads.nudge.t < 240) J.p = pads.nudge.p;
+    landInput(); return;
+  }
+  nudge(side);
+}
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (phase === 'ready') { startInrun(); return; }
+  if (phase === 'inrun') { tapTakeoff(); return; }
+  if (phase === 'flight') { const side = padHit(e.clientX, e.clientY); if (side) pressSide(side, e.pointerId); }
+}, { passive: false });
+function endPtr(e) { if (pads.L === e.pointerId) pads.L = null; if (pads.R === e.pointerId) pads.R = null; }
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+addEventListener('keydown', e => {
+  if (!J || e.repeat) return;
+  if (e.code === 'Space') { if (phase === 'ready') startInrun(); else if (phase === 'inrun') tapTakeoff(); else if (phase === 'flight') landInput(); }
+  if (phase === 'flight') { if (e.code === 'ArrowRight') nudge('R'); if (e.code === 'ArrowLeft') nudge('L'); if (e.code === 'ArrowDown') landInput(); }
+});
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+// ---------- HUD ----------
+function setHint(t) { const h = $('hint'); if (h.textContent !== t) h.textContent = t; }
+function flash(t, c) { const f = $('flash'); f.textContent = t; f.style.color = c; f.style.opacity = 1; tFlash = 1.3; }
+const heartSvg = on => `<svg viewBox="0 0 7 6" shape-rendering="crispEdges"><path d="M1 0h2v1h1v-1h2v1h1v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-2h1z" fill="${on ? '#e63946' : '#3d4f6a'}"/><path d="M1 1h1v1h-1z" fill="${on ? '#ff9aa2' : '#56688a'}"/></svg>`;
+function heartsHtml() { return Array.from({ length: run.maxHearts }, (_, i) => heartSvg(i < run.hearts)).join(''); }
+const RN = { qual: 'Karsinta', r1: '1. kierros', r2: '2. kierros', prac: 'Harjoitus' };
+function hudStatic() {
+  $('hName').textContent = hill.def.city;
+  $('hSub').textContent = `K${hill.K} · HS${hill.HS} · TM ${Math.round(telMax())}`;
+  $('hearts').innerHTML = heartsHtml();
+  $('hRound').textContent = RN[comp.round];
+  const l = leader();
+  $('hLead').textContent = l ? `Kärjessä ${l.n} ${f1(l.d)} m` : '';
+  const nl = J.need;
+  if (comp.practice) { const pb = (meta.pb || {})[hill.def.city]; $('hearts').innerHTML = ''; $('hLead').textContent = MODS[hill.mod].n; $('req').innerHTML = pb ? `<span style="color:#ffc53d">Ennätys ${f1(pb)} m</span>` : ''; return; }
+  $('req').innerHTML = `<span style="color:${comp.round === 'r2' ? '#ffc53d' : '#5ee08a'}">${nl.label} ~${f1(nl.d)} m</span>` + (comp.round !== 'qual' ? `<br><span style="color:#ffc53d">★ ${comp.stars} / ${comp.target}</span>` : '');
+}
+let lastWindTxt = '';
+function hudLive() {
+  const w = phase === 'flight' ? J.wind : curWind(T);
+  let html;
+  if (hill.mod === 'fog') html = '<span style="color:#a9bdd4">Tuuli: ? (sumu)</span>';
+  else {
+    const c = w >= .3 ? '#5ee08a' : w <= -.3 ? '#ff6b6b' : '#f4f8fc';
+    html = `<svg viewBox="0 0 26 16" style="transform:rotate(${w >= 0 ? 180 : 0}deg)"><path d="M2 8 H20 M14 2 L22 8 L14 14" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:${c}">${Math.abs(w).toFixed(1)} m/s ${w >= 0 ? 'vasta' : 'myötä'}</span>`;
+  }
+  if (html !== lastWindTxt) { $('wind').innerHTML = html; lastWindTxt = html; }
+  $('timer').textContent = phase === 'ready' ? `Lähtöaikaa ${Math.ceil(J.readyT)} s` : '';
+  $('speed').textContent = phase === 'inrun' ? Math.round(J.v * 3.6) + ' km/h' : '';
+  if (false) { const i = $('gauge').querySelector('i'); i.style.top = `calc(${50 + clamp(J.p, -1, 1) * 50}% - 3px)`; i.classList.toggle('frz', stick.id === null && !J.stickY && (J.freezeT > 0 || !!J.landKind)); }
+}
+
+// ---------- Update ----------
+function update(dt) {
+  T += dt;
+  if (tFlash > 0) { tFlash -= dt; if (tFlash <= 0) $('flash').style.opacity = 0; }
+  parts = parts.filter(p => (p.life -= dt) > 0);
+  for (const p of parts) { p.vy -= 9.81 * dt * .6; p.x += p.vx * dt; p.y += p.vy * dt; }
+  if (shake > 0) shake -= dt;
+  if (!hill || !J) return;
+  if (J.extT >= 0) J.extT += dt;
+  if (phase === 'ready') { J.readyT -= dt; if (J.readyT <= 0) { flash('Lähtöaika loppui!', '#ffc53d'); startInrun(); } }
+  if (phase === 'ready' || phase === 'inrun') {
+    if (phase === 'inrun') {
+      J.startT = (J.startT || 0) + dt;
+      const vT = hill.v0 * speedMul();
+      J.v = vT * Math.sqrt(Math.max(J.s - 3.2, .04) / (L() - 3.2));
+      J.s += J.v * dt;
+      if (J.s >= L()) { J.s = L(); const p = inrunPos(J.s); J.x = p.x; J.y = p.y; J.ang = p.ang; launch(); return; }
+    }
+    const p = inrunPos(J.s); J.x = p.x; J.y = p.y; J.ang = p.ang;
+  } else if (phase === 'flight') updateFlight(dt);
+  else if (phase === 'landed' || phase === 'crash') {
+    J.after += dt; J.poseT += dt;
+    if (J.air) { J.vy -= 9.81 * dt; J.x += J.vx * dt; J.y += J.vy * dt; J.spinA = (J.spinA || 0) + J.spin * dt; const gy = hillY(hill, J.x); if (J.y <= gy) { J.y = gy; J.air = false; J.outV = Math.hypot(J.vx, J.vy) * .5; for (let i = 0; i < 30; i++) parts.push({ x: J.x, y: J.y, vx: rnd(-4, 8), vy: rnd(1, 7), life: rnd(.6, 1.4), c: '#fff', r: rnd(.12, .3) }); } else J.after = Math.min(J.after, .5); return; }
+    const ang = hillAng(hill, J.x);
+    J.outV = Math.max(phase === 'crash' ? 0 : 5, J.outV - dt * (phase === 'crash' ? 9 : 2.6));
+    J.x += Math.cos(ang) * J.outV * dt; J.y = hillY(hill, J.x);
+    J.ang = lerp(J.landAng0, -ang, sm(J.after / .35));
+    if (phase === 'crash') J.spinA = (J.spinA || 0) + J.spin * dt * Math.max(0, 1 - J.after / 1.6);
+    if (J.after > (phase === 'crash' ? 1.6 : 1.4)) { J.res = phase; phase = 'done'; jumpDone(); }
+  }
+  if (hill.mod === 'snow' && Math.random() < .9 && cam.s) parts.push({ x: cam.x + rnd(-1, 1) * W / cam.s * .7, y: cam.y + H / cam.s * .55, vx: rnd(-1, 1), vy: rnd(-3, -1.5), life: 3, c: 'rgba(255,255,255,.8)', r: rnd(.06, .14) });
+}
+
+// ---------- Pixel renderer ----------
+const PAL = {
+  day: { sky: ['#2a58a8', '#3f72c0', '#5f92d6', '#8ab4e6', '#b8d4f0', '#e2e8ee', '#f4e4cc'], far: ['#a9bfe0', '#8aa3cf', '#6f88b9', '#f4f8ff', '#c6d4ee'], farHaze: '#b4c8e4', near: ['#86a3cc', '#6b88b8', '#526a9c', '#eef4fe', '#b6c8e6'], nearHaze: '#a8bedc', hillF: ['#5a8482', '#466e6c', '#335856', '#eef4fe', '#b6c8e6'], snow: ['#fbfdff', '#dbe7f6', '#b9cde6'], edge: '#c8d8ee', tree: { d: '#163632', m: '#225046', l: '#33705a', h: '#5c9a72', s: '#f6f9ff', ss: '#bccde8', t: '#4a3328' }, st: ['#a7b0c4', '#6c768e', '#3c4356'], ink: '#151a26', tick: '#5a7fb0', glow: ['#fff6e0', '#fde9c4', '#f2dcb8'], sunC: '#fffdf6', cloud: ['#ffffff', '#e6eef8', '#b9c9e2'], ray: '#fff1d8', vig: '#0b1d38', win: '#ffe7a8', water: ['#5f8fc8', '#8ab4e6', '#c8e0f8'], wall: '#f2eee6', roof: '#7a4a3a' },
+  dusk: { sky: ['#28306a', '#3e3c82', '#6a4c94', '#a05c98', '#d47c8c', '#f2a27c', '#ffd096'], far: ['#d2a8c4', '#a688b8', '#78689e', '#ffe8e2', '#cfb6d6'], farHaze: '#e0aab8', near: ['#9078ac', '#715e96', '#52467a', '#f6dede', '#bba8cc'], nearHaze: '#c898b4', hillF: ['#5e5a84', '#4a4870', '#36355a', '#f6dede', '#bba8cc'], snow: ['#fff6f4', '#ead8ea', '#c8b4d8'], edge: '#dcc4dc', tree: { d: '#1a2236', m: '#26364a', l: '#3a5058', h: '#5e7468', s: '#fff0ec', ss: '#cbb8d8', t: '#3c2a2a' }, st: ['#c4aebe', '#7e6e8e', '#463c58'], ink: '#1a1426', tick: '#8a6aa0', glow: ['#fff0c8', '#ffcf96', '#f6a87c'], sunC: '#fff4d0', cloud: ['#ffe6d8', '#f2b8b0', '#b48aa8'], ray: '#ffd8b0', vig: '#1e1030', win: '#ffd27a', water: ['#7a6aa8', '#b88ab0', '#f2c0b0'], wall: '#f0dcd8', roof: '#6a3a40' },
+  night: { sky: ['#030817', '#06102a', '#0b1a3c', '#11244c', '#18305c', '#203a6a', '#2a4478'], far: ['#3e5484', '#2e4272', '#203058', '#c4d0ee', '#8494c2'], farHaze: '#2a4070', near: ['#24385e', '#1b2c50', '#13203e', '#aab8e0', '#7082b2'], nearHaze: '#22365e', hillF: ['#1c3040', '#142636', '#0c1a28', '#aab8e0', '#7082b2'], snow: ['#d6e0f4', '#aebee0', '#8a9cca'], edge: '#9fb0d8', tree: { d: '#06140f', m: '#0b231c', l: '#13352a', h: '#224c3a', s: '#c4d2ee', ss: '#7a8cbc', t: '#2a1e1a' }, st: ['#5a6680', '#3a4460', '#1e2438'], ink: '#05070e', tick: '#6a80b8', glow: ['#e8eeff', '#b8c8f0', '#8aa0d8'], sunC: '#f2f4ff', cloud: ['#3a4a78', '#2c3a64', '#202c50'], ray: '#9ab0ff', vig: '#02040c', win: '#ffd27a', water: ['#1a2c58', '#2a4070', '#4a64a0'], aur: ['#38f0a8', '#a35aff'], wall: '#8c94b0', roof: '#2a2034' }
+};
+// ----- extra sky looks -----
+const mkPal = (base, o) => Object.assign({}, PAL[base], o);
+PAL.dawn = mkPal('dusk', { sky: ['#34457e', '#5a62a0', '#9a80b6', '#d89cb4', '#f4bcb2', '#fcdcc6', '#fff0dc'], far: ['#dcc6dc', '#b8a6cc', '#9286b4', '#fff4f2', '#dccde4'], farHaze: '#ecd0dc', near: ['#a490be', '#8676a8', '#665a8c', '#fbeaea', '#cdbcd8'], nearHaze: '#dcb4c8', snow: ['#fff8f8', '#f0e2ee', '#d2c2de'], edge: '#e6d2e4', glow: ['#fff4e4', '#ffd8c4', '#f6b8b0'], sunC: '#fffaf0', cloud: ['#fff0ec', '#f6c8c4', '#c49ab8'], ray: '#ffe0d0' });
+PAL.overcast = mkPal('day', { sky: ['#6e7b90', '#7c889c', '#8a96a8', '#98a3b4', '#a6b0bf', '#b4bdca', '#c2cad4'], far: ['#aab2c2', '#96a0b2', '#7e889c', '#eceff4', '#c8ced8'], farHaze: '#b6becb', near: ['#8c96aa', '#76829a', '#606c84', '#e6eaf0', '#bcc4d0'], nearHaze: '#a6b0c0', hillF: ['#56706c', '#46605c', '#36504c', '#e6eaf0', '#bcc4d0'], snow: ['#f4f6f9', '#d9dfe7', '#bac4d0'], edge: '#c6ced9', tree: { d: '#1a3030', m: '#264440', l: '#36584e', h: '#58766a', s: '#eef2f6', ss: '#b4c0cc', t: '#44342c' }, cloud: ['#c8cfd9', '#b0b8c4', '#949eac'], ray: '#e8ecf2', vig: '#1a2232' });
+PAL.clear = mkPal('day', { sky: ['#1646a4', '#245cc0', '#3676d6', '#5292e4', '#78aeec', '#a2c8f2', '#cce2f8'], far: ['#b4cae8', '#92acd6', '#7690c2', '#f8fbff', '#ccdaf0'], farHaze: '#bcd0ec', ray: '#f4f8ff' });
+PAL.golden = mkPal('dusk', { sky: ['#355690', '#5674aa', '#8896bc', '#c4aaa8', '#eebc8a', '#fbd48e', '#fff0c0'], far: ['#ecccac', '#caa89a', '#9c8a9a', '#fff4e2', '#e2cac2'], farHaze: '#f2d2b2', near: ['#a8909e', '#8a7690', '#6a5c7c', '#fbece0', '#d8c2c0'], nearHaze: '#e0b8a8', hillF: ['#6a6a70', '#56585e', '#42444c', '#fbece0', '#d8c2c0'], snow: ['#fffaf2', '#f2e4dc', '#d6c4c4'], edge: '#e8d6cc', glow: ['#fff4d0', '#ffd890', '#f8b070'], sunC: '#fff8e0', cloud: ['#fff0d8', '#f6caa0', '#c89a90'], ray: '#ffe4b0', tree: { d: '#202030', m: '#2c3a40', l: '#3e544e', h: '#667a62', s: '#fff4e6', ss: '#d8c4c4', t: '#3c2a24' } });
+const SKYC = {
+  day: { sun: [.8, .1, 7], clouds: 3 }, clear: { sun: [.2, .08, 6], clouds: 1 }, dusk: { sun: [.8, .5, 10], clouds: 3 },
+  dawn: { sun: [.18, .44, 9], clouds: 4 }, golden: { sun: [.28, .5, 12], clouds: 2 }, overcast: { sun: null, clouds: 0, strat: 1 }, night: {}
+};
+// ramp construction styles
+const RAMPS = {
+  steel: { cols: null, truss: 1, hut: 'pitched' },
+  wood: { cols: ['#c08a58', '#8a5a34', '#52341e'], truss: 2, hut: 'pitched', planks: 1 },
+  concrete: { cols: ['#dfe3ea', '#aab2be', '#6c7482'], solid: 1, hut: 'flat' },
+  modern: { cols: ['#f6f8fb', '#cdd2dc', '#7c8292'], vcol: 1, hut: 'tower' },
+  ground: { cols: ['#c4ccd8', '#8a94a6', '#4a5264'], ground: 1, hut: 'small' }
+};
+
+const SCENES = {
+  Kuusamaa: { moon: [.78, .1, 6], far: { amp: .09, rough: .3, snow: 99 }, near: { amp: .05, rough: .35, snow: 99 }, forest: 1.3, feats: ['kota'], aurora: true, reindeer: true },
+  Kuoppio: { far: { amp: .05, rough: .35, snow: 99 }, near: { amp: .08, rough: .4, snow: 3, f: 1 }, forest: 1.2, feats: ['puijo'], water: true },
+  Lillehamari: { far: { amp: .2, rough: .5, snow: 18 }, near: { amp: .09, rough: .45, snow: 6, f: 1 }, forest: 1, feats: ['redhouses'], water: true },
+  Enkelinperä: { far: { amp: .3, rough: .58, snow: 24, sharp: 1.4 }, near: { amp: .12, rough: .5, snow: 8 }, forest: .8, feats: ['chalet', 'gondola'] },
+  Oberstorppa: { moon: [.22, .12, 9], far: { amp: .24, rough: .55, snow: 20 }, near: { amp: .1, rough: .5, snow: 6, f: 1 }, forest: 1, feats: ['onion', 'village'] },
+  'Karmis-Parttenkinker': { far: { amp: .34, rough: .45, snow: 26, sharp: 1.2 }, near: { amp: .1, rough: .5, snow: 6, f: 1 }, forest: .9, feats: ['bavaria', 'onion'] },
+  Inssibrykki: { moon: [.84, .07, 4], cityGlow: 1, far: { amp: .3, rough: .55, snow: 22 }, near: { amp: .08, rough: .5, snow: 5 }, forest: .6, feats: ['city'] },
+  Pispanhofen: { nightClouds: 1, far: { amp: .22, rough: .55, snow: 18 }, near: { amp: .1, rough: .5, snow: 6, f: 1 }, forest: 1, feats: ['spire', 'village'] },
+  Sakkopane: { cloudsN: 5, far: { amp: .22, rough: .65, snow: 14, sharp: 1.3 }, near: { amp: .09, rough: .5, snow: 4, f: 1 }, forest: 1.1, feats: ['cross', 'wooden'] },
+  Hollola: { far: { amp: .025, rough: .3, snow: 99 }, near: { amp: .03, rough: .35, snow: 2, f: 1 }, forest: 1.2, feats: ['lahti'], water: true },
+  Sappooro: { far: { amp: .1, rough: .4, snow: 30 }, near: { amp: .07, rough: .45, snow: 4, f: 1 }, forest: 1, feats: ['fuji', 'torii'] },
+  Faaluni: { far: { amp: .04, rough: .35, snow: 99 }, near: { amp: .05, rough: .4, snow: 3, f: 1 }, forest: 1.2, feats: ['mine', 'redhouses'], water: true },
+  Pretassi: { moon: [.15, .08, 5], fireworks: 1, far: { amp: .34, rough: .62, snow: 12, sharp: 1.5 }, near: { amp: .1, rough: .5, snow: 5, f: 1 }, forest: .9, feats: ['torch', 'village'] },
+  'Plänikkä': { far: { amp: .42, rough: .5, snow: 16, sharp: 1.3 }, near: { amp: .16, rough: .5, snow: 8 }, forest: .8, feats: ['twin'] }
+};
+const FLAGS = { FIN: ['#ffffff', '#1d4fa0', '#ffffff'], NOR: ['#c8102e', '#ffffff', '#1d3a8a'], SUI: ['#d52b1e', '#ffffff', '#d52b1e'], GER: ['#1a1a1a', '#dd0000', '#ffce00'], AUT: ['#c8102e', '#ffffff', '#c8102e'], POL: ['#ffffff', '#ffffff', '#dc143c'], SLO: ['#ffffff', '#1d4fa0', '#d0102e'], SWE: ['#006aa7', '#fecc02', '#006aa7'], ITA: ['#009246', '#ffffff', '#ce2b37'], JPN: ['#ffffff', '#bc002d', '#ffffff'] };
+const PFONT = { 'Ä': '101010101111101', 'Ö': '101010101101010', A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', Y: '101101010010010', 0: '111101101101111', 1: '010110010010111', 2: '110001010100111', 3: '110001010001110', 4: '101101111001001', 5: '111100110001110', 6: '011100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001110', '.': '000000000000010', ' ': '000000000000000' };
+function ptext(g, x, y, s, c) { g.fillStyle = c; for (const ch of String(s).toUpperCase()) { const f = PFONT[ch] || PFONT[' ']; for (let i = 0; i < 15; i++) if (f[i] === '1') g.fillRect(x + i % 3, y + (i / 3 | 0), 1, 1); x += 4; } }
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const thr = (x, y) => (BAY[(y & 3) * 4 + (x & 3)] + .5) / 16;
+const speck = (x, y, n) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) % n === 0; };
+const rgbOf = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const U32 = ([r, g, b]) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+const UC = {}; const cu = h => UC[h] || (UC[h] = U32(rgbOf(h)));
+const mixU = (a, b, t) => { const A = rgbOf(a), B = rgbOf(b); return U32(A.map((v, i) => Math.round(v * (1 - t) + B[i] * t))); };
+const mixH = (a, b, t) => { const A = rgbOf(a), B = rgbOf(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+function mkLayer(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const id = g.createImageData(w, h); return { c, g, id, d: new Uint32Array(id.data.buffer), w, h }; }
+function lput(L, x, y, c) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < L.w && y < L.h) L.d[y * L.w + x] = c; }
+function lrect(L, x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) lput(L, x + i, y + j, c); }
+function lget(L, x, y) { x |= 0; y |= 0; return (x >= 0 && y >= 0 && x < L.w && y < L.h) ? L.d[y * L.w + x] : 0; }
+function lblend(L, x, y, hex, t) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= L.w || y >= L.h) return; const v = L.d[y * L.w + x]; const A = [v & 255, (v >> 8) & 255, (v >> 16) & 255], B = rgbOf(hex); L.d[y * L.w + x] = U32(A.map((q, i) => Math.round(q * (1 - t) + B[i] * t))); }
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function ridge(n, rough, R) { let m = 1; while (m < n) m *= 2; const p = new Array(m + 1).fill(0); p[0] = R() * 2 - 1; p[m] = R() * 2 - 1; let step = m, a = 1; while (step > 1) { const h2 = step / 2; for (let i = h2; i < m; i += step) p[i] = (p[i - h2] + p[i + h2]) / 2 + (R() * 2 - 1) * a; a *= rough; step = h2; } const o = []; for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -2; k <= 2; k++) { const j = Math.min(m, Math.max(0, i + k)); s += p[j]; c++; } o.push(s / c); } return o; }
+function mountains(L, base, amp, cfg, cols, hz, haze, R) {
+  const [lit, mid, dark, snow, snowsh] = cols;
+  const r = ridge(L.w, cfg.rough || .5, R), n = r.length;
+  const shp = cfg.sharp || 1;
+  const top = r.map(v => base - amp * Math.pow(Math.max(0, Math.min(1, (v + 1.2) / 2.4)), shp) * 1.4);
+  const face = top.map((v, i) => top[Math.min(n - 1, i + 3)] - top[Math.max(0, i - 3)]);
+  const sn = top.map((_, i) => (cfg.snow || 10) * (amp / (L.h * .2) + .5) + (R() * 8 - 3));
+  const cache = {};
+  const col = (h, lv) => { const k = h + lv; return cache[k] || (cache[k] = lv ? mixU(h, hz, lv) : cu(h)); };
+  for (let x = 0; x < L.w; x++) {
+    const t0 = Math.round(top[x]);
+    for (let y = Math.max(0, t0); y < L.h; y++) {
+      const dep = y - t0, xs = Math.max(0, Math.min(n - 1, x - Math.round(dep * .7))), f = face[xs];
+      let c = f > .6 ? lit : f > -.8 ? mid : dark;
+      if (dep < sn[xs]) { c = f > -.2 ? snow : snowsh; if (dep > sn[xs] - 2 && thr(x, y) < .5) c = f > 0 ? mid : dark; }
+      if (dep === 0) c = f > 0 ? snow : snowsh;
+      const lv = Math.floor(Math.min(1, dep / (amp * 1.4 + 1)) * haze * 4) / 4;
+      L.d[y * L.w + x] = col(c, lv);
+    }
+  }
+}
+function pineInto(L, x0, yb, h, T, haze, hz) {
+  const C = {}; for (const k in T) C[k] = haze ? mixU(T[k], hz, haze) : cu(T[k]);
+  const w = h * .42, tiers = Math.max(3, h / 7 | 0);
+  for (let y = Math.round(yb - h * .12); y <= yb; y++) { lput(L, x0, y, C.t); lput(L, x0 + 1, y, C.t); }
+  for (let ti = 0; ti < tiers; ti++) {
+    const ty0 = yb - h + ti * (h * .85 / tiers), ty1 = ty0 + h * .85 / tiers * 1.6, tw = w * (.25 + .75 * (ti + 1) / tiers);
+    for (let y = Math.floor(ty0); y < ty1; y++) {
+      const f = (y - ty0) / (ty1 - ty0), half = tw * f, jag = ((y * 3 + ti) % 4) === 0 ? 1 : 0;
+      for (let x = Math.floor(x0 - half) - jag; x <= Math.floor(x0 + half) + jag; x++) {
+        const rel = (x - x0) / Math.max(1, half);
+        let k = rel < -.35 ? 'd' : rel < .15 ? 'm' : rel < .6 ? 'l' : (thr(x, y) < .5 ? 'h' : 'l');
+        if (f > .85) k = rel < .3 ? 'd' : 'm';
+        if (f < .28 && Math.abs(rel) < .9) k = rel > -.2 ? 's' : 'ss';
+        lput(L, x, y, C[k]);
+      }
+    }
+  }
+}
+const PINES = {};
+function pineSprite(h, pk) {
+  h = Math.max(6, Math.min(80, Math.round(h / 2) * 2)); const key = pk + h;
+  if (PINES[key]) return PINES[key];
+  const w = Math.ceil(h * .5) + 4, L = mkLayer(w, h + 2);
+  pineInto(L, w >> 1, h, h, PAL[pk].tree, 0); L.g.putImageData(L.id, 0, 0);
+  return (PINES[key] = L.c);
+}
+// ----- landmark features drawn into a layer -----
+function F_rect(L, x, y, w, h, hex) { lrect(L, x, y, w, h, cu(hex)); }
+const FEATS = {
+  puijo(L, x, b, p) { // forested hill + slim tower with observation deck
+    for (let i = -40; i <= 40; i++) { const hh = Math.round(18 * Math.cos(i / 40 * Math.PI / 2) ** 1.5); for (let y = b - hh; y < b; y++) lput(L, x + i, y, cu(y < b - hh + 2 ? p.snow[1] : p.hillF[(i < -5 ? 2 : i < 15 ? 1 : 0)])); }
+    const tb = b - 18; F_rect(L, x - 1, tb - 46, 3, 46, p.st[0]); F_rect(L, x + 1, tb - 46, 1, 46, p.st[1]);
+    F_rect(L, x - 5, tb - 50, 11, 4, p.st[1]); F_rect(L, x - 6, tb - 51, 13, 1, p.st[0]);
+    for (let i = -4; i <= 4; i += 2) lput(L, x + i, tb - 48, cu(p.win));
+    F_rect(L, x, tb - 58, 1, 7, p.st[2]); lput(L, x, tb - 59, cu('#e63946'));
+  },
+  lahti(L, x, b, p) { // three iconic jump towers side by side
+    [[0, 64], [16, 50], [30, 34]].forEach(([dx, h]) => {
+      const X0 = x + dx; F_rect(L, X0, b - h, 4, h, p.wall); F_rect(L, X0 + 3, b - h, 1, h, p.st[1]);
+      for (let i = 0; i < h * .9; i++) { lput(L, X0 + 4 + i * .55, b - h + i, cu(p.st[0])); lput(L, X0 + 4 + i * .55, b - h + i + 1, cu(p.st[2])); }
+      F_rect(L, X0 - 1, b - h - 3, 6, 3, p.st[1]); lput(L, X0 + 1, b - h - 4, cu('#e63946'));
+    });
+  },
+  kota(L, x, b, p) { for (let i = 0; i < 9; i++) for (let j = -i; j <= i; j++) lput(L, x + j, b - 9 + i, cu(j < 0 ? p.roof : mixH(p.roof, '#000000', .3))); F_rect(L, x - 1, b - 3, 2, 3, '#1a1010'); F_rect(L, x + 14, b - 7, 10, 7, '#a83a2a'); F_rect(L, x + 13, b - 9, 12, 2, p.snow[0]); F_rect(L, x + 17, b - 4, 2, 2, p.win); },
+  redhouses(L, x, b, p) { for (let k = 0; k < 4; k++) { const X0 = x + k * 13 + (k % 2) * 3, hh = 6 + k % 2 * 2; F_rect(L, X0, b - hh, 10, hh, '#b03a2e'); for (let i = 0; i < 6; i++) F_rect(L, X0 - 1 + i, b - hh - 1 - i * .7 | 0, 12 - i * 2, 1, p.snow[0]); F_rect(L, X0 + 2, b - 4, 2, 2, p.win); F_rect(L, X0 + 6, b - 4, 2, 2, p.win); } },
+  chalet(L, x, b, p) { F_rect(L, x, b - 9, 16, 9, '#8a5a3a'); F_rect(L, x, b - 9, 16, 4, p.wall); for (let i = 0; i < 6; i++) F_rect(L, x - 2 + i, b - 10 - i, 20 - i * 2, 1, p.snow[0]); for (let i = 0; i < 3; i++) F_rect(L, x + 2 + i * 5, b - 7, 2, 2, p.win); },
+  gondola(L, x, b, p) { const x2 = x + 70, y2 = b - 70; for (let i = 0; i <= 70; i++) lput(L, x + i, b - 4 - i * (66 / 70), cu(p.st[2])); F_rect(L, x + 30, b - 4 - 30 * (66 / 70) + 1, 1, 2, p.st[2]); F_rect(L, x + 28, b - 4 - 30 * (66 / 70) + 3, 5, 4, '#d52b1e'); lput(L, x + 29, b - 4 - 30 * (66 / 70) + 4, cu(p.win)); F_rect(L, x2 - 2, y2, 5, 4, p.st[1]); },
+  onion(L, x, b, p) { F_rect(L, x, b - 22, 6, 22, p.wall); F_rect(L, x + 5, b - 22, 1, 22, p.st[1]); const g = '#3a7a5a'; for (let i = 0; i < 7; i++) { const w = [2, 4, 6, 8, 8, 6, 2][i]; F_rect(L, x + 3 - w / 2, b - 30 + i, w, 1, i < 2 ? '#c8a040' : g); } F_rect(L, x + 2, b - 33, 1, 3, '#c8a040'); F_rect(L, x + 2, b - 15, 2, 3, p.win); F_rect(L, x + 6, b - 12, 14, 12, p.wall); for (let i = 0; i < 5; i++) F_rect(L, x + 5 + i, b - 13 - i, 16 - i * 2, 1, p.roof); },
+  village(L, x, b, p) { for (let k = 0; k < 6; k++) { const X0 = x + k * 11, hh = 5 + (k * 7) % 4; F_rect(L, X0, b - hh, 9, hh, p.wall); for (let i = 0; i < 4; i++) F_rect(L, X0 - 1 + i, b - hh - 1 - i, 11 - i * 2, 1, i ? p.roof : p.snow[0]); if ((k * 3) % 2) F_rect(L, X0 + 3, b - 3, 2, 2, p.win); } },
+  bavaria(L, x, b, p) { for (let k = 0; k < 5; k++) { const X0 = x + k * 15, hh = 8 + k % 2 * 3; F_rect(L, X0, b - hh, 12, hh, p.wall); F_rect(L, X0, b - hh + 3, 12, 1, '#7a4a2a'); for (let i = 0; i < 5; i++) F_rect(L, X0 - 2 + i, b - hh - 1 - i, 16 - i * 2, 1, i ? p.roof : p.snow[0]); F_rect(L, X0 + 2, b - hh + 5, 2, 2, p.win); F_rect(L, X0 + 8, b - hh + 5, 2, 2, p.win); } },
+  city(L, x, b, p) { const R = rng(7); for (let k = 0; k < 22; k++) { const X0 = x + k * 5, hh = 6 + (R() * 14 | 0); F_rect(L, X0, b - hh, 5, hh, p.st[2]); for (let yy = b - hh + 2; yy < b - 1; yy += 3) for (let xx = X0 + 1; xx < X0 + 4; xx += 2) if (R() < .55) lput(L, xx, yy, cu(p.win)); } F_rect(L, x + 40, b - 26, 3, 26, p.st[2]); for (let i = 0; i < 4; i++) F_rect(L, x + 40 - i, b - 26 - i * 2, 3 + i * 2, 1, p.st[1]); },
+  spire(L, x, b, p) { F_rect(L, x, b - 20, 6, 20, p.wall); for (let i = 0; i < 14; i++) F_rect(L, x + 3 - (i / 5 | 0), b - 34 + i, 1 + 2 * (i / 5 | 0), 1, p.roof); F_rect(L, x + 2, b - 38, 1, 4, '#c8a040'); F_rect(L, x + 6, b - 11, 16, 11, p.wall); for (let i = 0; i < 5; i++) F_rect(L, x + 5 + i, b - 12 - i, 18 - i * 2, 1, p.roof); F_rect(L, x + 2, b - 14, 2, 3, p.win); },
+  cross(L, x, b, p) { const tx = x, ty = b - 64; F_rect(L, tx, ty, 1, 8, p.st[2]); F_rect(L, tx - 2, ty + 2, 5, 1, p.st[2]); },
+  wooden(L, x, b, p) { for (let k = 0; k < 4; k++) { const X0 = x + k * 14, hh = 6; F_rect(L, X0, b - hh, 10, hh, '#6a4428'); for (let yy = b - hh + 1; yy < b; yy += 2) F_rect(L, X0, yy, 10, 1, '#58361e'); for (let i = 0; i < 7; i++) F_rect(L, X0 - 1 + (i * .7 | 0), b - hh - 1 - i, 12 - (i * 1.4 | 0), 1, i ? '#3e2a1e' : p.snow[0]); F_rect(L, X0 + 4, b - 4, 2, 2, p.win); } },
+  fuji(L, x, b, p) { for (let i = -64; i <= 64; i++) { const h = Math.round(74 * Math.pow(1 - Math.abs(i) / 64, 1.15)); for (let y = b - h; y < b - 2; y++) { const dep = y - (b - h); let c = i < 0 ? p.far[1] : p.far[0]; if (dep < h * .32 + ((i * 7) % 3)) c = i < 0 ? p.far[4] : p.far[3]; lput(L, x + i, y, cu(c)); } } },
+  torii(L, x, b, p) { const r = '#c8102e', d = '#8a0a20'; F_rect(L, x, b - 14, 2, 14, r); F_rect(L, x + 12, b - 14, 2, 14, r); F_rect(L, x - 3, b - 16, 20, 2, '#1a1a1a'); lput(L, x - 4, b - 17, cu('#1a1a1a')); lput(L, x + 17, b - 17, cu('#1a1a1a')); F_rect(L, x - 1, b - 12, 16, 1, d); F_rect(L, x + 6, b - 14, 2, 2, r); },
+  mine(L, x, b, p) { const c = p.st[2]; for (let i = 0; i < 26; i++) { lput(L, x + (i * .35 | 0), b - i, cu(c)); lput(L, x + 18 - (i * .35 | 0), b - i, cu(c)); if (i % 6 === 0) F_rect(L, x + (i * .35 | 0), b - i, 18 - 2 * (i * .35 | 0), 1, p.st[1]); } for (let a = 0; a < 24; a++) lput(L, x + 9 + Math.round(Math.cos(a / 24 * 6.283) * 4), b - 28 + Math.round(Math.sin(a / 24 * 6.283) * 4), cu(c)); F_rect(L, x + 20, b - 10, 14, 10, '#8a3a2a'); for (let i = 0; i < 4; i++) F_rect(L, x + 19 + i, b - 11 - i, 16 - i * 2, 1, p.snow[0]); },
+  torch(L, x, b, p) { F_rect(L, x, b - 20, 5, 20, p.wall); F_rect(L, x + 4, b - 20, 1, 20, p.st[1]); F_rect(L, x - 3, b - 23, 11, 3, '#c8a040'); F_rect(L, x - 2, b - 20, 9, 1, '#8a6a20'); [[2, 6, '#ff9a3a'], [1, 4, '#ffd27a'], [3, 3, '#fff1c8']].forEach(([dx, h, c]) => F_rect(L, x + dx - 1, b - 23 - h, 3, h, c)); lput(L, x + 2, b - 31, cu('#ff6a2a')); },
+  twin(L, x, b, p) { for (const [dx, h] of [[0, 40], [22, 36]]) { for (let i = 0; i < h; i++) { lput(L, x + dx + i * .7, b - h + i, cu(p.snow[0])); lput(L, x + dx + i * .7, b - h + i + 1, cu(p.st[1])); } F_rect(L, x + dx - 1, b - h - 2, 3, 2, p.st[1]); } }
+};
+let PX = 2, bw = 0, bh = 0, lastWH = '';
+const buf = document.createElement('canvas'), bg = buf.getContext('2d');
+const fbuf = document.createElement('canvas'), fgx = fbuf.getContext('2d');
+let TL = null, LY = null;
+const jc = document.createElement('canvas'); jc.width = jc.height = 96; const jg = jc.getContext('2d', { willReadFrequently: true });
+function pixResize() {
+  PX = Math.max(1, Math.round(Math.min(W, H * .62) / 215)); bw = Math.ceil(W / PX) + 2; bh = Math.ceil(H / PX) + 2;
+  buf.width = fbuf.width = bw; buf.height = fbuf.height = bh; TL = mkLayer(bw, bh); LY = null; lastWH = W + 'x' + H;
+}
+function buildLayers() {
+  const def = hill.def, pk = def.sky, p = PAL[pk], sc = SCENES[def.city] || SCENES.Kuusamaa;
+  const R = rng([...def.city].reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
+  // sky
+  const S = mkLayer(bw, bh), SH = Math.round(bh * .66), st = p.sky;
+  for (let y = 0; y < bh; y++) { const t = Math.min(1, y / SH) * (st.length - 1), i = Math.min(st.length - 2, t | 0), f = t - i; for (let x = 0; x < bw; x++) S.d[y * bw + x] = cu(f > thr(x, y) ? st[i + 1] : st[i]); }
+  const cloud = (cx, cy, w, h, cols) => { const bl = Array.from({ length: 9 }, () => [cx + (R() - .5) * w, cy + (R() - .6) * h * .6, h * (.35 + R() * .35)]); const ins = (x, y) => bl.some(([bx, by, br]) => Math.hypot(x - bx, (y - by) * 1.4) < br); for (let y = cy - h | 0; y < cy + h; y++) for (let x = cx - w | 0; x < cx + w; x++) { if (!ins(x, y)) continue; let c = !ins(x + 1, y + 3) ? cols[2] : !ins(x - 1.5, y - 2) ? cols[0] : (thr(x, y) < .75 ? cols[1] : cols[0]); if (y > cy + h * .25 && thr(x, y) < .5) c = cols[2]; lput(S, x, y, cu(c)); } };
+  if (pk === 'night') {
+    const nStars = sc.cityGlow ? 40 : sc.nightClouds ? 30 : 110;
+    for (let i = 0; i < nStars; i++) { const x = R() * bw | 0, y = R() * bh * .55 | 0; lput(S, x, y, cu(R() < .3 ? '#ffffff' : '#9ab0e0')); if (R() < .06) { lput(S, x + 1, y, cu('#9ab0e0')); lput(S, x - 1, y, cu('#9ab0e0')); lput(S, x, y + 1, cu('#9ab0e0')); lput(S, x, y - 1, cu('#9ab0e0')); } }
+    if (sc.aurora) { p.aur.forEach((col, k) => { for (let x = 0; x < bw; x++) { const yc = bh * (.13 + k * .06) + 7 * Math.sin(x * .05 + k * 2) + 4 * Math.sin(x * .13 + k); for (let j = -6; j <= 6; j++) { const a = (1 - Math.abs(j) / 7) * .55; if (a > thr(x, yc + j | 0)) lblend(S, x, yc + j, col, .55); } } }); }
+    if (sc.moon) { const [mxr, myr, mr] = sc.moon, mx = bw * mxr | 0, my = bh * myr | 0; for (let y = -mr * 2; y <= mr * 2; y++) for (let x = -mr * 2; x <= mr * 2; x++) { const r = Math.hypot(x, y); if (r < mr) { const crater = speck(x + 40, y + 40, 7) && r < mr - 1; lput(S, mx + x, my + y, cu(crater ? '#c8d0e8' : (x > mr * .3 && y > 0 ? '#d8dff0' : p.sunC))); } else if (r < mr * 2) lblend(S, mx + x, my + y, p.glow[1], (mr * 2 - r) / mr * .2); } }
+    if (sc.cityGlow) for (let y = bh * .4 | 0; y < bh * .62; y++) { const a = (y - bh * .4) / (bh * .22) * .45; for (let x = 0; x < bw; x++) if (a > thr(x, y)) lblend(S, x, y, '#ffb86a', .35); }
+    if (sc.nightClouds) for (let k = 0; k < 5; k++) cloud(R() * bw, bh * (.08 + R() * .3), 26 + R() * 14, 8 + R() * 4, ['#2e3c62', '#243258', '#1a2648']);
+    if (sc.fireworks) { const fc = ['#ff6a8a', '#ffd27a', '#6ae0ff', '#a8ff7a', '#ffffff']; for (let k = 0; k < 5; k++) { const fx = bw * (.25 + R() * .6), fy = bh * (.1 + R() * .22), rr = 8 + R() * 8, c = fc[k % fc.length]; for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283; for (let q = 3; q < rr; q += 2) if (q > rr * .4) lput(S, fx + Math.cos(an) * q, fy + Math.sin(an) * q * .9, cu(q > rr - 3 ? '#ffffff' : c)); } } }
+  } else {
+    const cfg = SKYC[pk] || SKYC.day;
+    if (cfg.sun) { const sx = bw * cfg.sun[0], sy = bh * cfg.sun[1], rr = cfg.sun[2]; for (let y = -44; y <= 44; y++) for (let x = -44; x <= 44; x++) { const r = Math.hypot(x, y); if (r < rr) lput(S, sx + x, sy + y, cu(p.sunC)); else if (r < rr + 4) lput(S, sx + x, sy + y, cu(p.glow[0])); else if (r < 42) lblend(S, sx + x, sy + y, r < 24 ? p.glow[1] : p.glow[2], (42 - r) / 30 * .45); } }
+    if (cfg.strat) { for (let k = 0; k < 4; k++) { const yb = bh * (.06 + k * .1); for (let x = 0; x < bw; x++) { const th0 = 5 + 3 * Math.sin(x * .04 + k * 2) + 2 * Math.sin(x * .11 + k); for (let j = 0; j < th0; j++) lput(S, x, yb + j, cu(j < 1 ? p.cloud[0] : j > th0 - 2 ? p.cloud[2] : p.cloud[1])); } } }
+    const nC = sc.cloudsN != null ? sc.cloudsN : cfg.clouds;
+    const spots = [[.25, .14, 30, 11], [.62, .23, 24, 8], [.12, .29, 17, 6], [.75, .08, 20, 7], [.45, .33, 26, 7]];
+    for (let k = 0; k < nC; k++) { const [cx, cy, w, h] = spots[k % spots.length]; cloud(bw * cx + (R() - .5) * 20, bh * cy, w, h, p.cloud); }
+  }
+  S.g.putImageData(S.id, 0, 0);
+  // far layer
+  const FW = 160, F = mkLayer(bw + FW, bh), hz0 = Math.round(bh * .6);
+  mountains(F, hz0, bh * sc.far.amp + 4, sc.far, p.far, p.farHaze, .55, R);
+  F.g.putImageData(F.id, 0, 0);
+  // mid layer
+  const MW = 360, M = mkLayer(bw + MW, bh), hz1 = Math.round(bh * .66);
+  const nearCols = sc.near.f ? p.hillF : p.near;
+  mountains(M, hz1, bh * sc.near.amp + 3, sc.near, nearCols, p.nearHaze, .25, R);
+  if (sc.water) { for (let y = hz1 - 2; y < hz1 + 3; y++) for (let x = 0; x < M.w; x++) lput(M, x, y, cu(y === hz1 - 2 ? p.water[2] : (speck(x, y, 9) ? p.water[1] : p.water[0]))); }
+  for (let y = hz1 + 3; y < M.h; y++) for (let x = 0; x < M.w; x++) M.d[y * M.w + x] = cu(speck(x, y, 260) ? p.snow[2] : p.snow[1]);
+  // landmarks
+  const fx = Math.round(bw * .95);
+  (sc.feats || []).forEach((f, i) => FEATS[f] && FEATS[f](M, fx + i * 70 + (f === 'cross' ? -20 : 0), hz1 + 4, p));
+  if (sc.reindeer) for (let i = 0; i < 5; i++) reindeer(M, fx - 50 + i * 9 + (i % 2) * 3, hz1 + 9 + (i % 2), p, true);
+  // forest belt
+  const nT = Math.round(bw / 4 * sc.forest);
+  for (let i = 0; i < nT; i++) { const x = R() * M.w | 0, yb = hz1 + 6 + (R() * 8 | 0); if (Math.abs(x - fx) < 30 && (sc.feats || []).length) continue; pineInto(M, x, yb, 9 + (R() * 9 | 0), p.tree, .4, p.nearHaze); }
+  M.g.putImageData(M.id, 0, 0);
+  // fx overlay (rays + vignette)
+  const O = document.createElement('canvas'); O.width = bw; O.height = bh; const og = O.getContext('2d');
+  const sunc = (SKYC[pk] || {}).sun; if (pk !== 'night' && sunc) { og.fillStyle = p.ray; og.globalAlpha = .08; const sx = bw * sunc[0], sy = bh * sunc[1]; for (const off of [-70, -25, 25, 75]) { og.beginPath(); og.moveTo(sx, sy); const dr = sunc[0] < .5 ? 1 : -1; og.lineTo(sx + dr * (160 - off), bh); og.lineTo(sx + dr * (128 - off), bh); og.fill(); } }
+  og.globalAlpha = 1; const vg = og.createRadialGradient(bw / 2, bh / 2, bh * .35, bw / 2, bh / 2, bh * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, p.vig + 'aa'); og.fillStyle = vg; og.fillRect(0, 0, bw, bh);
+  LY = { key: def.city + lastWH, S: S.c, F: F.c, FW, M: M.c, MW, O, p, pk, sc };
+}
+function reindeer(L, x, y, p, left) {
+  const br = cu('#7a5236'), dk = cu('#4a3020'), an = cu('#d8c8a8'), wh = cu('#efe6d6'); const s = left ? -1 : 1;
+  for (let i = 0; i < 6; i++) { lput(L, x + s * i, y - 3, br); lput(L, x + s * i, y - 2, i < 5 ? br : wh); }
+  lput(L, x + s * 6, y - 4, br); lput(L, x + s * 7, y - 4, br); lput(L, x + s * 7, y - 5, an); lput(L, x + s * 6, y - 6, an); lput(L, x + s * 8, y - 6, an); lput(L, x + s * 7, y - 7, an);
+  [0, 1, 4, 5].forEach(i => { lput(L, x + s * i, y - 1, dk); lput(L, x + s * i, y, dk); }); lput(L, x - s, y - 3, wh);
+}
+function crispJumper() {
+  const id = jg.getImageData(0, 0, 96, 96), d = id.data, a = new Uint8Array(96 * 96);
+  for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+  const ink = rgbOf(LY.p.ink);
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) { const i = y * 96 + x; if (a[i]) { d[i * 4 + 3] = 255; continue; } const nb = (x > 0 && a[i - 1]) || (x < 95 && a[i + 1]) || (y > 0 && a[i - 96]) || (y < 95 && a[i + 96]); if (nb) { d[i * 4] = ink[0]; d[i * 4 + 1] = ink[1]; d[i * 4 + 2] = ink[2]; d[i * 4 + 3] = 255; } else d[i * 4 + 3] = 0; }
+  jg.putImageData(id, 0, 0);
+}
+function render() {
+  if (W + 'x' + H !== lastWH) pixResize();
+  if (!hill) { ctx.fillStyle = '#0b2342'; ctx.fillRect(0, 0, W, H); return; }
+  if (!LY || LY.key !== hill.def.city + lastWH) buildLayers();
+  const p = LY.p, t = T;
+  // camera (screen px units, as before)
+  const port = H > W;
+  let want, cx, cy, sTreeW;
+  if (J) {
+    cx = J.x; cy = J.y;
+    if (phase === 'ready' || phase === 'inrun') { want = port ? 26 : 44; cx += port ? 5 : 9; cy -= 3; }
+    else { want = clamp(hill.K * (port ? .36 : .5), 40, port ? 50 : 76); const look = phase === 'flight' ? 1 : .4; cx += want * .2 * look; cy -= want * (port ? .28 : .14) * look; }
+    sTreeW = want;
+    if (phase === 'flight' && J.t < .6) want = lerp(port ? 26 : 44, want, J.t / .6);
+    const targetS = W / want;
+    const kf = b => 1 - Math.pow(1 - b, FDT * 60);
+    cam.s = cam.s ? lerp(cam.s, targetS, kf(.06)) : targetS;
+    if (Math.abs(cam.s - targetS) < targetS * .004) cam.s = targetS;
+    const kc = kf(phase === 'flight' ? .15 : .12); cam.x = lerp(cam.x, cx, kc); cam.y = lerp(cam.y, cy, kc);
+  } else { // static postcard view for menus
+    want = hill.K * (port ? .7 : 1); sTreeW = want; cam.s = W / want; cam.x = hill.K * (port ? .22 : .35); cam.y = hillY(hill, hill.K * .3) + hill.K * (port ? .05 : .02);
+  }
+  const s = cam.s / PX, sh = shake > 0 ? Math.round(shake * 6) : 0;
+  const ox = sh ? Math.round(rnd(-sh, sh)) : 0, oy = sh ? Math.round(rnd(-sh, sh)) : 0;
+  const hw = bw >> 1, hh = bh >> 1, cpx = Math.round(cam.x * s), cpy = Math.round(cam.y * s);
+  const X = x => Math.round(x * s) - cpx + hw + ox, Y = y => hh - (Math.round(y * s) - cpy) + oy;
+  // background layers: offsets kept as floats and drawn straight to the screen (smooth parallax)
+  bg.clearRect(0, 0, bw, bh);
+  const par = Math.max(0, (cam.x - hill.ix[0]) * s);
+  const vy = clamp(cam.y * 1.6 - bh * .06, -bh * .42, bh * .2), vyM = vy * 1.2;
+  const farX = -Math.min(LY.FW, par * .06), midX = -Math.min(LY.MW, par * .18);
+  // terrain into TL (pixel-snapped camera: every ground-bound object reads tops[])
+  const D = TL.d; D.fill(0);
+  const sA = cu(p.snow[0]), sB = cu(p.snow[1]), sC = cu(p.snow[2]), ed = cu(p.edge);
+  const ix = hill.ix, iy = hill.iy, n = ix.length;
+  const iyAt = wx => { if (wx <= ix[0]) return iy[0]; if (wx >= 0) return 0; let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ix[m] < wx) lo = m; else hi = m; } const f = (wx - ix[lo]) / (ix[hi] - ix[lo] || 1); return iy[lo] + (iy[hi] - iy[lo]) * f; };
+  const RS = RAMPS[hill.def.ramp] || RAMPS.steel;
+  const hy0 = hill.hy[0], gIn = RS.ground ? (x => x < ix[0] ? iy[0] - 1.2 + (ix[0] - x) * .5 : iyAt(x) - 1.2) : (x => hy0 + (-x) * .42);
+  const tops = new Int32Array(bw), colX = new Float32Array(bw);
+  for (let x = 0; x < bw; x++) {
+    const wx = (x + .5 - hw - ox + cpx) / s; colX[x] = wx;
+    const onHill = wx >= 0;
+    const top = Y(onHill ? hillY(hill, wx) : gIn(wx)); tops[x] = top;
+    for (let y = Math.max(0, top); y < bh; y++) {
+      const dd = y - top; let c;
+      if (onHill) { if (dd === 0) c = ed; else if (dd < 5) c = sA; else if (dd < 14) c = thr(x + cpx, cpy - y) > (dd - 5) / 9 * .5 ? sA : sB; else c = speck(x + cpx, cpy - y, 300) ? sC : sB; }
+      else c = dd < 2 ? sA : (speck(x + cpx, cpy - y, 300) ? sC : sB);
+      D[y * bw + x] = c;
+    }
+  }
+  bg.drawImage((TL.g.putImageData(TL.id, 0, 0), TL.c), 0, 0);
+  const TOP = sx => tops[Math.max(0, Math.min(bw - 1, sx))];
+  const pk = LY.pk, rc = RS.cols ? (pk === 'night' ? RS.cols.map(c => mixH(c, '#141c30', .5)) : RS.cols) : p.st, [stL, stM, stD] = rc;
+  const drawTrees = (front, g = bg) => { for (const tr of scenery.trees) { if (!!tr.side !== front) continue; const sx = X(tr.x); if (sx < -30 || sx > bw + 30) continue; const hpx = Math.max(8, tr.h * (W / sTreeW / PX) * (front ? 1 : .8)), spr = pineSprite(hpx, pk); g.drawImage(spr, sx - (spr.width >> 1), TOP(sx) + (front ? 4 : 1) - spr.height); } };
+  // back trees (behind the inrun and the hill furniture)
+  drawTrees(false);
+  // floodlight posts (behind)
+  if (pk === 'night') for (const fx of [hill.K * .25, hill.K * .7, hill.HS * 1.05]) { const sx = X(fx); if (sx < -20 || sx > bw + 20) continue; const base = TOP(sx) - 2, top = base - Math.max(18, Math.round(26 * s / 3)); bg.fillStyle = stD; bg.fillRect(sx, top, 1, base - top); bg.fillStyle = '#fff1c8'; bg.fillRect(sx - 2, top - 1, 5, 2); bg.globalAlpha = .16; bg.beginPath(); bg.moveTo(sx, top); bg.lineTo(sx + 26, base + 30); bg.lineTo(sx + 2, base + 34); bg.fill(); bg.globalAlpha = 1; }
+  // ----- inrun structure: truss, deck with thickness, rail, start hut -----
+  const TH = Math.max(3, Math.round(1.5 * s)), railH = Math.max(3, Math.round(1.1 * s));
+  const x0s = Math.max(0, X(ix[0])), x1s = Math.min(bw - 1, X(0));
+  // truss pillars + bracing
+  const pill = []; if (RS.truss) for (let wx = -6; wx > ix[0] + 3; wx -= RS.truss === 2 ? 4.5 : 7) pill.push(wx);
+  bg.fillStyle = stD;
+  for (let k = 0; k < pill.length; k++) {
+    const a = pill[k], sa = X(a), ya = Y(iyAt(a)) + TH, ga = Y(gIn(a));
+    if (ga > ya + 2 && sa > -4 && sa < bw + 4) { bg.fillStyle = stM; bg.fillRect(sa, ya, 2, ga - ya); bg.fillStyle = stD; bg.fillRect(sa + 2, ya, 1, ga - ya); }
+    if (k + 1 < pill.length) {
+      const b = pill[k + 1], sb = X(b), yb = Y(iyAt(b)) + TH, gb = Y(gIn(b));
+      if (Math.min(ga - ya, gb - yb) > 6) {
+        bg.fillStyle = stM;
+        const steps = Math.abs(sa - sb) || 1;
+        for (let i = 0; i <= steps; i++) { const f = i / steps, xx = Math.round(sa + (sb - sa) * f); bg.fillRect(xx, Math.round(ya + (gb - ya) * f), 1, 1); bg.fillRect(xx, Math.round(ga + (yb - ga) * f), 1, 1); const mid = Math.round((ya + ga) / 2 + ((yb + gb) / 2 - (ya + ga) / 2) * f); bg.fillRect(xx, mid, 1, 1); }
+      }
+    }
+  }
+  if (RS.solid) for (let x = x0s; x <= x1s; x++) { const wx = colX[x], ty = Y(iyAt(wx)) + TH, gy = Y(gIn(wx)); if (gy <= ty) continue; const gx = x + cpx; bg.fillStyle = (gx % 7 === 0) ? stD : stM; bg.fillRect(x, ty, 1, gy - ty); bg.fillStyle = stL; bg.fillRect(x, ty, 1, 1); if (pk === 'night' && gx % 7 === 3) { bg.fillStyle = p.win; for (let yy = ty + 4; yy < gy - 3; yy += 9) if (speck(gx, yy - cpy, 3)) bg.fillRect(x, yy, 2, 1); } }
+  if (RS.vcol) for (let wx = -10; wx > ix[0] + 6; wx -= 16) { const sx = X(wx), ty = Y(iyAt(wx)) + TH, gy = Y(gIn(wx)); if (gy <= ty + 2 || sx < -10 || sx > bw + 10) continue; const sp = Math.max(3, Math.round(2.5 * s)); for (let yy = ty; yy < gy; yy++) { const f = (yy - ty) / (gy - ty), o = Math.round(sp * (1 - f)); bg.fillStyle = stM; bg.fillRect(sx - o, yy, 2, 1); bg.fillRect(sx + o, yy, 2, 1); bg.fillStyle = stD; bg.fillRect(sx + o + 2, yy, 1, 1); } }
+  // deck column by column
+  for (let x = x0s; x <= x1s; x++) {
+    const wx = colX[x], ty = Y(iyAt(wx));
+    bg.fillStyle = p.snow[0]; bg.fillRect(x, ty - 1, 1, 1);
+    bg.fillStyle = p.snow[1]; bg.fillRect(x, ty, 1, 1);
+    bg.fillStyle = stL; bg.fillRect(x, ty + 1, 1, 1);
+    bg.fillStyle = stM; bg.fillRect(x, ty + 2, 1, TH - 2);
+    bg.fillStyle = stD; bg.fillRect(x, ty + TH, 1, 1);
+    if (((x + cpx) & (RS.planks ? 1 : 3)) === 0) { bg.fillStyle = stD; bg.fillRect(x, ty + 2, 1, TH - 2); }
+    if (RS.ground) { bg.fillStyle = p.snow[1]; bg.fillRect(x, ty + TH + 1, 1, 2); }
+    // rail
+    if (wx < -4) { bg.fillStyle = stL; bg.fillRect(x, ty - railH, 1, 1); if (((x + cpx) % 6) === 0) { bg.fillStyle = stM; bg.fillRect(x, ty - railH + 1, 1, railH - 1); } }
+  }
+  // start hut at top of inrun
+  { const sx = X(ix[0]) - 2, sy = Y(iy[0]); const w = Math.max(10, Math.round(5 * s)), h = Math.max(9, Math.round(4.5 * s));
+    { const g0 = inrunPos(2.9), gx = X(g0.x), gy = Y(g0.y), gh = Math.max(4, Math.round(.75 * s)); bg.fillStyle = stD; bg.fillRect(gx - 1, gy - gh, 1, gh); bg.fillStyle = '#ffc53d'; bg.fillRect(gx - 2, gy - Math.round(gh * .6), 3, 2); }
+    if (sx > -w - 4 && sx < bw + 4) {
+      const L0 = sx - w + 2, gy0 = Y(gIn(ix[0] - 2)), hut = RS.hut;
+      if (hut === 'tower') {
+        const cw = Math.max(3, Math.round(1.6 * s)); if (gy0 > sy + TH) { bg.fillStyle = stM; bg.fillRect(L0 + (w >> 1) - 1, sy + TH, cw, gy0 - sy - TH); bg.fillStyle = stD; bg.fillRect(L0 + (w >> 1) - 1 + cw, sy + TH, 1, gy0 - sy - TH); }
+        bg.fillStyle = stL; bg.fillRect(L0 - 3, sy - h, w + 6, h + TH); bg.fillStyle = stD; bg.fillRect(L0 - 3, sy + TH - 1, w + 6, 1);
+        bg.fillStyle = pk === 'night' ? p.win : '#9fd3ff'; bg.fillRect(L0 - 2, sy - h + 3, w + 4, 3); bg.fillStyle = stM; for (let xx = L0; xx < L0 + w + 2; xx += 4) bg.fillRect(xx, sy - h + 3, 1, 3);
+        bg.fillStyle = p.snow[0]; bg.fillRect(L0 - 4, sy - h - 1, w + 8, 1);
+      } else {
+        const sm2 = hut === 'small', ww = sm2 ? Math.round(w * .7) : w, hh = sm2 ? Math.round(h * .75) : h, LL = sx - ww + 2;
+        if (gy0 > sy + TH && !RS.ground) { bg.fillStyle = stD; bg.fillRect(LL + 1, sy + TH, ww - 2, gy0 - sy - TH); bg.fillStyle = stM; for (let yy = sy + TH + 2; yy < gy0; yy += 4) bg.fillRect(LL + 1, yy, ww - 2, 1); bg.fillRect(LL + 1, sy + TH, 1, gy0 - sy - TH); }
+        bg.fillStyle = stM; bg.fillRect(LL, sy - hh, ww, hh + TH); bg.fillStyle = stL; bg.fillRect(LL, sy - hh, ww, 1); bg.fillStyle = stD; bg.fillRect(LL, sy - hh + 1, 1, hh + TH - 1);
+        if (hut === 'flat') { bg.fillStyle = stD; bg.fillRect(LL - 1, sy - hh - 2, ww + 2, 2); bg.fillStyle = p.snow[0]; bg.fillRect(LL - 1, sy - hh - 3, ww + 2, 1); bg.fillStyle = p.win; bg.fillRect(LL + 2, sy - hh + 3, ww - 4, 2); }
+        else { bg.fillStyle = p.roof; for (let i = 0; i < 3; i++) bg.fillRect(LL - 1 - i, sy - hh - 3 + i, ww + 2 + 2 * i, 1); bg.fillStyle = p.snow[0]; bg.fillRect(LL - 2, sy - hh - 3, ww + 4, 1); bg.fillStyle = p.win; bg.fillRect(LL + 2, sy - hh + 3, 3, 2); if (!sm2) bg.fillRect(LL + ww - 6, sy - hh + 3, 3, 2); }
+      }
+    } }
+  // table / knoll face
+  { const ex = X(0), ey = Y(0), gy = Y(hy0); bg.fillStyle = stM; bg.fillRect(ex - 2, ey + TH, 3, Math.max(1, gy - ey - TH + 1)); bg.fillStyle = stD; bg.fillRect(ex, ey, 1, Math.max(1, gy - ey + 1)); bg.fillStyle = '#e63946'; bg.fillRect(ex - 1, ey - 1, 2, 1); }
+  // markers (anchored to tops[])
+  const mark = (d, col, label, low, dash) => { const sx = X(hill.xAtS(d)); if (sx < -20 || sx > bw + 20) return; const sy = TOP(sx); bg.fillStyle = col; for (let k = -6; k < 10; k++) if (!dash || (k & 2)) bg.fillRect(sx, sy + k, 2, 1); if (label) ptext(bg, sx - label.length * 2 + 1, low ? sy + 12 : sy - 13, label, col); };
+  for (let dm = 10; dm <= hill.HS * 1.15; dm += 10) { const sx = X(hill.xAtS(dm)); if (sx < -10 || sx > bw + 10) continue; const sy = TOP(sx); bg.fillStyle = p.tick; bg.fillRect(sx, sy + 1, 1, 2); if (dm % 20 === 0 && Math.abs(dm - hill.K) > 8) ptext(bg, sx - 4, sy + 5, dm, p.tick); }
+  const fl = FLAGS[hill.def.c] || FLAGS.FIN;
+  for (const dm of [hill.K * .28, hill.K * .66]) { const sx = X(hill.xAtS(dm)); if (sx < -30 || sx > bw + 10) continue; const sy = Math.min(TOP(sx), TOP(sx + 20)); fl.forEach((c, i) => { bg.fillStyle = c; bg.fillRect(sx, sy - 9 + i * 2, 20, 2); }); bg.fillStyle = stD; bg.fillRect(sx + 1, sy - 3, 1, TOP(sx + 1) - sy + 3); bg.fillRect(sx + 18, sy - 3, 1, TOP(sx + 18) - sy + 3); }
+  mark(hill.K, '#e63946', 'K' + hill.K);
+  mark(hill.HS, '#8a3ffc', 'HS');
+  if (J && run) { mark(telMax(), '#f08c2a', 'TM', true); if (J.need && J.need.d > hill.HS * .4 && J.need.d < hill.HS * 1.3) mark(J.need.d, comp.round === 'r2' ? '#d69e2e' : '#1fa65a', J.need.label.toUpperCase(), false, true); }
+  // crowd & fence at outrun
+  const cx0 = hill.HS * 1.2, cx1 = cx0 + hill.K * .45, cc = ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a', '#7a4ab8', '#1b1f2a'];
+  for (let x = Math.max(0, X(cx0)); x < Math.min(bw, X(cx1)); x++) {
+    const sy = tops[x], gx = x + cpx;
+    bg.fillStyle = stD; bg.fillRect(x, sy - 3, 1, 1); bg.fillStyle = '#e63946'; bg.fillRect(x, sy - 2, 1, 2);
+    if ((gx & 1) === 0) for (let r = 0; r < 3; r++) { const bob = phase === 'landed' && ((gx + r + (t * 8 | 0)) % 3 === 0) ? 1 : 0; bg.fillStyle = cc[(gx * 7 + r * 3) % cc.length]; bg.fillRect(x, sy - 6 - r * 3 - bob, 1, 2); if ((gx * 5 + r) % 11 === 0) { bg.fillStyle = '#f0c8a0'; bg.fillRect(x, sy - 7 - r * 3 - bob, 1, 1); } }
+  }
+  if (LY.sc.reindeer) for (let i = 0; i < 3; i++) { const sx = X(hill.HS * 1.1 - i * 4); drawReindeerCtx(bg, sx, TOP(sx) + 6 + i * 2); }
+  // particles
+  for (const q of parts) { bg.globalAlpha = Math.min(1, q.life * 2); bg.fillStyle = q.c; const r = q.r * s > 1.5 ? 2 : 1; bg.fillRect(X(q.x), Y(q.y), r, r); } bg.globalAlpha = 1;
+  // front layer (front trees + light overlays) goes on its own buffer so the jumper can sit between
+  fgx.clearRect(0, 0, bw, bh);
+  drawTrees(true, fgx);
+  fgx.drawImage(LY.O, 0, 0);
+  if (hill.mod === 'fog') { const fg = fgx.createLinearGradient(0, 0, bw, 0); fg.addColorStop(0, 'rgba(225,235,245,.15)'); fg.addColorStop(.6, 'rgba(225,235,245,.55)'); fg.addColorStop(1, 'rgba(225,235,245,.85)'); fgx.fillStyle = fg; fgx.fillRect(0, 0, bw, bh); }
+  ctx.imageSmoothingEnabled = false;
+  const fx = cam.x * s - cpx, fy = cam.y * s - cpy, bxo = -PX - fx * PX, byo = -PX + fy * PX;
+  ctx.drawImage(LY.S, -PX, -PX, bw * PX, bh * PX);
+  ctx.drawImage(LY.F, (farX - 1) * PX, (vy - 1) * PX, LY.F.width * PX, LY.F.height * PX);
+  ctx.drawImage(LY.M, (midX - 1) * PX, (vyM - 1) * PX, LY.M.width * PX, LY.M.height * PX);
+  if (vyM < 0) { ctx.fillStyle = p.snow[1]; ctx.fillRect(0, (bh + vyM - 2) * PX, W, (-vyM + 2) * PX); }
+  ctx.drawImage(buf, bxo, byo, bw * PX, bh * PX);
+  // jumper drawn at exact (sub-pixel) screen position, scaled by whole pixels
+  if (J) {
+    jg.clearRect(0, 0, 96, 96); drawJumperTo(jg, 48, 52, 10.5); crispJumper();
+    const jx = PX * ((J.x - cam.x) * s + hw - 1 + ox), jy = PX * (hh - (J.y - cam.y) * s - 1 + oy);
+    ctx.drawImage(jc, jx - 48 * PX, jy - 52 * PX, 96 * PX, 96 * PX);
+  }
+  ctx.drawImage(fbuf, bxo, byo, bw * PX, bh * PX);
+}
+function drawReindeerCtx(g, x, y) {
+  const P2 = [[0, 3, '#7a5236'], [1, 3, '#7a5236'], [2, 3, '#7a5236'], [3, 3, '#7a5236'], [4, 3, '#7a5236'], [5, 3, '#7a5236'], [0, 2, '#7a5236'], [1, 2, '#7a5236'], [2, 2, '#7a5236'], [3, 2, '#7a5236'], [4, 2, '#7a5236'], [5, 2, '#efe6d6'], [6, 1, '#7a5236'], [7, 1, '#7a5236'], [7, 0, '#d8c8a8'], [6, -1, '#d8c8a8'], [8, -1, '#d8c8a8'], [7, -2, '#d8c8a8'], [0, 4, '#4a3020'], [1, 4, '#4a3020'], [4, 4, '#4a3020'], [5, 4, '#4a3020'], [0, 5, '#4a3020'], [1, 5, '#4a3020'], [4, 5, '#4a3020'], [5, 5, '#4a3020']];
+  for (const [dx, dy, c] of P2) { g.fillStyle = c; g.fillRect(x - dx, y + dy - 5, 1, 1); }
+}
+
+// skeletal poses: angles in degrees in ski frame (0 = forward along ski, 90 = up)
+const POSES = {
+  tuck: { sh: 52, th: 168, to: 12, ar: 196, hd: 18, tm: 0 },
+  sit: { sh: 72, th: 182, to: 96, ar: 252, hd: 98, tm: 0 },
+  push: { sh: 62, th: 172, to: 60, ar: 300, hd: 70, tm: 0 },
+  load: { sh: 46, th: 174, to: 8, ar: 200, hd: 14, tm: 0 },
+  ext: { sh: 76, th: 60, to: 34, ar: 210, hd: 30, tm: 0 },
+  fly: { sh: 10, th: 11, to: 10, ar: 188, hd: 16, tm: 0 },
+  prepT: { sh: 48, th: 100, to: 58, ar: 40, hd: 55, tm: .55 },
+  prep2: { sh: 50, th: 105, to: 60, ar: 35, hd: 58, tm: 0 },
+  telDeep: { sh: 55, th: 150, to: 74, ar: 14, hd: 84, tm: 1 },
+  tel: { sh: 72, th: 115, to: 84, ar: 22, hd: 90, tm: 1 },
+  twoDeep: { sh: 54, th: 152, to: 70, ar: 25, hd: 80, tm: 0 },
+  two: { sh: 68, th: 118, to: 80, ar: 30, hd: 86, tm: 0 },
+  glide: { sh: 74, th: 112, to: 82, ar: 255, hd: 88, tm: 0 },
+  crash: { sh: 30, th: 200, to: 150, ar: 80, hd: 160, tm: 0 }
+};
+function mixP(a, b, k) { const o = {}; for (const key in a) o[key] = lerp(a[key], b[key], k); return o; }
+const sm = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const elastic = t => t <= 0 ? 0 : 1 - Math.exp(-8 * t) * Math.cos(12 * t);
+function currentPose() {
+  if (phase === 'ready' || phase === 'inrun') {
+    if (J.extT >= 0) {
+      // short load (sink) then elastic extension with slight overshoot
+      if (J.extT < .06) return mixP(POSES.tuck, POSES.load, J.extT / .06);
+      const k = elastic(J.extT - .06) * (.55 + .45 * Math.max(J.q, 0));
+      return mixP(POSES.load, POSES.ext, k);
+    }
+    if (phase === 'ready') return POSES.sit;
+    const st = J.startT || 0;
+    if (st < .25) return mixP(POSES.sit, POSES.push, sm(st / .25));
+    if (st < .7) return mixP(POSES.push, POSES.tuck, sm((st - .25) / .45));
+    return POSES.tuck;
+  }
+  if (phase === 'flight') {
+    const ek = J.extT >= 0 ? elastic(J.extT - .06) : 1;
+    let p = mixP(mixP(POSES.load, POSES.ext, ek), POSES.fly, sm((J.t - .1) / .9));
+    const pin = sm(J.t / .6);
+    p.to += J.p * 26 * pin; p.th += J.p * 8 * pin; p.hd += J.p * 15 * pin;
+    const wob = Math.max(0, Math.abs(J.p) - .55) * 2.6; if (wob && !J.landKind) p.ar += Math.sin(T * 22) * 45 * wob;
+    if (J.landKind) p = mixP(p, POSES.prepT, sm((J.t - J.landT) / .45));
+    return p;
+  }
+  if (J.pose === 'crash') return POSES.crash;
+  const t = J.poseT, tel = J.pose === 'tel';
+  const prep = POSES.prepT;
+  let p = mixP(prep, tel ? POSES.telDeep : POSES.twoDeep, sm(t / .2));
+  p = mixP(p, tel ? POSES.tel : POSES.two, sm((t - .25) / .55));
+  return mixP(p, POSES.glide, sm((t - 1.7) / .7));
+}
+function drawJumperTo(g, cx, cy, k) {
+  let ang;
+  if (phase === 'flight') { const tr = Math.atan2(J.vy, J.vx); let aoa = .42 + J.p * .32 * sm(J.t / .6); if (J.landKind) aoa = lerp(aoa, .1, sm((J.t - J.landT) / .45)); const fa = tr + aoa; ang = lerp(J.ang, fa, sm(J.t / .6)); J.drawAng = ang; }
+  else ang = J.ang;
+  const P = currentPose();
+  const rad = d => d * Math.PI / 180, pt = (o, a, l) => [o[0] + Math.cos(rad(a)) * l, o[1] + Math.sin(rad(a)) * l];
+  g.save(); g.translate(cx, cy); g.rotate(-ang); if (J.pose === 'crash') g.rotate(-(J.spinA || 0)); g.scale(k, -k);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const line = (pts, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length; i++) g.lineTo(...pts[i]); g.stroke(); };
+  // skis (V opens in flight: far ski drawn lighter and offset)
+  const v = phase === 'flight' ? J.vOpen * (J.landKind ? Math.max(0, 1 - (J.t - J.landT) / .3) : 1) : 0;
+  const tmOff = P.tm * .45;
+  g.save(); g.rotate(v * .07); line([[-1.0 - tmOff, .03 + v * .05], [1.6 - tmOff, .03 + v * .05]], .1, '#566074'); g.restore();
+  // body
+  const A = [0, .1];
+  const knee = pt(A, P.sh, .5), hip = pt(knee, P.th, .5), sho = pt(hip, P.to, .64), head = pt(sho, P.to + (P.hd - P.to) * .5 + 8, .25);
+  const A2 = [-tmOff * 2, .1];
+  const knee2 = [lerp(knee[0], (hip[0] + A2[0]) / 2 - .18, P.tm), lerp(knee[1] - .02, (hip[1] + A2[1]) / 2 - .12, P.tm)];
+  line([A2, knee2, hip], .22, '#a51f2b');
+  const hand = pt(sho, P.ar, .62);
+  if (P.ar < 120) line([sho, pt(sho, 180 - P.ar + 10, .5)], .12, '#a51f2b');
+  line([A, knee, hip], .24, '#e63946');
+  line([hip, sho], .34, '#e63946');
+  line([lerp(hip[0], sho[0], .2), lerp(hip[1], sho[1], .2)].length ? [[lerp(hip[0], sho[0], .25), lerp(hip[1], sho[1], .25)], [lerp(hip[0], sho[0], .75), lerp(hip[1], sho[1], .75)]] : [], .2, '#f4f8fc');
+  line([sho, hand], .13, '#c42a37');
+  g.fillStyle = '#1b1f2a'; g.beginPath(); g.arc(hand[0], hand[1], .07, 0, 7); g.fill();
+  g.fillStyle = '#f4f8fc'; g.beginPath(); g.arc(head[0], head[1], .17, 0, 7); g.fill();
+  const fa = rad(P.to + 10);
+  g.fillStyle = '#2b3550'; g.beginPath(); g.arc(head[0] + Math.cos(fa) * .1, head[1] + Math.sin(fa) * .1, .08, 0, 7); g.fill();
+  // boots
+  g.fillStyle = '#1b1f2a'; g.fillRect(A[0] - .12, A[1] - .06, .28, .12); g.fillRect(A2[0] - .12, A2[1] - .06, .28, .12);
+  // near ski
+  line([[-1.0, .03], [1.6, .03]], .11, '#1b1f2a');
+  g.restore();
+}
+
+// ---------- Screens ----------
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); $('hud').style.display = id ? 'none' : 'block'; }
+const statBox = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
+function rival(n) { return RIVALS.find(r => r.n === n); }
+function cc(n) { return n === ME ? 'FIN' : rival(n).c; }
+function wcSorted() { return Object.entries(run.wc).sort((a, b) => b[1] - a[1]); }
+function boardRows(list, fmt, cutAt) {
+  // list: [[name, ...]] sorted; show top 8 and me ± 1
+  const iMe = list.findIndex(e => e[0] === ME);
+  const show = new Set([0, 1, 2, 3, 4, 5, 6, 7]); if (iMe >= 0) { show.add(iMe - 1); show.add(iMe); show.add(iMe + 1); }
+  let out = '', prev = -1;
+  list.forEach((e, i) => {
+    if (!show.has(i)) return;
+    if (prev >= 0 && i > prev + 1) out += `<div class="cut">⋯</div>`;
+    if (cutAt && i === cutAt && prev === i - 1) out += `<div class="cut">jatkoon pääsyn raja</div>`;
+    out += `<div class="${e[0] === ME ? 'me' : ''}"><i style="text-align:left">${i + 1}.</i><span>${esc(e[0])}<span class="cc">${cc(e[0])}</span></span>${fmt(e)}</div>`;
+    prev = i;
+  });
+  return out;
+}
+function titleStats() {
+  $('tStats').innerHTML = statBox(meta.maine, 'mainetta') + statBox(meta.bestRank ? meta.bestRank + '.' : '–', 'paras cup-sija') + statBox(meta.medals ? meta.medals.g + meta.medals.s + meta.medals.b : 0, 'arvokisamitalit');
+}
+function perkTags(el) { el.innerHTML = run.perks.length ? run.perks.map(p => `<span class="${p.r === 3 ? 'c' : ''}">${esc(p.n)}</span>`).join('') : '<span>Ei kortteja vielä</span>'; }
+function introComp() {
+  J = null; newComp();
+  const d = hill.def, m = MODS[hill.mod];
+  $('iKick').textContent = `Kisa ${run.i + 1}/${COMPS.length}${evLabel(d) ? ' · ' + evLabel(d) : ''}${d.final ? ' · Kauden huipennus' : ''}`;
+  $('iName').textContent = d.city;
+  $('iHill').textContent = `${d.hill} · ${d.land}`;
+  $('iStats').innerHTML = statBox('K' + d.K, 'HS ' + d.HS) + statBox('★ ' + comp.target, 'tähtitavoite') + statBox(`${run.hearts}/${run.maxHearts}`, 'sydämet');
+  $('iMod').innerHTML = `<h3>${m.n}</h3><div class="muted" style="color:#f4f8fc">Kerää kierroksilla vähintään ${comp.target} ★, muuten menetät sydämen. ${m.d}${comp.prequal ? ' <b style="color:#5ee08a">Olet cupin top-10:ssä, joten ohitat karsinnan.</b>' : ''}</div>`;
+  perkTags($('iPerks'));
+  $('bJump').textContent = comp.prequal ? '1. kierros' : 'Karsintaan';
+  show('sIntro');
+}
+function startRound() {
+  prepRound(); newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); } cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
+}
+$('bStart').onclick = () => { newRun(); showMap(); };
+$('bJump').onclick = startRound;
+
+function jumpDone() { const r = judge(); const st = !comp.practice && comp.round !== 'qual' ? starCalc(r) : null; showJudges(r, st, () => jumpDoneAfter(r, st)); }
+function jumpDoneAfter(r, st) {
+  const rd = comp.round;
+  if (comp.practice) return practiceDone(r);
+  $('bNext2').style.display = 'none';
+  const mine = { d: J.dist, pts: Math.round(r.points * 10) / 10, fell: r.crashed };
+  comp.res[rd][ME] = mine;
+  if (st) comp.stars += st.stars;
+  if (!run.best || J.dist > run.best) run.best = r.crashed ? run.best : J.dist;
+  const R = comp.res[rd];
+  const list = Object.entries(R).map(([n, v]) => [n, rd === 'r2' ? (comp.res.r1[n] ? comp.res.r1[n].pts : 0) + v.pts : v.pts, v.d]).sort((a, b) => b[1] - a[1]);
+  const myPos = list.findIndex(e => e[0] === ME) + 1;
+  const cut = rd === 'qual' ? 30 : rd === 'r1' ? 20 : 0;
+  let verdict = '', ok = true;
+  if (cut && myPos > cut) { ok = false; verdict = rd === 'qual' ? `Sija ${myPos}. Karsinta ei mennyt läpi.` : `Sija ${myPos}. Et päässyt toiselle kierrokselle.`; comp.out = true; }
+  else verdict = rd === 'r2' ? `Kisan sijoitus: ${myPos}.` : `Sija ${myPos}. Jatkat ${rd === 'qual' ? 'ensimmäiselle kierrokselle' : 'toiselle kierrokselle'}!`;
+  if (r.crashed) verdict = `${J.crashWhy} ${verdict}`;
+  $('rKick').textContent = `${hill.def.city} · ${RN[rd]}`;
+  $('rDist').textContent = f1(J.dist) + ' m';
+  $('rDist').style.color = r.crashed ? '#ff6b6b' : ok ? '#5ee08a' : '#ffc53d';
+  $('rVerdict').innerHTML = esc(verdict) + (st ? `<br><span style="color:#ffc53d">+${st.stars} ★ · yhteensä ${comp.stars} / ${comp.target}</span>` : rd === 'qual' ? '<br><span style="color:#a9bdd4">Karsinnan tähtiä ei lasketa.</span>' : '');
+  $('rJudges').innerHTML = r.crashed ? '' : r.judges.map((j, i) => `<div class="${i === r.lo || i === r.hi ? 'x' : ''}">${f1(j)}<small>T${i + 1}</small></div>`).join('');
+  $('rBoard').innerHTML = `<h3>${RN[rd]}${rd === 'r2' ? ' · yhteispisteet' : ''}</h3>` + boardRows(list, e => `<em>${f1(e[2])} m</em><i>${f1(e[1])}</i>`, cut);
+  comp.nextFn = null;
+  if (comp.out || rd === 'r2') { $('bNext').textContent = 'Kisan tulokset'; comp.nextFn = compResults; }
+  else { comp.round = rd === 'qual' ? 'r1' : 'r2'; $('bNext').textContent = RN[comp.round]; comp.nextFn = startRound; }
+  show('sResult');
+}
+$('bNext').onclick = () => comp.nextFn && comp.nextFn();
+$('bNext2').onclick = () => comp.nextFn2 && comp.nextFn2();
+// ---------- Practice mode ----------
+const PMODS = ['calm', 'head', 'tail', 'gusty', 'snow', 'fog', 'ice', 'random'];
+let prac = { i: 0, mod: 'calm', log: [] };
+function renderPractice() {
+  $('pHills').innerHTML = COMPS.map((c, i) => `<button class="hb${i === prac.i ? ' on' : ''}" data-i="${i}"><b>${esc(c.city)}</b><span>K${c.K} · HS${c.HS}</span><em>${esc(c.land)}</em></button>`).join('');
+  $('pMods').innerHTML = PMODS.map(m => `<button class="chip${m === prac.mod ? ' on' : ''}" data-m="${m}">${m === 'random' ? 'Satunnainen' : esc(MODS[m].n)}</button>`).join('');
+  $('pHills').querySelectorAll('.hb').forEach(b => b.onclick = () => { prac.i = +b.dataset.i; makeBackdrop(prac.i); renderPractice(); });
+  $('pMods').querySelectorAll('.chip').forEach(b => b.onclick = () => { prac.mod = b.dataset.m; renderPractice(); });
+  const pb = (meta.pb || {})[COMPS[prac.i].city];
+  $('pInfo').textContent = (prac.mod === 'random' ? 'Olosuhteet arvotaan joka hypylle.' : MODS[prac.mod].d) + (pb ? ` Ennätyksesi tässä mäessä: ${f1(pb)} m.` : '');
+}
+function startPractice(keepLog) {
+  newRun(); if (!keepLog) prac.log = [];
+  comp = { practice: true, round: 'prac', res: { prac: {} } };
+  setupHill(prac.i, prac.mod);
+  newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); }
+  cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
+}
+function practiceDone(r) {
+  const city = hill.def.city; meta.pb = meta.pb || {};
+  const newPb = !r.crashed && (!meta.pb[city] || J.dist > meta.pb[city]);
+  if (newPb) { meta.pb[city] = J.dist; saveMeta(); }
+  prac.log.unshift({ d: J.dist, pts: r.points || 0, fell: r.crashed, mod: hill.mod });
+  $('rKick').textContent = `${city} · harjoitus · ${MODS[hill.mod].n}`;
+  $('rDist').textContent = f1(J.dist) + ' m';
+  $('rDist').style.color = r.crashed ? '#ff6b6b' : newPb ? '#ffc53d' : '#5ee08a';
+  $('rVerdict').textContent = r.crashed ? J.crashWhy : newPb ? 'Uusi mäkiennätys!' : `${f1(r.points)} pistettä · ponnistus ${Math.round(J.q * 100)} %`;
+  $('rJudges').innerHTML = r.crashed ? '' : r.judges.map((j, i) => `<div class="${i === r.lo || i === r.hi ? 'x' : ''}">${f1(j)}<small>T${i + 1}</small></div>`).join('');
+  $('rBoard').innerHTML = '<h3>Tämän session hypyt</h3>' + prac.log.slice(0, 8).map((l, i) => `<div><i style="text-align:left">${prac.log.length - i}.</i><span>${l.fell ? 'Kaatuminen' : esc(MODS[l.mod].n)}</span><em>${f1(l.d)} m</em><i>${l.fell ? '–' : f1(l.pts)}</i></div>`).join('');
+  $('bNext').textContent = 'Uusi hyppy'; comp.nextFn = () => startPractice(true);
+  $('bNext2').style.display = 'block'; $('bNext2').textContent = 'Vaihda mäki tai olosuhteet'; comp.nextFn2 = () => { $('bNext2').style.display = 'none'; renderPractice(); show('sPrac'); };
+  show('sResult');
+}
+$('bPrac').onclick = () => { makeBackdrop(prac.i); renderPractice(); show('sPrac'); };
+$('bPracGo').onclick = () => startPractice(false);
+$('bPracBack').onclick = () => { titleStats(); show('sTitle'); };
+function finishCompSim() {
+  // simulate remaining rounds for AI if player is out
+  if (!comp.res.r1 || !Object.keys(comp.res.r1).length) { comp.round = 'r1'; prepRound(); }
+  if (!comp.res.r2 || !Object.keys(comp.res.r2).length) { comp.round = 'r2'; prepRound(); }
+  const fin = Object.keys(comp.res.r2).map(n => [n, comp.res.r1[n].pts + comp.res.r2[n].pts, comp.res.r2[n].d]).sort((a, b) => b[1] - a[1]);
+  const ev = hill.def.ev, tour = ev && EVENTS[ev].len; if (tour) run.tour[ev] = run.tour[ev] || {};
+  fin.forEach((e, i) => { if (i < 20) run.wc[e[0]] += WCP[i]; if (tour) run.tour[ev][e[0]] = (run.tour[ev][e[0]] || 0) + e[1]; });
+  return fin;
+}
+function compResults() {
+  const fin = finishCompSim();
+  const pos = fin.findIndex(e => e[0] === ME) + 1;
+  const pts = pos > 0 && pos <= 20 ? WCP[pos - 1] : 0;
+  if (pos === 1) run.wins++; if (pos > 0 && pos <= 3) run.podiums++;
+  if (run.veteran) run.vetLift += .01 * run.veteran;
+  comp.pos = pos;
+  const hit = comp.stars >= comp.target;
+  if (!hit) { comp.heartLost = true; run.hearts -= run.doubleCrash ? 2 : 1; comp.lossWhy = `tähtiä ${comp.stars} / ${comp.target}`; }
+  $('cKick').textContent = `${hill.def.city} · ${hill.def.land}${evLabel(hill.def) ? ' · ' + evLabel(hill.def) : ''}`;
+  $('cTitle').textContent = pos === 1 ? 'Voitto!' : pos > 0 && pos <= 3 ? `${pos}. sija: palkintopallilla!` : pos > 0 ? `${pos}. sija` : 'Ulos kisasta';
+  $('cVerdict').innerHTML = hit ? `<span style="color:#ffc53d">★ ${comp.stars} / ${comp.target}</span> <span style="color:#5ee08a">Tavoite saavutettu!</span>` : `<span style="color:#ff6b6b">★ ${comp.stars} / ${comp.target}: tavoite jäi saavuttamatta, −${run.doubleCrash ? 2 : 1} sydän</span>`;
+  const wc = wcSorted(); const wcPos = wc.findIndex(e => e[0] === ME) + 1;
+  $('cStats').innerHTML = statBox('+' + pts, 'cup-pisteitä') + statBox(wcPos + '.', 'cup-sijasi') + statBox(`${Math.max(0, run.hearts)}/${run.maxHearts}`, 'sydämet');
+  let html = '<h3>Kisan tulokset</h3>' + (fin.length ? boardRows(fin, e => `<em>${f1(e[2])} m</em><i>${f1(e[1])}</i>`) : '');
+  let cereData = null; const ev = hill.def.ev;
+  if (ev && EVENTS[ev].len && hill.def.en === EVENTS[ev].len) {
+    const tl = Object.entries(run.tour[ev] || {}).sort((a, b) => b[1] - a[1]);
+    html += `<h3>${EVENTS[ev].n}: kokonaiskilpailu</h3>` + boardRows(tl, e => `<em></em><i>${f1(e[1])}</i>`);
+    const tp = tl.findIndex(e => e[0] === ME) + 1;
+    if (tp && tp <= 3) { run.bonus += [35, 20, 10][tp - 1]; cereData = ['tour', tp === 1 ? `Voitit ${EVENTS[ev].n}n!` : `${EVENTS[ev].n}: ${tp}. sija`, `${EVENTS[ev].n} · kokonaiskilpailu`, tl.slice(0, 3)]; }
+  }
+  if (ev && EVENTS[ev].big && pos > 0 && pos <= 3) {
+    const med = ['Kultaa', 'Hopeaa', 'Pronssia'][pos - 1];
+    run.medals.push({ ev, pos }); run.bonus += (ev === 'ol' ? [60, 40, 25] : [40, 25, 15])[pos - 1];
+    meta.medals = meta.medals || { g: 0, s: 0, b: 0 }; meta.medals['gsb'[pos - 1]]++; saveMeta();
+    cereData = ['medal', `${med}!`, `${EVENTS[ev].n} · ${hill.def.city}`, fin.slice(0, 3)];
+  }
+  html += '<h3>Maailmancup</h3>' + boardRows(wc, e => `<em></em><i>${e[1]}</i>`);
+  $('cBoard').innerHTML = html;
+  $('bComp').textContent = run.hearts <= 0 ? 'Kausi päättyi' : hill.def.final ? 'Kauden päätös' : 'Valitse kortti';
+  if (cereData) showCeremony(cereData[0], cereData[1], cereData[2], cereData[3], () => show('sComp'));
+  else show('sComp');
+}
+$('bComp').onclick = () => { if (run.hearts <= 0) endSeason(false); else if (hill.def.final) endSeason(true); else showCards(); };
+function unlocked(p) { return !p.lock || meta.un.includes(p.id); }
+function showCards() {
+  const owned = id => run.perks.filter(q => q.id === id).length;
+  const pool = PERKS.filter(p => unlocked(p) && owned(p.id) < (p.max || 2) && !(p.id === 'syd' && run.maxHearts >= 5));
+  const pick = [];
+  const podium = comp.pos > 0 && comp.pos <= 3;
+  const RW = { 1: .55, 2: .33, 3: .12 };
+  let guard = 0;
+  while (pick.length < 3 && guard++ < 200) {
+    const opts = pool.filter(p => !pick.includes(p) && (!(podium && pick.length === 0) || p.r === 2));
+    if (!opts.length) break;
+    const w = opts.map(p => RW[p.r] / (1 + owned(p.id) * 1.5)), tot = w.reduce((a, b) => a + b, 0);
+    let x = Math.random() * tot, k = 0; while (x > w[k] && k < w.length - 1) { x -= w[k]; k++; }
+    pick.push(opts[k]);
+  }
+  $('kCards').textContent = podium ? 'Palkintopalli: yksi kortti on harvinainen' : 'Kisojen välissä';
+  const lbl = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Kirottu' };
+  $('cList').innerHTML = pick.map((p, i) => `<button class="card r${p.r}" data-i="${i}"><span class="ic">${pxIcon(p.ic)}</span><span><small>${lbl[p.r]}${p.sc ? ' · tähtikortti' : ''}${owned(p.id) ? ` · sinulla ${owned(p.id)}` : ''}</small><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></span></button>`).join('');
+  $('cList').querySelectorAll('.card').forEach(b => b.onclick = () => { const p = pick[+b.dataset.i]; if (p.f) p.f(run); run.perks.push(p); run.i++; showMap(); });
+  show('sCards');
+}
+function endSeason(done) {
+  const wc = wcSorted(); const pos = wc.findIndex(e => e[0] === ME) + 1;
+  const myPts = run.wc[ME];
+  const gain = Math.round(myPts / 8) + run.wins * 10 + run.podiums * 4 + (done ? 15 : 0) + run.bonus + (done && pos === 1 ? 50 : 0);
+  meta.maine += gain; meta.seasons++;
+  if (myPts > meta.best) meta.best = myPts;
+  if (myPts > 0 && (!meta.bestRank || pos < meta.bestRank)) meta.bestRank = pos;
+  saveMeta();
+  $('eKick').textContent = done ? 'Kausi hypätty loppuun' : `Sydämet loppuivat kisassa ${run.i + 1}/${COMPS.length}`;
+  $('eTitle').textContent = done ? (pos === 1 ? 'Maailmancupin voittaja!' : `Cupin ${pos}. sija`) : 'Kausi katkesi';
+  $('eStats').innerHTML = statBox(myPts, 'cup-pisteet') + statBox(run.best ? f1(run.best) : '–', 'pisin hyppy, m') + statBox('+' + gain, 'mainetta');
+  $('eBoard').innerHTML = '<h3>Maailmancupin kokonaistilanne</h3>' + boardRows(wc, e => `<em></em><i>${e[1]}</i>`);
+  perkTags($('ePerks'));
+  if (run.medals.length) $('ePerks').insertAdjacentHTML('afterbegin', run.medals.map(m => `<span style="background:#3a2a10;border-color:#ffc53d;color:#ffc53d">${['Kulta', 'Hopea', 'Pronssi'][m.pos - 1]} · ${EVENTS[m.ev].n}</span>`).join(''));
+  makeBackdrop(run.i);
+  show('sEnd');
+}
+$('bAgain').onclick = () => { titleStats(); show('sTitle'); };
+let shopFrom = 'sTitle';
+function renderShop() {
+  $('shMaine').textContent = `${meta.maine} mainetta`;
+  let h = '';
+  for (const [cat, title] of [['gear', 'Varusteet'], [undefined, 'Harjoittelu']]) { h += `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${title}</h3>`;
+  for (const it of SHOP.filter(x => x.cat === cat)) {
+    const l = meta.lv[it.id] || 0, max = l >= it.max, c = it.cost[l];
+    h += `<div><span><h3>${esc(it.n)} ${'●'.repeat(l)}${'○'.repeat(it.max - l)}</h3><p>${esc(it.d)}</p></span>${max ? '<span class="done">Valmis</span>' : `<button data-s="${it.id}" ${meta.maine < c ? 'disabled' : ''}>${c}</button>`}</div>`;
+  } }
+  h += '<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">Avaa uusia kortteja</h3>';
+  for (const p of PERKS.filter(p => p.lock)) {
+    const has = meta.un.includes(p.id);
+    h += `<div><span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></span>${has ? '<span class="done">Avattu</span>' : `<button data-u="${p.id}" ${meta.maine < p.lock ? 'disabled' : ''}>${p.lock}</button>`}</div>`;
+  }
+  $('shList').innerHTML = h;
+  $('shList').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const it = SHOP.find(x => x.id === b.dataset.s); const l = meta.lv[it.id] || 0; if (meta.maine >= it.cost[l]) { meta.maine -= it.cost[l]; meta.lv[it.id] = l + 1; saveMeta(); renderShop(); } });
+  $('shList').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const p = PERKS.find(x => x.id === b.dataset.u); if (meta.maine >= p.lock) { meta.maine -= p.lock; meta.un.push(p.id); saveMeta(); renderShop(); } });
+}
+$('bShop').onclick = () => { shopFrom = 'sTitle'; renderShop(); show('sShop'); };
+$('bEShop').onclick = () => { shopFrom = 'sTitle'; renderShop(); show('sShop'); };
+$('bShopBack').onclick = () => { titleStats(); show('sTitle'); };
+makeBackdrop(Math.floor(Math.random() * COMPS.length));
+titleStats();
+
+// ---------- Pixel card icons (12x12) ----------
+const PXC = { w: '#ffffff', k: '#0b2342', r: '#e63946', y: '#ffc53d', b: '#2b6cb0', g: '#5ee08a', s: '#9fd3ff' };
+const PXI = {
+  ski: ['...........w', '.........ww.', '.......ww..w', '.....ww..ww.', '...ww..ww...', '.ww..ww.....', 'w..ww.......', '.ww.........', 'w...........', '............', '..yy........', '.yy.........'],
+  spring: ['............', '...wwwwww...', '.......ww...', '...wwwwww...', '...ww.......', '...wwwwww...', '.......ww...', '...wwwwww...', '...ww.......', '...wwwwww...', '....yyyy....', '...yyyyyy...'],
+  eye: ['............', '............', '...wwwwww...', '..ww....ww..', '.ww..kk..ww.', 'ww..kkkk..ww', 'ww..kkkk..ww', '.ww..kk..ww.', '..ww....ww..', '...wwwwww...', '............', '............'],
+  wing: ['............', '.........www', '.......wwww.', '.....wwwwws.', '...wwwwwws..', '.wwwwwwws...', 'wwwwwwws....', '.wwwwws.....', '..ww.ww.....', '............', '............', '............'],
+  helm: ['............', '....wwww....', '..wwwwwwww..', '.wwwwwwwwww.', '.wwwwwwkkkk.', '.wwwwwwkkkk.', '.wwwwwwwwww.', '..wwwwwwww..', '...rr..rr...', '............', '............', '............'],
+  calm: ['............', '............', '.ww......ww.', '..wwwwwwww..', '............', '..gggggggg..', '.gg......gg.', '............', '...wwwwww...', '............', '............', '............'],
+  land: ['.....ww.....', '.....ww.....', '....wwww....', '...w.ww.w...', '.....ww.....', '....w..w....', '...w....w...', '..w......w..', '.w........w.', 'wwwwwwwwwwww', '............', '............'],
+  shield: ['.wwwwwwwwww.', '.wwwwwwwwww.', '.ww..yy..ww.', '.ww.yyyy.ww.', '.ww..yy..ww.', '.wwwwwwwwww.', '..wwwwwwww..', '..wwwwwwww..', '...wwwwww...', '....wwww....', '.....ww.....', '............'],
+  heart: ['............', '.rrr...rrr..', 'rrrrr.rrrrr.', 'rrwrrrrrrrr.', 'rrrrrrrrrrr.', 'rrrrrrrrrrr.', '.rrrrrrrrr..', '..rrrrrrr...', '...rrrrr....', '....rrr.....', '.....r......', '............'],
+  clock: ['...wwwwww...', '..w......w..', '.w...ww...w.', 'w....ww....w', 'w....ww....w', 'w....wwww..w', 'w..........w', 'w..........w', '.w........w.', '..w......w..', '...wwwwww...', '............'],
+  star: ['.....yy.....', '.....yy.....', '....yyyy....', 'yyyyyyyyyyyy', '.yyyyyyyyyy.', '..yyyyyyyy..', '...yyyyyy...', '..yyyyyyyy..', '..yyy..yyy..', '.yyy....yyy.', '.yy......yy.', '............'],
+  wind: ['............', 'wwwwwwwww...', '.........w..', '.........w..', 'wwwwwwww....', '............', 'wwwwwwwwwww.', '...........w', '...........w', '.wwwwwwwwww.', '............', '............'],
+  crown: ['............', '............', 'y....y....y.', 'yy..yyy..yy.', 'yyy.yyy.yyy.', 'yyyyyyyyyyy.', 'yyrryyyrryy.', 'yyyyyyyyyyy.', 'yyyyyyyyyyy.', '............', '............', '............'],
+  skull: ['...wwwwww...', '..wwwwwwww..', '.wwwwwwwwww.', '.ww..ww..ww.', '.ww..ww..ww.', '.wwwwwwwwww.', '..wwww.www..', '...wwwwww...', '...w.w.w.w..', '...wwwwww...', '............', '............'],
+  target: ['...rrrrrr...', '..r......r..', '.r..wwww..r.', 'r..w....w..r', 'r..w.rr.w..r', 'r..w.rr.w..r', 'r..w....w..r', '.r..wwww..r.', '..r......r..', '...rrrrrr...', '............', '............'],
+  snowball: ['....wwww....', '..wwwwwwww..', '.wwwwwwssww.', '.wwwwwwwssw.', 'wwwwwwwwwsww', 'wwwwwwwwwwww', 'wwswwwwwwwww', '.wwswwwwwww.', '.wwwwwwwwww.', '..wwwwwwww..', '....wwww....', '............'],
+  flag: ['k...........', 'kwwwbbwwwww.', 'kwwwbbwwwww.', 'kbbbbbbbbbb.', 'kbbbbbbbbbb.', 'kwwwbbwwwww.', 'kwwwbbwwwww.', 'k...........', 'k...........', 'k...........', 'k...........', 'kk..........'],
+  moon: ['....yyyy....', '..yyyy......', '.yyyy.......', '.yyy........', 'yyyy........', 'yyyy......w.', 'yyyy........', '.yyy....w...', '.yyyy.......', '..yyyyy.....', '....yyyy....', '............'],
+  trophy: ['.yyyyyyyyyy.', 'yyyyyyyyyyyy', 'y.yyyyyyyy.y', 'y.yyyyyyyy.y', '.yyyyyyyyyy.', '..yyyyyyyy..', '....yyyy....', '.....yy.....', '.....yy.....', '...yyyyyy...', '..yyyyyyyy..', '............'],
+  up: ['.....gg.....', '....gggg....', '...gggggg...', '..gggggggg..', '.gggggggggg.', '....gggg....', '....gggg....', '....gggg....', '....gggg....', '....gggg....', '............', '............'],
+  plus: ['............', '....yyyy....', '....yyyy....', '....yyyy....', 'yyyyyyyyyyyy', 'yyyyyyyyyyyy', 'yyyyyyyyyyyy', '....yyyy....', '....yyyy....', '....yyyy....', '............', '............'],
+  mult: ['ww........ww', '.ww......ww.', '..ww....ww..', '...ww..ww...', '....wwww....', '.....ww.....', '....wwww....', '...ww..ww...', '..ww....ww..', '.ww......ww.', 'ww........ww', '............']
+};
+function pxIcon(k) {
+  const g = PXI[k] || PXI.star; let r = '';
+  g.forEach((row, y) => { for (let x = 0; x < 12; x++) { const c = row[x]; if (c !== '.') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${PXC[c]}"/>`; } });
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges">${r}</svg>`;
+}
+// ---------- Star score: (FIS points + bonus) x multiplier ----------
+function compTarget(i, h) {
+  const big = h.def.ev && EVENTS[h.def.ev].big;
+  return Math.round(2 * (h.base + 55) * .8 * Math.pow(1.11, i) * (big ? 1.25 : 1) / 5) * 5;
+}
+function starCalc(r) {
+  const lines = [];
+  if (r.crashed) return { raw: 0, chips: 0, mult: 1, stars: 0, lines };
+  const avgP = J.pAbs / Math.max(1, J.pN);
+  const c = { tel: J.landQ === 'tel', perfect: J.q >= 1, dist: J.dist, K: hill.K, HS: hill.HS, overK: J.dist - hill.K, wind: J.wind || 0, avgP, night: hill.def.sky === 'night', home: hill.def.c === 'FIN', big: !!(hill.def.ev && EVENTS[hill.def.ev].big) };
+  let chips = 0, mult = 1;
+  const a = { chips: (v, n) => { if (v) { chips += v; lines.push({ t: `+${v} ★`, n }); } }, mult: (v, n) => { if (v !== 1) { mult *= v; lines.push({ t: `×${String(+v.toFixed(2)).replace('.', ',')}`, n, m: 1 }); } } };
+  for (const p of run.perks) if (p.sc) p.sc(c, { chips: v => a.chips(v, p.n), mult: v => a.mult(v, p.n) }, run);
+  lines.sort((x, y) => (x.m ? 1 : 0) - (y.m ? 1 : 0));
+  const raw = Math.round(r.points);
+  return { raw, chips, mult, stars: Math.round((raw + chips) * mult), lines };
+}
+
+// ---------- Season map ----------
+const mapCv = $('mapCv'), mg = mapCv.getContext('2d');
+let mapBase = null, mapAnim = null;
+const MAPPOLY = {
+  scand: [[52, 138], [44, 124], [40, 108], [46, 92], [52, 76], [60, 60], [72, 44], [84, 30], [96, 18], [108, 8], [122, 4], [118, 20], [110, 34], [106, 50], [104, 66], [106, 82], [104, 96], [100, 110], [96, 124], [90, 134], [78, 140], [64, 142]],
+  east: [[112, 40], [118, 28], [126, 16], [136, 8], [150, 4], [200, 2], [200, 124], [178, 124], [164, 118], [150, 114], [136, 112], [122, 110], [114, 104], [112, 92], [116, 80], [114, 66], [116, 54]],
+  cont: [[0, 152], [20, 150], [40, 148], [58, 150], [72, 146], [84, 148], [86, 140], [90, 132], [96, 136], [96, 148], [110, 146], [124, 140], [140, 132], [156, 128], [176, 130], [200, 128], [200, 250], [180, 252], [164, 246], [150, 236], [140, 244], [132, 240], [124, 244], [112, 240], [96, 244], [80, 246], [64, 250], [46, 254], [30, 262], [12, 262], [0, 258]],
+  italy: [[96, 244], [112, 240], [124, 244], [130, 254], [138, 266], [146, 278], [154, 288], [150, 296], [142, 292], [134, 282], [122, 272], [110, 262], [100, 252]],
+  sicily: [[134, 296], [146, 294], [144, 299], [134, 299]],
+  honshu: [[160, 178], [164, 170], [170, 162], [176, 156], [182, 150], [186, 146], [190, 148], [186, 156], [180, 164], [172, 172], [164, 178]],
+  hokkaido: [[182, 140], [186, 134], [192, 130], [197, 132], [196, 140], [190, 143], [184, 143]]
+};
+function jag(pts, R, amp, step) {
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length], len = Math.hypot(bx - ax, by - ay), n = Math.max(1, len / step | 0), nx = -(by - ay) / (len || 1), ny = (bx - ax) / (len || 1);
+    const edge = ax <= 0 && bx <= 0 || ax >= 200 && bx >= 200 || ay <= 2 && by <= 2;
+    for (let k = 0; k < n; k++) { const f = k / n, d = edge || k === 0 ? 0 : (R() - .5) * 2 * amp; out.push([ax + (bx - ax) * f + nx * d, ay + (by - ay) * f + ny * d]); }
+  }
+  return out;
+}
+function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function buildMapBase() {
+  const c = document.createElement('canvas'); c.width = 200; c.height = 300; const g = c.getContext('2d');
+  const R = rng(4242), land = new Uint8Array(200 * 300);
+  const polys = {}; for (const k in MAPPOLY) polys[k] = jag(MAPPOLY[k], R, k === 'scand' ? 2.4 : 1.4, 3);
+  for (const k in polys) { const P = polys[k]; let x0 = 200, x1 = 0, y0 = 300, y1 = 0; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } for (let y = Math.max(0, y0 | 0); y <= Math.min(299, y1 + 1); y++) for (let x = Math.max(0, x0 | 0); x <= Math.min(199, x1 + 1); x++) if (inPoly(x + .5, y + .5, P)) land[y * 200 + x] = k === 'honshu' || k === 'hokkaido' ? 2 : 1; }
+  // Japan inset box: clear continent inside it
+  const inBox = (x, y) => x >= 156 && x <= 198 && y >= 126 && y <= 182;
+  for (let y = 126; y <= 182; y++) for (let x = 156; x <= 198; x++) if (land[y * 200 + x] === 1) land[y * 200 + x] = 0;
+  const L = (x, y) => x >= 0 && y >= 0 && x < 200 && y < 300 ? land[y * 200 + x] : 0;
+  const near = (x, y, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (L(x + dx, y + dy)) return true; return false; };
+  const id = g.createImageData(200, 300), d = new Uint32Array(id.data.buffer);
+  for (let y = 0; y < 300; y++) for (let x = 0; x < 200; x++) {
+    let col;
+    if (L(x, y)) { const coast = !L(x - 1, y) || !L(x + 1, y) || !L(x, y - 1) || !L(x, y + 1); col = coast ? '#b9cde6' : (speck(x, y, 41) ? '#dbe7f6' : '#eef4fb'); }
+    else { const box = inBox(x, y); const shallow = near(x, y, 2); col = shallow ? (speck(x, y, 9) ? '#5a8fd0' : '#3a72bc') : (speck(x, y, 31) ? '#3a72bc' : ((x + (y >> 1)) % 9 === 0 && y % 5 === 0 ? '#2a5ea6' : box ? '#1a4280' : '#1e4a86')); }
+    d[y * 200 + x] = cu(col);
+  }
+  g.putImageData(id, 0, 0);
+  const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+  // Japan inset frame
+  g.fillStyle = '#9fb6da'; g.fillRect(155, 125, 45, 1); g.fillRect(155, 183, 45, 1); g.fillRect(155, 125, 1, 59); g.fillRect(199, 125, 1, 59);
+  // Finnish lakes
+  for (let i = 0; i < 70; i++) { const x = 120 + R() * 48 | 0, y = 34 + R() * 74 | 0; if (L(x, y) === 1 && x < 170 && near(x, y, 0)) { g.fillStyle = '#5f8fc8'; g.fillRect(x, y, 1 + (R() * 3 | 0), 1 + (R() * 2 | 0)); } }
+  // forests
+  for (let i = 0; i < 260; i++) { const x = R() * 200 | 0, y = R() * 250 | 0; if (L(x, y) && L(x, y + 2) && !inBox(x, y)) { g.fillStyle = y < 140 ? '#2c5a4c' : '#3a6a50'; g.fillRect(x, y, 1, 1); g.fillRect(x - 1, y + 1, 3, 1); g.fillStyle = '#4a2c1e'; g.fillRect(x, y + 2, 1, 1); } }
+  // mountain ranges: Scandes, Alps, Tatra, Dolomites, Fuji
+  const peak = (x, y, h, snow) => { for (let k = 0; k < h; k++) { g.fillStyle = k < 2 && snow ? '#ffffff' : '#7a92bc'; g.fillRect(x - k, y + k, 2 * k + 1, 1); g.fillStyle = '#5a72a0'; g.fillRect(x - k, y + k, 1, 1); } };
+  for (let t = 0; t < 1; t += .08) peak(58 + (100 - 58) * t | 0, 118 + (24 - 118) * t | 0, 4 + (t * 7 | 0) % 2, true);
+  for (let x = 66; x < 150; x += 6) peak(x, 218 + ((x * 3) % 5), 5 + (x % 3), true);
+  peak(150, 182, 4, true); peak(156, 184, 3, true); peak(118, 246, 4, true); peak(124, 248, 3, true); peak(178, 158, 5, true);
+  // country & event labels
+  const lab = (x, y, t, col) => ptext(g, x, y, t, col);
+  lab(146, 92, 'SUOMI', '#9fb6da'); lab(56, 96, 'NORJA', '#9fb6da'); lab(78, 118, 'RUOTSI', '#9fb6da'); lab(80, 172, 'SAKSA', '#9fb6da'); lab(134, 156, 'PUOLA', '#9fb6da'); lab(136, 272, 'ITALIA', '#9fb6da');
+  const banner = (x, y, t) => { const w = t.length * 4 + 3; g.fillStyle = '#061226'; g.fillRect(x - 2, y - 2, w + 2, 9); g.fillStyle = '#3a2a10'; g.fillRect(x - 1, y - 1, w, 7); ptext(g, x + 1, y, t, '#ffc53d'); };
+  banner(118, 120, 'SUOMEN KIERTUE'); banner(56, 192, 'MÄKIVIIKKO'); banner(56, 104, 'MM'); banner(66, 280, 'OLYMPIA'); ptext(g, 158, 128, 'JAPANI', '#ffffff');
+  // compass
+  const cx = 18, cy = 280; g.fillStyle = '#f4f8fc'; for (let k = 0; k < 6; k++) { g.fillRect(cx, cy - 6 + k, 1, 1); } g.fillRect(cx - 1, cy - 4, 3, 1); g.fillStyle = '#e63946'; g.fillRect(cx, cy - 7, 1, 2); g.fillStyle = '#9fb6da'; for (let k = 1; k < 5; k++) { g.fillRect(cx + k, cy, 1, 1); g.fillRect(cx - k, cy, 1, 1); g.fillRect(cx, cy + k, 1, 1); } ptext(g, cx - 1, cy - 14, 'P', '#f4f8fc');
+  mapBase = c;
+}
+function drawMap(now) {
+  if (!mapBase) buildMapBase();
+  const t = (now - mapAnim.t0) / 1000, k = sm(t / 1.3), cur = mapAnim.i;
+  mg.imageSmoothingEnabled = false; mg.drawImage(mapBase, 0, 0);
+  // path
+  for (let i = 0; i < COMPS.length - 1; i++) {
+    const a = COMPS[i], b = COMPS[i + 1], done = i + 1 <= cur - 1 || (i + 1 === cur && k >= 1);
+    const n = Math.max(1, Math.hypot(b.mx - a.mx, b.my - a.my) | 0);
+    for (let j = 0; j <= n; j++) { if (!done && (j & 3) > 1) continue; mg.fillStyle = done ? '#ffc53d' : '#ffffff'; mg.fillRect(Math.round(a.mx + (b.mx - a.mx) * j / n), Math.round(a.my + (b.my - a.my) * j / n), 1, 1); }
+  }
+  // nodes
+  COMPS.forEach((c, i) => {
+    const big = c.ev && EVENTS[c.ev].big, r = big ? 4 : 3;
+    const col = i < cur ? '#ffc53d' : i === cur ? '#ffffff' : '#1f4370';
+    mg.fillStyle = '#061226'; mg.fillRect(c.mx - r - 1, c.my - r, 2 * r + 3, 2 * r + 1); mg.fillRect(c.mx - r, c.my - r - 1, 2 * r + 1, 2 * r + 3);
+    mg.fillStyle = big ? '#ffc53d' : '#9fb6da'; mg.fillRect(c.mx - r, c.my - r + 1, 2 * r + 1, 2 * r - 1); mg.fillRect(c.mx - r + 1, c.my - r, 2 * r - 1, 2 * r + 1);
+    mg.fillStyle = col; mg.fillRect(c.mx - r + 1, c.my - r + 2, 2 * r - 1, 2 * r - 3); mg.fillRect(c.mx - r + 2, c.my - r + 1, 2 * r - 3, 2 * r - 1);
+    if (i === cur && (t * 2 | 0) % 2) { mg.fillStyle = '#e63946'; mg.fillRect(c.mx - r - 2, c.my, 1, 1); mg.fillRect(c.mx + r + 2, c.my, 1, 1); mg.fillRect(c.mx, c.my - r - 2, 1, 1); mg.fillRect(c.mx, c.my + r + 2, 1, 1); }
+  });
+  // token: little red pin moving from previous node
+  const a = COMPS[Math.max(0, cur - 1)], b = COMPS[cur];
+  const x = Math.round(lerp(a.mx, b.mx, cur ? k : 1)), y = Math.round(lerp(a.my, b.my, cur ? k : 1) - 6 - Math.abs(Math.sin(t * 4)) * 2 * (k >= 1 ? 1 : 0) - Math.sin(k * Math.PI) * 8);
+  const pin = ['01110', '11111', '11011', '11111', '01110', '00100', '00100'];
+  pin.forEach((row, yy) => [...row].forEach((v, xx) => { if (v === '1') { mg.fillStyle = (xx === 2 && yy === 2) ? '#ffffff' : '#e63946'; mg.fillRect(x - 2 + xx, y - 6 + yy, 1, 1); } }));
+  mg.fillStyle = '#061226'; mg.fillRect(x - 1, y + 1, 3, 1);
+  if (k >= 1) { const nm = b.city.toUpperCase().slice(0, 14), w = nm.length * 4 + 3, lx = clamp(b.mx - (w >> 1), 2, 198 - w), ly = b.my + 8 > 290 ? b.my - 18 : b.my + 8; mg.fillStyle = '#061226'; mg.fillRect(lx - 1, ly - 1, w + 2, 9); mg.fillStyle = '#e63946'; mg.fillRect(lx, ly, w, 7); ptext(mg, lx + 2, ly + 1, nm, '#ffffff'); }
+  if (document.getElementById('sMap').classList.contains('on')) requestAnimationFrame(drawMap);
+}
+function evLabel(d) { if (!d.ev) return ''; const e = EVENTS[d.ev]; return e.len ? `${e.n} ${d.en}/${e.len}` : e.n; }
+function showMap() {
+  const d = COMPS[run.i];
+  makeBackdrop(run.i);
+  $('mKick').textContent = `Kausi · kisa ${run.i + 1}/${COMPS.length}`;
+  $('mTitle').textContent = d.city;
+  const lbl = evLabel(d);
+  $('mInfo').innerHTML = `${esc(d.hill)} · ${esc(d.land)} · K${d.K}${lbl ? ` · <b style="color:#ffc53d">${esc(lbl)}</b>` : ''}${d.final ? ' · <b style="color:#ffc53d">kauden huipennus</b>' : ''}`;
+  mapAnim = { i: run.i, t0: performance.now() };
+  show('sMap'); requestAnimationFrame(drawMap);
+}
+$('bMapGo').onclick = () => introComp();
+
+// ---------- Judges raising their cards ----------
+let jTimers = [], jDone = null;
+function jFinish() { jTimers.forEach(clearTimeout); jTimers = []; $('jOv').style.display = 'none'; const f = jDone; jDone = null; if (f) f(); }
+$('jOv').addEventListener('pointerdown', e => { e.preventDefault(); jFinish(); });
+function showJudges(r, st, done) {
+  jDone = done; const ov = $('jOv'); ov.style.display = 'flex';
+  $('jDist').textContent = f1(J.dist) + ' m';
+  $('jDist').style.color = r.crashed ? '#ff6b6b' : '#ffffff';
+  $('jSum').textContent = ''; $('jSum').style.opacity = 0; $('jLines').innerHTML = '';
+  if (r.crashed) { $('jCards').innerHTML = '<div class="jfall">Kaatuminen</div>'; if (st) $('jLines').innerHTML = '<div class="jl fin">0 ★</div>'; jTimers.push(setTimeout(jFinish, 1900)); return; }
+  $('jCards').innerHTML = r.judges.map((j, i) => `<div class="jc"><b>${f1(j)}</b><small>T${i + 1}</small></div>`).join('');
+  const cards = [...$('jCards').children];
+  cards.forEach((c, i) => jTimers.push(setTimeout(() => c.classList.add('up'), 250 + i * 260)));
+  jTimers.push(setTimeout(() => { cards[r.lo].classList.add('x'); cards[r.hi].classList.add('x'); }, 1250 + 5 * 120));
+  jTimers.push(setTimeout(() => { $('jSum').textContent = `Tyyli ${f1(r.style)} · ${f1(r.points)} pistettä`; $('jSum').style.opacity = 1; }, 2100));
+  let t = 2500;
+  if (st) {
+    const add = (html, cls) => jTimers.push(setTimeout(() => { const d = document.createElement('div'); d.className = 'jl ' + (cls || ''); d.innerHTML = html; $('jLines').appendChild(d); }, t));
+    add(`<b>${st.raw}</b> pisteet`, 'base'); t += 380;
+    st.lines.forEach(l => { add(`<b>${l.t}</b> ${esc(l.n)}`, l.m ? 'jm' : 'jc2'); t += 420; });
+    add(`= ${st.stars} ★`, 'fin'); t += 1300;
+  } else t += 900;
+  jTimers.push(setTimeout(jFinish, t));
+}
+// ---------- Medal / trophy ceremony ----------
+const ceCv = $('ceCv'), ceg = ceCv.getContext('2d');
+let cere = null;
+function cereColor(n) { if (n === ME) return '#e63946'; const r = rival(n); const f = FLAGS[r.c] || ['#ffffff', '#2b6cb0', '#ffffff']; return f.find(c => c !== '#ffffff') || '#2b6cb0'; }
+function drawCere(now) {
+  if (!cere) return;
+  const t = (now - cere.t0) / 1000, g = ceg; g.imageSmoothingEnabled = false;
+  const p = PAL[cere.sky] || PAL.day;
+  for (let y = 0; y < 150; y++) { const k = y / 110 * (p.sky.length - 1), i = Math.min(p.sky.length - 2, k | 0); for (let x = 0; x < 200; x += 1) { g.fillStyle = (k - i) > thr(x, y) ? p.sky[i + 1] : p.sky[i]; g.fillRect(x, y, 1, 1); } }
+  g.fillStyle = p.snow[1]; g.fillRect(0, 118, 200, 32); g.fillStyle = p.snow[0]; g.fillRect(0, 118, 200, 2);
+  // crowd strip
+  for (let x = 0; x < 200; x += 2) { g.fillStyle = ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a'][(x * 7) % 5]; g.fillRect(x, 112 + ((x / 2 + (t * 6 | 0)) % 2), 1, 2); }
+  // flags rising on poles (gold centre highest)
+  const order = [1, 0, 2], poleX = [60, 100, 140];
+  order.forEach((rank, k) => {
+    const px = poleX[k], top = 22 + rank * 8; g.fillStyle = '#c8d0e0'; g.fillRect(px, top - 4, 1, 112 - top + 4);
+    const rise = clamp((t - 2.2 - rank * .1) / 2, 0, 1), fy = Math.round(lerp(100, top, sm(rise)));
+    const n = cere.top[rank]; if (!n) return; const fl = n[0] === ME ? FLAGS.FIN : FLAGS[rival(n[0]).c] || FLAGS.FIN;
+    fl.forEach((c, i) => { g.fillStyle = c; g.fillRect(px + 1, fy + i * 3, 16, 3); });
+  });
+  // podium
+  const blocks = [[80, 40, 36, '1'], [40, 40, 26, '2'], [120, 40, 18, '3']];
+  blocks.forEach(([x, w, h, lab]) => { g.fillStyle = '#e8edf5'; g.fillRect(x, 118 - h, w, h); g.fillStyle = '#b9c6da'; g.fillRect(x + w - 3, 118 - h, 3, h); g.fillStyle = '#ffffff'; g.fillRect(x, 118 - h, w, 1); ptext(g, x + w / 2 - 1, 118 - h + 5, lab, '#56688a'); });
+  // athletes
+  const medalCol = ['#ffc53d', '#c8d0e0', '#d08a4a'];
+  [0, 1, 2].forEach(rank => {
+    const n = cere.top[rank]; if (!n) return; const [x, w, h] = blocks[rank]; const cx = x + w / 2, base = 118 - h;
+    const given = t > .6 + (2 - rank) * .55, arms = given && ((t * 3 | 0) % 2 === 0 || rank === 0);
+    const col = cereColor(n[0]), bob = given && rank === 0 ? Math.round(Math.abs(Math.sin(t * 6))) : 0;
+    g.fillStyle = '#1b1f2a'; g.fillRect(cx - 2, base - 2 - bob, 2, 2); g.fillRect(cx + 1, base - 2 - bob, 2, 2);
+    g.fillStyle = col; g.fillRect(cx - 2, base - 12 - bob, 5, 10);
+    g.fillStyle = '#ffffff'; g.fillRect(cx - 2, base - 9 - bob, 5, 1);
+    g.fillStyle = '#f0c8a0'; g.fillRect(cx - 1, base - 16 - bob, 3, 3); g.fillStyle = '#f4f8fc'; g.fillRect(cx - 2, base - 17 - bob, 5, 2);
+    g.fillStyle = col; if (arms) { g.fillRect(cx - 4, base - 17 - bob, 1, 6); g.fillRect(cx + 4, base - 17 - bob, 1, 6); } else { g.fillRect(cx - 3, base - 11 - bob, 1, 6); g.fillRect(cx + 3, base - 11 - bob, 1, 6); }
+    if (given) { g.fillStyle = medalCol[rank]; g.fillRect(cx, base - 8 - bob, 2, 2); g.fillStyle = '#2b6cb0'; g.fillRect(cx, base - 11 - bob, 1, 3); }
+    if (n[0] === ME) { g.fillStyle = '#ffc53d'; g.fillRect(cx, base - 22 - bob - Math.round(Math.abs(Math.sin(t * 4)) * 2), 1, 3); }
+  });
+  // confetti after gold
+  if (t > 1.8) { for (const c of cere.conf) { const y = (c.y + (t - 1.8) * c.v) % 150, x = c.x + Math.sin(t * 3 + c.p) * 3; g.fillStyle = c.c; g.fillRect(x | 0, y | 0, 1, 2); } }
+  if ($('sCere').classList.contains('on')) requestAnimationFrame(drawCere);
+}
+function showCeremony(kind, title, kick, top, done) {
+  const R = rng(5);
+  cere = { t0: performance.now(), top, sky: hill.def.sky, conf: Array.from({ length: 70 }, () => ({ x: R() * 200, y: R() * 150, v: 20 + R() * 30, p: R() * 6, c: ['#ffc53d', '#e63946', '#5ee08a', '#9fd3ff', '#ffffff'][R() * 5 | 0] })) };
+  $('ceKick').textContent = kick; $('ceTitle').textContent = title;
+  const med = ['Kulta', 'Hopea', 'Pronssi'];
+  $('ceBoard').innerHTML = top.map((e, i) => `<div class="${e[0] === ME ? 'me' : ''}"><i style="text-align:left">${kind === 'medal' ? med[i] : (i + 1) + '.'}</i><span>${esc(e[0])}<span class="cc">${cc(e[0])}</span></span><em></em><i>${f1(e[1])}</i></div>`).join('');
+  cere.done = done; show('sCere'); requestAnimationFrame(drawCere);
+}
+$('bCere').onclick = () => { const f = cere && cere.done; cere = null; if (f) f(); };
+
+// ---------- Loop ----------
+let last = performance.now(), acc = 0, FDT = 1 / 60;
+function frame(now) {
+  let real = Math.min(.1, (now - last) / 1000); last = now;
+  if (slowT > 0) { slowT -= real; real *= .35; }
+  FDT = real;
+  const n = Math.max(1, Math.ceil(real / DT - 1e-6)), h = real / n;
+  for (let i = 0; i < n; i++) update(h);
+  render();
+  if (window.__log && J) window.__log.push([now, cam.x, cam.s, J.x, phase]);
+  if (hill && J && !document.querySelector('.scr.on')) hudLive();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (/[?&]debug/.test(location.search)) { window.__goto = i => { newRun(); run.i = i; introComp(); }; window.__p = () => J ? J.p : 0; window.__perk = id => run.perks.push(PERKS.find(p => p.id === id)); window.__state = () => ({ phase, run, comp }); }
+}
+</script>
+</body>
+</html>

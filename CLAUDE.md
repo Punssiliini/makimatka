@@ -1,0 +1,75 @@
+# Mäkimatka – projektin muisti Claude Codelle
+
+Lue tämä ensin. Tämä tiedosto kertoo, mikä peli on, miten koodi on rakennettu, missä vaiheessa ollaan ja mitä tehdään seuraavaksi.
+
+## Mikä peli on
+
+Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski Jump 2:n hengessä, pikselitaidetyylillä (Sword of Convallaria -tyyppinen valaistus ja syvyys). Kieli: **suomi** (kaikki käyttöliittymätekstit). Kehitetty alun perin Claude.ai-keskustelussa; peli on siellä julkaistu artifactina. Tämä kansio on nyt pelin "virallinen" lähde.
+
+- **Uramoodi:** maailmancupin kausi, 14 kisaa (Suomen kiertue 3, Lillehamari, MM-kisat Faaluni, Sappooro, Enkelinperä, Mäkiviikko 4, Sakkopane, lentomäki Plänikkä, olympialaiset Pretassi). Kisassa karsinta (top 30) → 1. kierros (top 20) → 2. kierros. 40 humoristisesti nimettyä AI-kilpailijaa (esim. Takanoku Funaki, Kazuyosi Okabe, Janne Ahopää) oikeista maista. Kisapaikkojen nimet ovat satiiriversioita (Hollola = Lahti, Karmis-Parttenkinker jne.).
+- **Roguelike:** 3 sydäntä. Jokaisella kisalla on **tähtitavoite** (★). Tähdet = (hypyn FIS-pisteet + bonukset) × kerroin, vain kierroksilta (ei karsinnasta). Jos kisan tähtisumma jää alle tavoitteen → −1 sydän. Kisojen välissä valitaan 1/3 korteista (tavallinen/harvinainen/kirottu; fysiikkakortit ja tähtikortit).
+- **Meta:** Maine (valuutta kauden lopussa) → Valmennuskeskus: varusteet (sukset, puku, monot), harjoitukset ja korttien avaaminen. Tallennus localStorageen avaimella `makimatka-meta`.
+- **Harjoittelu:** vapaa mäen ja olosuhteiden valinta, mäkikohtaiset ennätykset.
+- **Visuaalit:** kartta kisojen välillä (pikselikartta, liikkuva merkki), tuomarianimaatio hypyn jälkeen (laput nousevat, tähtirivit ponnahtavat), palkintojenjako (palli, liput, konfetti) arvokisoissa ja kiertueiden kokonaiskilpailuissa.
+
+## Ohjaus (tärkeä, pitkään hiottu – älä muuta ilman pyyntöä)
+
+1. Napauta → lähtö (hyppääjä istuu lähtöpuomilla, ponnistaa liikkeelle).
+2. Napauta juuri ennen nokkaa → ponnistus (ajoitus → `J.q` 0..1).
+3. Lennossa: **oikea alakulman pyöreä nappi = nojaa eteen, vasen = taakse**. Naputtelu (impulssi `J.pv ±1.15`, vaimenee nopeasti). Asento luetaan hyppääjästä ja värillisestä lentojäljestä (vihreä/keltainen/punainen). Ei mittaria.
+4. **Molemmat napit yhtä aikaa** (toinen sormi vielä painettuna, alle 150 ms) → alastulo. Ajoissa = telemark, myöhään (alle 0,18 s ennen maata) tai yli TM-rajan (1,2 × K) = tasajalka.
+5. Huono asento ei kaada ilmassa, vaan lyhentää hyppyä (kantovoima 1−0,4p², vastus 1+0,7p²).
+
+## Tiedostot
+
+- `index.html` – **koko peli yhdessä tiedostossa** (~1 800 riviä, HTML + CSS + JS). Ei riippuvuuksia, ei build-vaihetta. Avaa selaimessa sellaisenaan. Fontti Pixelify Sans Google Fontsista.
+- `tools/bot_kausi.py` – Playwright-botti, joka pelaa kautta läpi ja tulostaa tulokset (vaatii `pip install playwright` ja `playwright install chromium`). Käyttö: `python tools/bot_kausi.py 97 60` (1. luku = nopeus km/h, jolloin botti ponnistaa; 2. = montako näkymävaihetta ajetaan).
+- `index.html?debug` avaa debug-koukut: `__goto(i)` (hyppää kisaan i), `__p()` (asento), `__perk(id)` (lisää kortti), `__state()`.
+
+## Koodin rakenne (`index.html` <script>, ylhäältä alas)
+
+1. **Fysiikka:** `buildHill(K,HS)` (mäen profiili + vauhtimäki), `calibrate(h)` (bisektio: täydellinen hyppy = HS), `stepFlight(h, st, p, mods, dt)`, `takeoff`, `simulate`. v0 = (21,5 + 0,04·K)·1,05. Nostovoima/vastus KL=0,005, KD=0,006.
+2. **Sisältö:** `EVENTS`, `COMPS` (kisat: city, hill, c=maa, K, HS, sky, ev, en, mx/my karttakoordinaatit, ramp-tyyli), `RIVALS` (nimi, maa, taito), `WCP`, `MODS` (olosuhteet), `PERKS` (kortit: `f` = fysiikkavaikutus, `sc` = tähtivaikutus, `r` = harvinaisuus 1/2/3, `max`, `lock` = Maine-hinta), `SHOP` (Valmennuskeskus, `cat:'gear'` = varusteet).
+3. **Tila:** `meta` (pysyvä), `run` (kausi: stats, hearts, perks, wc-pisteet, tour, medals, bonus), `comp` (kisa: round, res, target, stars, out), `hill`, `J` (hyppääjä).
+4. **AI ja kisat:** `aiJump(r)` (taito + kauden kunto `run.i*0,005` + arvokisoissa +0,015), `newComp`, `prepRound`, `needLine`, `leader`.
+5. **Hyppy:** `newJump`, `startInrun`, `tapTakeoff`, `launch`, `updateFlight` (asentodynamiikka: lam 0,05, OU-kohina sig 0,45, vaimennus 0,67), `landInput`, `nudge`, `touchdown`, `land`, `crash`.
+6. **Pisteytys:** `judge()` (5 tuomaria, FIS-pisteet), `starCalc(r)` ja `compTarget(i, hill)` = 2·(base+55)·0,8·1,11^i (·1,25 arvokisoissa).
+7. **Syöte, HUD, `update(dt)`** (muuttuva dt, tasajakoiset alaaskeleet).
+8. **Pikselirenderöijä:** `PAL` (day, dusk, night, dawn, overcast, clear, golden), `SKYC`, `RAMPS` (steel, wood, concrete, modern, ground), `SCENES` (paikkakohtaiset vuoret ja maamerkit), `FEATS` (maamerkkien piirtofunktiot: puijo, lahti, kota, fuji, torii, mine, torch…), `buildLayers()` (taivas/kaukovuoret/lähivuoret valmiiksi), `render()` (maasto pikseleittäin ImageDatana, puut spriteinä, hyppyrirakenne, merkit, katsomo; hyppääjä piirretään suoraan ruudulle subpikselitarkasti, etupuut omalle puskurilleen).
+   - Pikselimittakaava `PX` ≈ ruutu / 215. Kamera lukittuu pikseliruudukkoon ja koko puskuri siirretään subpikselisiirrolla → sulava liike. **Älä riko tätä** (aiempi mikronykiminen korjattiin näin).
+9. **Hyppääjä:** luustopoosit `POSES` (sit, push, tuck, load, ext, fly, prepT, telDeep, tel, two, glide…), `drawJumperTo`, `crispJumper` (alfa-kynnys + ääriviiva).
+10. **Näkymät:** `introComp`, `startRound`, `jumpDone → showJudges → jumpDoneAfter`, `compResults` (tavoitteen tarkistus, kiertueet, mitalit), `showCards`, `endSeason`, Valmennuskeskus, harjoittelu, kartta (`buildMapBase`, `drawMap`, `showMap`), tuomarit (`showJudges`), palkintojenjako (`showCeremony`).
+
+## Tyyli ja periaatteet
+
+- Mobiili ensin (pystyasento, iPhone). Kosketusalueet vähintään 44 px. `env(safe-area-inset-*)`.
+- Pikselitaide: kaikki maailmassa piirretään matalaresoluutioiseen puskuriin, ei antialiasointia maailman kohteissa. UI-paneeleissa pikselireunat ja porrastetut varjot, fontti Pixelify Sans.
+- Värit: tummansininen `#0b2342`, punainen `#e63946`, kulta `#ffc53d`.
+- Kaikki pelaajalle näkyvä teksti suomeksi.
+- Testaa muutokset: avaa `index.html?debug` selaimessa ja aja botti. Tarkista myös 390×844 pystynäkymä.
+
+## Missä mennään
+
+**Porras 1 on valmis:** tähtitavoitteet ja kertoimet, 12 uutta tähtikorttia, korttien painotettu arvonta ja enimmäismäärät, 12×12 pikselikuvakkeet (`PXI`).
+
+## Seuraavat portaat (sovittu käyttäjän kanssa)
+
+Tehdään portaittain ja testataan välissä.
+
+**Porras 2: haarautuva kartta + palkintorahat ja kauppa**
+- Kartalla reittivalintoja kisojen välissä: kisa / harjoitusleiri (paranna yhtä ominaisuutta) / varustekauppa / tapahtuma (esim. sponsori: "kultaiset sukset, jos olet top-5") / lepo (+1 sydän). Arvokisat ja kiertueiden finaalit pysyvät kiinteinä solmuina.
+- Kauden sisäinen raha (sijoitus + tähdet) → kauppa: kortteja ja kertakäyttöisiä esineitä Balatron tarot-korttien tapaan (esim. Tuulitakki: seuraava myötätuuli kääntyy vastatuuleksi; Energiajuoma: seuraava ponnistus automaattisesti täydellinen).
+
+**Porras 3: kokemustasot + haasteet**
+- XP hypyistä (täydellinen ponnistus, telemark, yli K) → tasonnousu kesken kauden → pieni bonus heti (Vampire Survivors -henki).
+- Haasteet/saavutukset avaavat kortteja, varusteita, hahmoja ja puvun värejä ("Yli HS Hollolassa", "Voita Mäkiviikko ilman tasajalkaa").
+
+**Porras 4: panostasot + rivaali**
+- Voitettu kausi avaa vaikeamman panostason (Balatron stakes): kovempi AI, vähemmän sydämiä, kovemmat tuulet, korkeammat tavoitteet.
+- Nimetty rivaali, joka kehittyy kauden aikana; lehdistötapahtumat ("lupaa voitto: +10 %, häviöstä −sydän").
+
+## Avoimia huomioita
+
+- Kartan maa-alueet ovat tyyliteltyjä; Japani omassa ruudussaan.
+- Pelaaja ei voi vielä valita hahmoa (tulossa portaassa 3).
+- iPhone-testaus: aja kansiossa paikallinen palvelin (esim. `npx serve` tai `python -m http.server 8000`) ja avaa puhelimella `http://<tietokoneen IP>:8000` samassa Wi-Fi-verkossa.

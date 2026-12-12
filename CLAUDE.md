@@ -68,7 +68,15 @@ Tehdään portaittain ja testataan välissä.
 - Voitettu kausi avaa vaikeamman panostason (Balatron stakes): kovempi AI, vähemmän sydämiä, kovemmat tuulet, korkeammat tavoitteet.
 - Nimetty rivaali, joka kehittyy kauden aikana; lehdistötapahtumat ("lupaa voitto: +10 %, häviöstä −sydän").
 
+## Versiohallinta ja testaus
+
+- Git otettu käyttöön 2026-12-12 (haara `main`). Tee commit jokaisen toimivan välivaiheen jälkeen, suomeksi kirjoitetuin viestein.
+- `.claude/launch.json`: paikallinen palvelin portissa 8000 (`--bind 0.0.0.0`, jotta iPhone samassa Wi-Fi-verkossa pääsee siihen).
+- Botti: Playwright asennettu käyttäjäkohtaisesti (`python -m pip install --user playwright`). Aja botti scratch-kansiossa, koska se tallentaa kuvakaappaukset nykyiseen kansioon.
+
 ## Avoimia huomioita
+
+- Tasapaino (botin ajo 2026-12-12, ponnistus 97 km/h): Sappoorossa botti voitti molemmat kierrokset mutta jäi tähtitavoitteesta (288/310) ja menetti sydämen. Tavoitekäyrä 1,11^i saattaa kiristyä liian nopeasti.
 
 - Kartan maa-alueet ovat tyyliteltyjä; Japani omassa ruudussaan.
 - Pelaaja ei voi vielä valita hahmoa (tulossa portaassa 3).

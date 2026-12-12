@@ -8,12 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b2342">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&text=0123456789&display=swap">
 <style>
 :root{color-scheme:dark;--deep:#0b2342;--snow:#f4f8fc;--red:#e63946;--gold:#ffc53d;--ice:#9fd3ff;--ink:#f4f8fc;--mute:#a9bdd4;--good:#5ee08a;--bad:#ff6b6b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.45 "Pixelify Sans",system-ui,monospace;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-h1,h2,h3,.big{font-family:"Pixelify Sans",monospace;font-weight:700;line-height:1.05;margin:0}
-button{font:700 20px "Pixelify Sans",monospace;letter-spacing:.02em;border:0;padding:14px 28px;min-height:52px;background:var(--red);color:#fff;cursor:pointer;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.45 "VT323","Pixelify Sans",system-ui,monospace;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2,h3,.big{font-family:"VT323","Pixelify Sans",monospace;font-weight:700;line-height:1.05;margin:0}
+button{font:700 20px "VT323","Pixelify Sans",monospace;letter-spacing:.02em;border:0;padding:14px 28px;min-height:52px;background:var(--red);color:#fff;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 button.ghost{background:rgba(255,255,255,.12)}
 button:disabled{opacity:.4}
@@ -51,25 +52,25 @@ h2{text-shadow:3px 3px 0 #061226}
 #hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);display:none}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .pill{background:rgba(6,20,40,.62);padding:6px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#hName{font:700 19px/1.05 "Pixelify Sans",monospace}
+#hName{font:700 19px/1.05 "VT323","Pixelify Sans",monospace}
 #hSub{font-size:12px;color:var(--mute)}
 #hearts{display:flex;gap:3px;justify-content:flex-end}
 #hearts svg{width:18px;height:18px}
-#hRound{font:700 14px "Pixelify Sans",monospace;text-align:right;color:var(--gold)}
+#hRound{font:700 14px "VT323","Pixelify Sans",monospace;text-align:right;color:var(--gold)}
 #hLead{font-size:12px;text-align:right;color:var(--mute);max-width:150px}
-#wind{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font:700 16px "Pixelify Sans",monospace}
+#wind{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font:700 16px "VT323","Pixelify Sans",monospace}
 #wind svg{width:24px;height:15px}
-#req{margin-top:4px;font:700 14px "Pixelify Sans",monospace}
-#timer{font:700 14px "Pixelify Sans",monospace;color:var(--mute);margin-top:4px}
-#hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);text-align:center;font:700 23px/1.15 "Pixelify Sans",monospace;text-shadow:0 2px 10px rgba(0,0,0,.6);padding:0 14%}
-#flash{position:absolute;left:0;right:0;top:60%;text-align:center;font:700 36px "Pixelify Sans",monospace;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
-.zone{position:absolute;display:none;align-items:center;justify-content:center;font:700 15px "Pixelify Sans",monospace;letter-spacing:.04em;opacity:.45;transition:background .2s,opacity .2s;border:2px dashed rgba(255,255,255,.35)}
+#req{margin-top:4px;font:700 14px "VT323","Pixelify Sans",monospace}
+#timer{font:700 14px "VT323","Pixelify Sans",monospace;color:var(--mute);margin-top:4px}
+#hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);text-align:center;font:700 23px/1.15 "VT323","Pixelify Sans",monospace;text-shadow:0 2px 10px rgba(0,0,0,.6);padding:0 14%}
+#flash{position:absolute;left:0;right:0;top:60%;text-align:center;font:700 36px "VT323","Pixelify Sans",monospace;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+.zone{position:absolute;display:none;align-items:center;justify-content:center;font:700 15px "VT323","Pixelify Sans",monospace;letter-spacing:.04em;opacity:.45;transition:background .2s,opacity .2s;border:2px dashed rgba(255,255,255,.35)}
 #zTel{right:calc(env(safe-area-inset-right) + 8px);top:34%;bottom:calc(env(safe-area-inset-bottom) + 190px);width:min(30%,130px);background:rgba(94,224,138,.18)}
 #zTwo{left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(34%,150px);height:min(22%,150px);background:rgba(159,211,255,.18)}
 .zone.hot{opacity:1!important;border-style:solid}
 #zTel.hot{background:rgba(94,224,138,.5)}
 #zTwo.hot{background:rgba(159,211,255,.5)}
-.pad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(11,35,66,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:#fff;font:700 12px "Pixelify Sans",monospace;text-shadow:0 1px 4px rgba(0,0,0,.5);transition:background .12s,opacity .2s,transform .12s;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.pad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(11,35,66,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:#fff;font:700 12px "VT323","Pixelify Sans",monospace;text-shadow:0 1px 4px rgba(0,0,0,.5);transition:background .12s,opacity .2s,transform .12s;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .pad svg{width:24px;height:24px}
 #padL{left:calc(env(safe-area-inset-left) + 22px)}#padR{right:calc(env(safe-area-inset-right) + 22px)}
 .pad.dim{opacity:.4}.pad.tap{background:rgba(255,197,61,.7);transform:scale(.9)}
@@ -78,12 +79,12 @@ h2{text-shadow:3px 3px 0 #061226}
 #stick.dim{opacity:.45}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#f4f8fc;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #knob.on{background:#ffc53d}
-#stick b{position:absolute;left:0;right:0;text-align:center;font:700 11px "Pixelify Sans",monospace;color:#fff;text-shadow:0 1px 4px #000}
+#stick b{position:absolute;left:0;right:0;text-align:center;font:700 11px "VT323","Pixelify Sans",monospace;color:#fff;text-shadow:0 1px 4px #000}
 #gauge{position:absolute;left:calc(env(safe-area-inset-left) + 14px);top:30%;width:20px;height:32%;background:linear-gradient(#ff6b6b,#ffc53d 25%,#5ee08a 42%,#5ee08a 58%,#ffc53d 75%,#ff6b6b);opacity:.92;display:none}
 #gauge i{position:absolute;left:-6px;right:-6px;height:6px;background:#fff;box-shadow:0 0 0 2px #0b2342;top:50%}
 #gauge i.frz{background:#9fd3ff}
-#gauge b{position:absolute;left:28px;font:700 12px "Pixelify Sans",monospace;color:#fff;white-space:nowrap;text-shadow:0 1px 4px #000}
-#speed{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:50%;font:700 22px "Pixelify Sans",monospace;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#gauge b{position:absolute;left:28px;font:700 12px "VT323","Pixelify Sans",monospace;color:#fff;white-space:nowrap;text-shadow:0 1px 4px #000}
+#speed{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:50%;font:700 22px "VT323","Pixelify Sans",monospace;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 </style>
 <canvas id="cv"></canvas>
 <div id="hud">
@@ -106,16 +107,16 @@ h2{text-shadow:3px 3px 0 #061226}
 .scr{position:fixed;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 22px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 18px);background:linear-gradient(180deg,rgba(8,26,50,.6),rgba(8,26,50,.94) 50%)}
 .scr.on{display:block}
 .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:100%;justify-content:center}
-.kick{font:700 15px "Pixelify Sans",monospace;color:var(--ice)}
+.kick{font:700 15px "VT323","Pixelify Sans",monospace;color:var(--ice)}
 #tTitle{font-size:clamp(56px,16vw,88px);letter-spacing:-.01em}
 #tTitle span{color:var(--red)}
 .steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .steps li{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;background:rgba(255,255,255,.07);padding:8px 12px;font-size:14.5px;line-height:1.35}
-.steps li b{display:grid;place-items:center;width:32px;height:32px;background:var(--snow);color:var(--deep);font:700 16px "Pixelify Sans",monospace}
+.steps li b{display:grid;place-items:center;width:32px;height:32px;background:var(--snow);color:var(--deep);font:700 16px "VT323","Pixelify Sans",monospace}
 .muted{color:var(--mute);font-size:14px;margin:0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{background:rgba(255,255,255,.08);padding:9px 6px;text-align:center}
-.stats b{display:block;font:700 24px/1.1 "Pixelify Sans",monospace}
+.stats b{display:block;font:700 24px/1.1 "VT323","Pixelify Sans",monospace}
 .stats span{font-size:12px;color:var(--mute)}
 .mod{background:rgba(255,197,61,.14);padding:10px 12px}
 .mod h3{font-size:19px;color:var(--gold)}
@@ -123,7 +124,7 @@ h2{text-shadow:3px 3px 0 #061226}
 .perks span{font-size:13px;background:rgba(255,255,255,.1);padding:3px 10px}
 .perks span.c{background:rgba(180,90,255,.28)}
 .btns{display:grid;gap:10px}
-.cc{display:inline-block;font:700 11px "Pixelify Sans",monospace;background:rgba(255,255,255,.16);padding:1px 5px;margin-left:6px;vertical-align:2px}
+.cc{display:inline-block;font:700 11px "VT323","Pixelify Sans",monospace;background:rgba(255,255,255,.16);padding:1px 5px;margin-left:6px;vertical-align:2px}
 </style>
 <section class="scr on" id="sTitle"><div class="wrap">
   <div class="kick">Roguelike-mäkihyppy · Maailmancup</div>
@@ -151,27 +152,27 @@ h2{text-shadow:3px 3px 0 #061226}
 
 <style>
 .dist{font-size:clamp(60px,18vw,92px);text-align:center}
-.verdict{text-align:center;font:700 21px "Pixelify Sans",monospace}
+.verdict{text-align:center;font:700 21px "VT323","Pixelify Sans",monospace}
 .judges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.judges div{background:rgba(255,255,255,.09);text-align:center;padding:6px 0;font:700 19px "Pixelify Sans",monospace}
+.judges div{background:rgba(255,255,255,.09);text-align:center;padding:6px 0;font:700 19px "VT323","Pixelify Sans",monospace}
 .judges div.x{opacity:.4;text-decoration:line-through}
-.judges small{display:block;font:400 10px "Pixelify Sans",monospace;color:var(--mute)}
+.judges small{display:block;font:400 10px "VT323","Pixelify Sans",monospace;color:var(--mute)}
 .board{display:grid;gap:3px;font-size:14.5px}
 .board div{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;align-items:center;background:rgba(255,255,255,.06);padding:5px 10px}
 .board div.me{background:rgba(230,57,70,.35);font-weight:600}
 .board div.cut{background:none;padding:0 10px;color:var(--mute);font-size:12px;display:block;text-align:center}
-.board i{font-style:normal;font:700 16px "Pixelify Sans",monospace;text-align:right}
+.board i{font-style:normal;font:700 16px "VT323","Pixelify Sans",monospace;text-align:right}
 .board em{font-style:normal;color:var(--mute);font-size:13px;text-align:right}
 .board span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board h3{font-size:16px;color:var(--ice);margin:8px 0 2px}
 </style>
 <style>
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.hb{display:grid;gap:1px;text-align:left;padding:9px 11px;min-height:0;margin:0;background:rgba(14,39,71,.94);box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;text-shadow:none;font:500 13px "Pixelify Sans",monospace;letter-spacing:0;color:#f4f8fc}
+.hb{display:grid;gap:1px;text-align:left;padding:9px 11px;min-height:0;margin:0;background:rgba(14,39,71,.94);box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;text-shadow:none;font:500 13px "VT323","Pixelify Sans",monospace;letter-spacing:0;color:#f4f8fc}
 .hb b{font-size:16px}.hb span{color:#a9bdd4}.hb em{font-style:normal;color:#9fd3ff;font-size:12px}
 .hb.on{background:#7a1e2a;box-shadow:0 0 0 2px #ffc53d,0 0 0 4px #061226}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:8px 12px;min-height:40px;margin:0;font:500 14px "Pixelify Sans",monospace;letter-spacing:0;background:#1f4370;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;text-shadow:none}
+.chip{padding:8px 12px;min-height:40px;margin:0;font:500 14px "VT323","Pixelify Sans",monospace;letter-spacing:0;background:#1f4370;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;text-shadow:none}
 .chip.on{background:#3a2a10;box-shadow:0 0 0 2px #ffc53d,0 0 0 4px #061226;color:#ffc53d}
 </style>
 <section class="scr" id="sPrac"><div class="wrap">
@@ -200,18 +201,18 @@ h2{text-shadow:3px 3px 0 #061226}
 #ceCv{aspect-ratio:200/150}
 #ceBoard div{grid-template-columns:62px minmax(0,1fr) auto auto}
 #jOv{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 12px calc(env(safe-area-inset-bottom) + 42px);background:linear-gradient(180deg,rgba(6,18,38,0) 35%,rgba(6,18,38,.8));z-index:5}
-#jDist{font:700 58px/1 "Pixelify Sans",monospace;text-shadow:4px 4px 0 #061226}
+#jDist{font:700 58px/1 "VT323","Pixelify Sans",monospace;text-shadow:4px 4px 0 #061226}
 #jCards{display:flex;gap:7px;min-height:96px;align-items:flex-start}
-.jc{width:54px;padding:7px 0 5px;text-align:center;background:#f4f8fc;color:#0b2342;font:700 21px "Pixelify Sans",monospace;box-shadow:inset -3px -3px 0 #b9cde6,0 0 0 2px #0e2747,0 0 0 4px #061226;transform:translateY(90px);opacity:0;transition:transform .38s cubic-bezier(.3,1.7,.5,1),opacity .15s}
+.jc{width:54px;padding:7px 0 5px;text-align:center;background:#f4f8fc;color:#0b2342;font:700 21px "VT323","Pixelify Sans",monospace;box-shadow:inset -3px -3px 0 #b9cde6,0 0 0 2px #0e2747,0 0 0 4px #061226;transform:translateY(90px);opacity:0;transition:transform .38s cubic-bezier(.3,1.7,.5,1),opacity .15s}
 .jc::after{content:"";display:block;width:4px;height:22px;background:#7a4a2a;margin:5px auto -30px;box-shadow:1px 0 0 #4a2a1a}
 .jc small{display:block;font-size:10px;color:#56688a}
 .jc.up{transform:none;opacity:1}.jc.x{opacity:.45}.jc.x b{text-decoration:line-through}
-.jfall{font:700 30px "Pixelify Sans",monospace;color:#ff6b6b;text-shadow:3px 3px 0 #061226}
-#jSum{font:700 20px "Pixelify Sans",monospace;color:#ffc53d;text-shadow:2px 2px 0 #061226;opacity:0;transition:opacity .3s}
+.jfall{font:700 30px "VT323","Pixelify Sans",monospace;color:#ff6b6b;text-shadow:3px 3px 0 #061226}
+#jSum{font:700 20px "VT323","Pixelify Sans",monospace;color:#ffc53d;text-shadow:2px 2px 0 #061226;opacity:0;transition:opacity .3s}
 #jLines{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:20px}
-.jl{font:500 15px "Pixelify Sans",monospace;color:#f4f8fc;text-shadow:2px 2px 0 #061226;animation:jpop .3s ease-out}
+.jl{font:500 15px "VT323","Pixelify Sans",monospace;color:#f4f8fc;text-shadow:2px 2px 0 #061226;animation:jpop .3s ease-out}
 .jl b{font-weight:700}.jl.jc2 b{color:#9fd3ff}.jl.jm b{color:#ff6b8a;font-size:18px}.jl.base b{color:#ffffff}
-.jl.fin{font:700 32px "Pixelify Sans",monospace;color:#ffc53d;text-shadow:3px 3px 0 #061226;animation:jpop2 .45s cubic-bezier(.3,1.8,.5,1)}
+.jl.fin{font:700 32px "VT323","Pixelify Sans",monospace;color:#ffc53d;text-shadow:3px 3px 0 #061226;animation:jpop2 .45s cubic-bezier(.3,1.8,.5,1)}
 @keyframes jpop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes jpop2{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.jc{transition:none}.jl,.jl.fin{animation:none}}
@@ -247,7 +248,7 @@ h2{text-shadow:3px 3px 0 #061226}
 .card .ic svg{width:30px;height:30px}
 .card h3{font-size:21px}
 .card p{margin:2px 0 0;font-size:14px;line-height:1.35;color:#3a4d66}
-.card small{font:700 12px "Pixelify Sans",monospace;color:#7a8aa0}
+.card small{font:700 12px "VT323","Pixelify Sans",monospace;color:#7a8aa0}
 .card.r1 .ic{background:#2b6cb0}.card.r2 .ic{background:#d69e2e}.card.r3{background:#2a1838;color:#f4e9ff}.card.r3 p{color:#cdb6e6}.card.r3 small{color:#b28ad6}.card.r3 .ic{background:#8a3ffc}
 </style>
 <section class="scr" id="sCards"><div class="wrap">
@@ -262,8 +263,8 @@ h2{text-shadow:3px 3px 0 #061226}
 .shop h3{font-size:18px}
 .shop p{margin:0;font-size:13px;color:var(--mute);line-height:1.3}
 .shop button{min-height:44px;padding:8px 14px;font-size:17px;min-width:86px}
-.shop .done{font:700 15px "Pixelify Sans",monospace;color:var(--good);padding:0 8px}
-.maine{font:700 30px "Pixelify Sans",monospace;color:var(--gold)}
+.shop .done{font:700 15px "VT323","Pixelify Sans",monospace;color:var(--good);padding:0 8px}
+.maine{font:700 30px "VT323","Pixelify Sans",monospace;color:var(--gold)}
 </style>
 <section class="scr" id="sShop"><div class="wrap">
   <div class="kick">Pysyvät päivitykset</div>
@@ -550,7 +551,7 @@ function buildScenery() {
 
 // ---------- Competition / AI ----------
 function aiJump(r) {
-  const form = run.i * .005 + (hill.def.ev && EVENTS[hill.def.ev].big ? .015 : 0);
+  const form = run.i * .006 + (hill.def.ev && EVENTS[hill.def.ev].big ? .015 : 0);
   if (Math.random() < .015) { const d = Math.round(hill.HS * rnd(.6, .85) * 2) / 2; return { d, pts: Math.max(0, Math.round((hill.base + (d - hill.K) * hill.mv + rnd(24, 33)) * 10) / 10), fell: true }; }
   let d = hill.HS * (0.63 + 0.27 * r.s + form + gauss() * .028) + (hill.mod === 'head' ? hill.HS * .02 : hill.mod === 'tail' ? -hill.HS * .02 : 0);
   d = Math.round(Math.min(d, hill.HS * 1.08) * 2) / 2;
@@ -651,9 +652,9 @@ function updateFlight(dt) {
   if (!J.landKind) {
     const early = .3 + .7 * sm(J.t / .9);
     const lam = .05 * run.instab * (hill.mod === 'gusty' ? 1.4 : 1) * early;
-    const sig = .45 * run.instab * (hill.mod === 'gusty' ? 1.5 : 1) * early;
+    const sig = .38 * run.instab * (hill.mod === 'gusty' ? 1.5 : 1) * early;
     J.n += -.67 * J.n * dt + gauss() * Math.sqrt(dt) * sig;
-    J.pv *= Math.exp(-12 * dt);
+    J.pv *= Math.exp(-8 * dt);
     J.p += (lam * J.p + J.n + J.pv) * dt;
   }
   J.pAbs += Math.abs(J.p); J.pN++;
@@ -680,7 +681,10 @@ function landInput() {
 function nudge(side) {
   if (phase !== 'flight' || J.landKind) return;
   pads.nudge = { t: performance.now(), p: J.p };
-  J.pv += side === 'R' ? -1.15 : 1.15;
+  const imp = side === 'R' ? -1.45 : 1.45;
+  J.pv += imp;
+  // a tap against the drift also catches the balance (kills part of the drift momentum)
+  if (J.n * imp < 0) J.n *= .5;
   const el = $(side === 'R' ? 'padR' : 'padL'); el.classList.add('tap'); setTimeout(() => el.classList.remove('tap'), 110);
 }
 function touchdown() {
@@ -833,13 +837,23 @@ function update(dt) {
     J.after += dt; J.poseT += dt;
     if (J.air) { J.vy -= 9.81 * dt; J.x += J.vx * dt; J.y += J.vy * dt; J.spinA = (J.spinA || 0) + J.spin * dt; const gy = hillY(hill, J.x); if (J.y <= gy) { J.y = gy; J.air = false; J.outV = Math.hypot(J.vx, J.vy) * .5; for (let i = 0; i < 30; i++) parts.push({ x: J.x, y: J.y, vx: rnd(-4, 8), vy: rnd(1, 7), life: rnd(.6, 1.4), c: '#fff', r: rnd(.12, .3) }); } else J.after = Math.min(J.after, .5); return; }
     const ang = hillAng(hill, J.x);
-    J.outV = Math.max(phase === 'crash' ? 0 : 5, J.outV - dt * (phase === 'crash' ? 9 : 2.6));
+    J.outV = phase === 'crash' ? Math.max(0, J.outV - dt * 9) : glideV(dt);
     J.x += Math.cos(ang) * J.outV * dt; J.y = hillY(hill, J.x);
     J.ang = lerp(J.landAng0, -ang, sm(J.after / .35));
     if (phase === 'crash') J.spinA = (J.spinA || 0) + J.spin * dt * Math.max(0, 1 - J.after / 1.6);
     if (J.after > (phase === 'crash' ? 1.6 : 1.4)) { J.res = phase; phase = 'done'; jumpDone(); }
+  } else if (phase === 'done' && J.res === 'landed') {
+    // keep gliding down the outrun into the crowd area while the judges score
+    J.poseT += dt;
+    const ang = hillAng(hill, J.x);
+    J.outV = glideV(dt);
+    J.x += Math.cos(ang) * J.outV * dt; J.y = hillY(hill, J.x); J.ang = -ang;
   }
-  if (hill.mod === 'snow' && Math.random() < .9 && cam.s) parts.push({ x: cam.x + rnd(-1, 1) * W / cam.s * .7, y: cam.y + H / cam.s * .55, vx: rnd(-1, 1), vy: rnd(-3, -1.5), life: 3, c: 'rgba(255,255,255,.8)', r: rnd(.06, .14) });
+}
+// outrun speed: slows down gently but keeps moving until it stops in front of the stands
+function glideV(dt) {
+  const stopX = hill.HS * 1.2 + hill.K * .16, left = Math.max(0, stopX - J.x);
+  return Math.min(Math.max(J.outV - dt * 1.6, 12), Math.sqrt(2 * 4.5 * left));
 }
 
 // ---------- Pixel renderer ----------
@@ -1063,7 +1077,7 @@ function render() {
   if (J) {
     cx = J.x; cy = J.y;
     if (phase === 'ready' || phase === 'inrun') { want = port ? 26 : 44; cx += port ? 5 : 9; cy -= 3; }
-    else { want = clamp(hill.K * (port ? .36 : .5), 40, port ? 50 : 76); const look = phase === 'flight' ? 1 : .4; cx += want * .2 * look; cy -= want * (port ? .28 : .14) * look; }
+    else { want = clamp(hill.K * (port ? .36 : .5), 40, port ? 50 : 76); const look = phase === 'flight' ? 1 : phase === 'done' && J.res === 'landed' ? .9 : .4; cx += want * .2 * look; cy -= want * (port ? .28 : .14) * look; }
     sTreeW = want;
     if (phase === 'flight' && J.t < .6) want = lerp(port ? 26 : 44, want, J.t / .6);
     const targetS = W / want;
@@ -1172,11 +1186,21 @@ function render() {
   mark(hill.HS, '#8a3ffc', 'HS');
   if (J && run) { mark(telMax(), '#f08c2a', 'TM', true); if (J.need && J.need.d > hill.HS * .4 && J.need.d < hill.HS * 1.3) mark(J.need.d, comp.round === 'r2' ? '#d69e2e' : '#1fa65a', J.need.label.toUpperCase(), false, true); }
   // crowd & fence at outrun
-  const cx0 = hill.HS * 1.2, cx1 = cx0 + hill.K * .45, cc = ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a', '#7a4ab8', '#1b1f2a'];
+  const CL = crowdLevel(), rows = 1 + CL, dens = [.3, .45, .6, .78, .95][CL];
+  const cx0 = hill.HS * 1.2, cx1 = cx0 + hill.K * (.3 + CL * .06), cc = ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a', '#7a4ab8', '#1b1f2a'];
+  const cheer = phase === 'landed' || (phase === 'done' && J && J.res === 'landed');
+  const flagC = FLAGS[hill.def.c] || FLAGS.FIN;
   for (let x = Math.max(0, X(cx0)); x < Math.min(bw, X(cx1)); x++) {
     const sy = tops[x], gx = x + cpx;
     bg.fillStyle = stD; bg.fillRect(x, sy - 3, 1, 1); bg.fillStyle = '#e63946'; bg.fillRect(x, sy - 2, 1, 2);
-    if ((gx & 1) === 0) for (let r = 0; r < 3; r++) { const bob = phase === 'landed' && ((gx + r + (t * 8 | 0)) % 3 === 0) ? 1 : 0; bg.fillStyle = cc[(gx * 7 + r * 3) % cc.length]; bg.fillRect(x, sy - 6 - r * 3 - bob, 1, 2); if ((gx * 5 + r) % 11 === 0) { bg.fillStyle = '#f0c8a0'; bg.fillRect(x, sy - 7 - r * 3 - bob, 1, 1); } }
+    if ((gx & 1) === 0) for (let r = 0; r < rows; r++) {
+      if (((Math.imul(gx, 2654435761) ^ Math.imul(r + 1, 40503)) >>> 0) % 100 >= dens * 100) continue;
+      const bob = cheer && ((gx + r + (t * 8 | 0)) % 3 === 0) ? 1 : 0;
+      bg.fillStyle = cc[(gx * 7 + r * 3) % cc.length]; bg.fillRect(x, sy - 6 - r * 3 - bob, 1, 2);
+      if ((gx * 5 + r) % 11 === 0) { bg.fillStyle = '#f0c8a0'; bg.fillRect(x, sy - 7 - r * 3 - bob, 1, 1); }
+      // waved flags in the bigger events
+      if (CL >= 2 && r === rows - 1 && (gx * 13) % 37 === 0) { const wv = cheer ? (t * 6 | 0) % 2 : 0; flagC.forEach((c, i) => { bg.fillStyle = c; bg.fillRect(x + 1, sy - 9 - r * 3 + i - wv, 3, 1); }); bg.fillStyle = stD; bg.fillRect(x, sy - 10 - r * 3, 1, 4); }
+    }
   }
   if (LY.sc.reindeer) for (let i = 0; i < 3; i++) { const sx = X(hill.HS * 1.1 - i * 4); drawReindeerCtx(bg, sx, TOP(sx) + 6 + i * 2); }
   // particles
@@ -1185,6 +1209,7 @@ function render() {
   fgx.clearRect(0, 0, bw, bh);
   drawTrees(true, fgx);
   fgx.drawImage(LY.O, 0, 0);
+  if (hill.mod === 'snow') drawSnowfall(s);
   if (hill.mod === 'fog') { const fg = fgx.createLinearGradient(0, 0, bw, 0); fg.addColorStop(0, 'rgba(225,235,245,.15)'); fg.addColorStop(.6, 'rgba(225,235,245,.55)'); fg.addColorStop(1, 'rgba(225,235,245,.85)'); fgx.fillStyle = fg; fgx.fillRect(0, 0, bw, bh); }
   ctx.imageSmoothingEnabled = false;
   const fx = cam.x * s - cpx, fy = cam.y * s - cpy, bxo = -PX - fx * PX, byo = -PX + fy * PX;
@@ -1200,6 +1225,34 @@ function render() {
     ctx.drawImage(jc, jx - 48 * PX, jy - 52 * PX, 96 * PX, 96 * PX);
   }
   ctx.drawImage(fbuf, bxo, byo, bw * PX, bh * PX);
+}
+// Crowd size 0..4: early World Cup stops are quiet, tours and championships are packed
+function crowdLevel() {
+  if (!run || !comp || comp.practice) return 0;
+  const d = hill.def, ev = d.ev && EVENTS[d.ev];
+  let l = run.i < 4 ? 1 : 2;
+  if (ev && ev.len) l = Math.max(l, d.en === ev.len ? 3 : 2);
+  if (ev && ev.big) l = 4;
+  if (hill.flying) l = Math.max(l, 3);
+  if (hill.mod === 'crowd') l = 4;
+  return l;
+}
+// Snowfall: screen-wrapped flakes that follow the camera with parallax, so it snows for the whole jump
+const SNOW = { f: Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), d: rnd(.55, 1.35), ph: rnd(0, 6.3) })), ox: 0, oy: 0, cx: null, cy: null, t: 0 };
+function drawSnowfall(s) {
+  const t = performance.now() / 1000, dt = SNOW.t ? Math.min(.1, t - SNOW.t) : 0; SNOW.t = t;
+  if (SNOW.cx === null || Math.abs(cam.x - SNOW.cx) > 60 || Math.abs(cam.y - SNOW.cy) > 60) { SNOW.cx = cam.x; SNOW.cy = cam.y; }
+  const drift = -(curWind(T) || 0) * .7;
+  SNOW.ox += (-(cam.x - SNOW.cx) + drift * dt) * s; SNOW.oy += ((cam.y - SNOW.cy) + 2.2 * dt) * s;
+  SNOW.cx = cam.x; SNOW.cy = cam.y;
+  const m = 8, ww = bw + 2 * m, hh2 = bh + 2 * m, mod = (v, n) => ((v % n) + n) % n;
+  for (const f of SNOW.f) {
+    const x = Math.round(mod(f.x * ww + SNOW.ox * f.d + Math.sin(t * 1.3 + f.ph) * 2.5, ww) - m);
+    const y = Math.round(mod(f.y * hh2 + SNOW.oy * f.d, hh2) - m);
+    fgx.globalAlpha = f.d > 1.1 ? .95 : f.d > .8 ? .8 : .55; fgx.fillStyle = '#ffffff';
+    const r = f.d > 1.15 ? 2 : 1; fgx.fillRect(x, y, r, r);
+  }
+  fgx.globalAlpha = 1;
 }
 function drawReindeerCtx(g, x, y) {
   const P2 = [[0, 3, '#7a5236'], [1, 3, '#7a5236'], [2, 3, '#7a5236'], [3, 3, '#7a5236'], [4, 3, '#7a5236'], [5, 3, '#7a5236'], [0, 2, '#7a5236'], [1, 2, '#7a5236'], [2, 2, '#7a5236'], [3, 2, '#7a5236'], [4, 2, '#7a5236'], [5, 2, '#efe6d6'], [6, 1, '#7a5236'], [7, 1, '#7a5236'], [7, 0, '#d8c8a8'], [6, -1, '#d8c8a8'], [8, -1, '#d8c8a8'], [7, -2, '#d8c8a8'], [0, 4, '#4a3020'], [1, 4, '#4a3020'], [4, 4, '#4a3020'], [5, 4, '#4a3020'], [0, 5, '#4a3020'], [1, 5, '#4a3020'], [4, 5, '#4a3020'], [5, 5, '#4a3020']];
@@ -1258,7 +1311,7 @@ function currentPose() {
 }
 function drawJumperTo(g, cx, cy, k) {
   let ang;
-  if (phase === 'flight') { const tr = Math.atan2(J.vy, J.vx); let aoa = .42 + J.p * .32 * sm(J.t / .6); if (J.landKind) aoa = lerp(aoa, .1, sm((J.t - J.landT) / .45)); const fa = tr + aoa; ang = lerp(J.ang, fa, sm(J.t / .6)); J.drawAng = ang; }
+  if (phase === 'flight') { const tr = Math.atan2(J.vy, J.vx); let aoa = .58 + J.p * .32 * sm(J.t / .6); if (J.landKind) aoa = lerp(aoa, .1, sm((J.t - J.landT) / .45)); const fa = tr + aoa; ang = lerp(J.ang, fa, sm(J.t / .6)); J.drawAng = ang; }
   else ang = J.ang;
   const P = currentPose();
   const rad = d => d * Math.PI / 180, pt = (o, a, l) => [o[0] + Math.cos(rad(a)) * l, o[1] + Math.sin(rad(a)) * l];
@@ -1541,7 +1594,7 @@ function pxIcon(k) {
 // ---------- Star score: (FIS points + bonus) x multiplier ----------
 function compTarget(i, h) {
   const big = h.def.ev && EVENTS[h.def.ev].big;
-  return Math.round(2 * (h.base + 55) * .8 * Math.pow(1.11, i) * (big ? 1.25 : 1) / 5) * 5;
+  return Math.round(2 * (h.base + 55) * .84 * Math.pow(1.12, i) * (big ? 1.25 : 1) / 5) * 5;
 }
 function starCalc(r) {
   const lines = [];
@@ -1747,7 +1800,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if (/[?&]debug/.test(location.search)) { window.__goto = i => { newRun(); run.i = i; introComp(); }; window.__p = () => J ? J.p : 0; window.__perk = id => run.perks.push(PERKS.find(p => p.id === id)); window.__state = () => ({ phase, run, comp }); }
+if (/[?&]debug/.test(location.search)) { window.__goto = i => { newRun(); run.i = i; introComp(); }; window.__p = () => J ? J.p : 0; window.__perk = id => run.perks.push(PERKS.find(p => p.id === id)); window.__state = () => ({ phase, run, comp }); window.__hill = () => hill; }
 }
 </script>
 </body>

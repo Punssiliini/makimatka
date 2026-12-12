@@ -16,7 +16,7 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 
 1. Napauta → lähtö (hyppääjä istuu lähtöpuomilla, ponnistaa liikkeelle).
 2. Napauta juuri ennen nokkaa → ponnistus (ajoitus → `J.q` 0..1).
-3. Lennossa: **oikea alakulman pyöreä nappi = nojaa eteen, vasen = taakse**. Naputtelu (impulssi `J.pv ±1.15`, vaimenee nopeasti). Asento luetaan hyppääjästä ja värillisestä lentojäljestä (vihreä/keltainen/punainen). Ei mittaria.
+3. Lennossa: **oikea alakulman pyöreä nappi = nojaa eteen, vasen = taakse**. Naputtelu (impulssi `J.pv ±1.45`, vaimenee exp(−8·dt); horjunnan vastainen napautus vaimentaa myös ajelehtimista `J.n *= 0,5`). Hyppääjän piirtokulma = lentorata + 0,58 rad + p·0,32 (säädetty 2026-12-12, jotta ihanneasento ei näytä nokalleen kallistuneelta). Asento luetaan hyppääjästä ja värillisestä lentojäljestä (vihreä/keltainen/punainen). Ei mittaria.
 4. **Molemmat napit yhtä aikaa** (toinen sormi vielä painettuna, alle 150 ms) → alastulo. Ajoissa = telemark, myöhään (alle 0,18 s ennen maata) tai yli TM-rajan (1,2 × K) = tasajalka.
 5. Huono asento ei kaada ilmassa, vaan lyhentää hyppyä (kantovoima 1−0,4p², vastus 1+0,7p²).
 
@@ -32,8 +32,8 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 2. **Sisältö:** `EVENTS`, `COMPS` (kisat: city, hill, c=maa, K, HS, sky, ev, en, mx/my karttakoordinaatit, ramp-tyyli), `RIVALS` (nimi, maa, taito), `WCP`, `MODS` (olosuhteet), `PERKS` (kortit: `f` = fysiikkavaikutus, `sc` = tähtivaikutus, `r` = harvinaisuus 1/2/3, `max`, `lock` = Maine-hinta), `SHOP` (Valmennuskeskus, `cat:'gear'` = varusteet).
 3. **Tila:** `meta` (pysyvä), `run` (kausi: stats, hearts, perks, wc-pisteet, tour, medals, bonus), `comp` (kisa: round, res, target, stars, out), `hill`, `J` (hyppääjä).
 4. **AI ja kisat:** `aiJump(r)` (taito + kauden kunto `run.i*0,005` + arvokisoissa +0,015), `newComp`, `prepRound`, `needLine`, `leader`.
-5. **Hyppy:** `newJump`, `startInrun`, `tapTakeoff`, `launch`, `updateFlight` (asentodynamiikka: lam 0,05, OU-kohina sig 0,45, vaimennus 0,67), `landInput`, `nudge`, `touchdown`, `land`, `crash`.
-6. **Pisteytys:** `judge()` (5 tuomaria, FIS-pisteet), `starCalc(r)` ja `compTarget(i, hill)` = 2·(base+55)·0,8·1,11^i (·1,25 arvokisoissa).
+5. **Hyppy:** `newJump`, `startInrun`, `tapTakeoff`, `launch`, `updateFlight` (asentodynamiikka: lam 0,05, OU-kohina sig 0,38, vaimennus 0,67), `landInput`, `nudge`, `touchdown`, `land`, `crash`.
+6. **Pisteytys:** `judge()` (5 tuomaria, FIS-pisteet), `starCalc(r)` ja `compTarget(i, hill)` = 2·(base+55)·0,84·1,12^i (·1,25 arvokisoissa). AI:n kauden kunto `run.i*0,006`.
 7. **Syöte, HUD, `update(dt)`** (muuttuva dt, tasajakoiset alaaskeleet).
 8. **Pikselirenderöijä:** `PAL` (day, dusk, night, dawn, overcast, clear, golden), `SKYC`, `RAMPS` (steel, wood, concrete, modern, ground), `SCENES` (paikkakohtaiset vuoret ja maamerkit), `FEATS` (maamerkkien piirtofunktiot: puijo, lahti, kota, fuji, torii, mine, torch…), `buildLayers()` (taivas/kaukovuoret/lähivuoret valmiiksi), `render()` (maasto pikseleittäin ImageDatana, puut spriteinä, hyppyrirakenne, merkit, katsomo; hyppääjä piirretään suoraan ruudulle subpikselitarkasti, etupuut omalle puskurilleen).
    - Pikselimittakaava `PX` ≈ ruutu / 215. Kamera lukittuu pikseliruudukkoon ja koko puskuri siirretään subpikselisiirrolla → sulava liike. **Älä riko tätä** (aiempi mikronykiminen korjattiin näin).
@@ -62,7 +62,7 @@ Tehdään portaittain ja testataan välissä.
 - **Sovitut päätökset (2026-12-12):**
   - Kartta kerroksittain (Slay the Spire -henki): kisojen välissä valitaan 2–3 seuraavasta solmusta. Kiinteät solmut, joiden läpi kaikki reitit kulkevat: Suomen kiertue (3), MM Faaluni, Mäkiviikko (4), lentomäki Plänikkä, olympialaiset Pretassi.
   - Kausi pidetään noin 12–14 kisan mittaisena; vapaat kisat (Lillehamari, Sappooro, Enkelinperä, Sakkopane) ovat reittivalintoja, muut solmut tulevat lisäksi.
-  - Tähtitavoitteen kasvu pehmennetään: 1,11^i → noin 1,08^i (tarkistetaan botilla).
+  - ~~Tähtitavoitteen pehmennys~~ peruttu: käyttäjän iPhone-testissä peli tuntui helpohkolta → tavoite 0,84·1,12^i (maltillinen kiristys).
   - Kertakäyttöesineet: reppu (2–3 paikkaa), pelaaja aktivoi esineen itse kisan esittelyruudussa / ennen hyppyä.
 
 **Porras 3: kokemustasot + haasteet**
@@ -81,7 +81,9 @@ Tehdään portaittain ja testataan välissä.
 
 ## Avoimia huomioita
 
-- Tasapaino (botin ajo 2026-12-12, ponnistus 97 km/h): Sappoorossa botti voitti molemmat kierrokset mutta jäi tähtitavoitteesta (288/310) ja menetti sydämen. Tavoitekäyrä 1,11^i saattaa kiristyä liian nopeasti.
+- Tasapaino: botti näkee asennon tarkasti (`__p()`), joten se ohjaa ihmistä paremmin eikä kuvaa ihmisen vaikeutta. Käytä bottia virheiden etsimiseen ja suuntaa-antavasti. Tähtikorttien kertoimet kasautuvat loppukaudesta nopeammin kuin tavoite.
+- Lumisade piirretään kameraan sidottuna kerroksena (`drawSnowfall`), ei partikkeleina. Hypyn jälkeen hyppääjä liukuu katsomon eteen (`glideV`), yleisön määrä `crowdLevel()` 0–4 kisan arvon mukaan.
+- Numerot: Google Fontsin VT323 ladataan vain numeroille (`text=0123456789`) ja on fonttipinossa ennen Pixelify Sansia, koska Pixelifyn 2/5/8/9 sekoittuvat.
 
 - Kartan maa-alueet ovat tyyliteltyjä; Japani omassa ruudussaan.
 - Pelaaja ei voi vielä valita hahmoa (tulossa portaassa 3).

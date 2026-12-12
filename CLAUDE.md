@@ -59,6 +59,11 @@ Tehdään portaittain ja testataan välissä.
 **Porras 2: haarautuva kartta + palkintorahat ja kauppa**
 - Kartalla reittivalintoja kisojen välissä: kisa / harjoitusleiri (paranna yhtä ominaisuutta) / varustekauppa / tapahtuma (esim. sponsori: "kultaiset sukset, jos olet top-5") / lepo (+1 sydän). Arvokisat ja kiertueiden finaalit pysyvät kiinteinä solmuina.
 - Kauden sisäinen raha (sijoitus + tähdet) → kauppa: kortteja ja kertakäyttöisiä esineitä Balatron tarot-korttien tapaan (esim. Tuulitakki: seuraava myötätuuli kääntyy vastatuuleksi; Energiajuoma: seuraava ponnistus automaattisesti täydellinen).
+- **Sovitut päätökset (2026-12-12):**
+  - Kartta kerroksittain (Slay the Spire -henki): kisojen välissä valitaan 2–3 seuraavasta solmusta. Kiinteät solmut, joiden läpi kaikki reitit kulkevat: Suomen kiertue (3), MM Faaluni, Mäkiviikko (4), lentomäki Plänikkä, olympialaiset Pretassi.
+  - Kausi pidetään noin 12–14 kisan mittaisena; vapaat kisat (Lillehamari, Sappooro, Enkelinperä, Sakkopane) ovat reittivalintoja, muut solmut tulevat lisäksi.
+  - Tähtitavoitteen kasvu pehmennetään: 1,11^i → noin 1,08^i (tarkistetaan botilla).
+  - Kertakäyttöesineet: reppu (2–3 paikkaa), pelaaja aktivoi esineen itse kisan esittelyruudussa / ennen hyppyä.
 
 **Porras 3: kokemustasot + haasteet**
 - XP hypyistä (täydellinen ponnistus, telemark, yli K) → tasonnousu kesken kauden → pieni bonus heti (Vampire Survivors -henki).

@@ -84,6 +84,9 @@ Tehdään portaittain ja testataan välissä.
 
 - Tasapaino: botti näkee asennon tarkasti (`__p()`), joten se ohjaa ihmistä paremmin eikä kuvaa ihmisen vaikeutta. Käytä bottia virheiden etsimiseen ja suuntaa-antavasti. Tähtikorttien kertoimet kasautuvat loppukaudesta nopeammin kuin tavoite.
 - Lumisade piirretään kameraan sidottuna kerroksena (`drawSnowfall`), ei partikkeleina. Hypyn jälkeen hyppääjä liukuu katsomon eteen (`glideV`), yleisön määrä `crowdLevel()` 0–4 kisan arvon mukaan.
+- **Grafiikkauudistus (2026-12-13):** tornit (rakennetyypeittäin `RAMPS`), katsomo (`fan` = yksi katsoja, `drawCrowd`), puut (`pineInto`, `birchInto`), vuoret ja metsärinteet (`mountains`), lumikinokset (`DRIFT`). Puut piirretään aina hyppääjän taakse, eikä katsomon eteen tule isoja kuusia.
+- **Suorituskyky:** torni ja katsomo piirretään `stillLayer`illa kerran zoomaustasoa kohti ja kopioidaan joka ruudulla (`blitLayer`); hurraavassa katsomossa on 4 esipiirrettyä ruutua. Älä piirrä näitä pikseleittäin joka ruudulla: betonitorni vei niin 7× nykyisen ajan.
+- `?debug`-koukku `__hill()` palauttaa mäen (esim. `__hill().mod="snow"`).
 - Numerot: Google Fontsin VT323 ladataan vain numeroille (`text=0123456789`) ja on fonttipinossa ennen Pixelify Sansia, koska Pixelifyn 2/5/8/9 sekoittuvat.
 
 - Kartan maa-alueet ovat tyyliteltyjä; Japani omassa ruudussaan.

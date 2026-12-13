@@ -918,7 +918,8 @@ const rgbOf = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), pa
 const U32 = ([r, g, b]) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
 const UC = {}; const cu = h => UC[h] || (UC[h] = U32(rgbOf(h)));
 const mixU = (a, b, t) => { const A = rgbOf(a), B = rgbOf(b); return U32(A.map((v, i) => Math.round(v * (1 - t) + B[i] * t))); };
-const mixH = (a, b, t) => { const A = rgbOf(a), B = rgbOf(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+const MIXC = new Map();
+const mixH = (a, b, t) => { const key = a + b + t; let v = MIXC.get(key); if (!v) { if (MIXC.size > 4000) MIXC.clear(); const A = rgbOf(a), B = rgbOf(b); v = '#' + A.map((q, i) => Math.round(q * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); MIXC.set(key, v); } return v; };
 function mkLayer(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const id = g.createImageData(w, h); return { c, g, id, d: new Uint32Array(id.data.buffer), w, h }; }
 function lput(L, x, y, c) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < L.w && y < L.h) L.d[y * L.w + x] = c; }
 function lrect(L, x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) lput(L, x + i, y + j, c); }
@@ -927,51 +928,92 @@ function lblend(L, x, y, hex, t) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= L.
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 function ridge(n, rough, R) { let m = 1; while (m < n) m *= 2; const p = new Array(m + 1).fill(0); p[0] = R() * 2 - 1; p[m] = R() * 2 - 1; let step = m, a = 1; while (step > 1) { const h2 = step / 2; for (let i = h2; i < m; i += step) p[i] = (p[i - h2] + p[i + h2]) / 2 + (R() * 2 - 1) * a; a *= rough; step = h2; } const o = []; for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -2; k <= 2; k++) { const j = Math.min(m, Math.max(0, i + k)); s += p[j]; c++; } o.push(s / c); } return o; }
 function mountains(L, base, amp, cfg, cols, hz, haze, R) {
-  const [lit, mid, dark, snow, snowsh] = cols;
-  const r = ridge(L.w, cfg.rough || .5, R), n = r.length;
-  const shp = cfg.sharp || 1;
-  const top = r.map(v => base - amp * Math.pow(Math.max(0, Math.min(1, (v + 1.2) / 2.4)), shp) * 1.4);
-  const face = top.map((v, i) => top[Math.min(n - 1, i + 3)] - top[Math.max(0, i - 3)]);
-  const sn = top.map((_, i) => (cfg.snow || 10) * (amp / (L.h * .2) + .5) + (R() * 8 - 3));
-  const cache = {};
-  const col = (h, lv) => { const k = h + lv; return cache[k] || (cache[k] = lv ? mixU(h, hz, lv) : cu(h)); };
+  const yMax = Math.min(L.h, Math.round(base + L.h * .16));
+  const soft = haze > .4 && (cfg.snow || 10) <= 60 ? .38 : 0, [lit, mid, dark, snow, snowsh] = cols.map((c, i) => soft && i < 3 ? mixH(c, cols[4], soft) : c), wood = !!cfg.f;
+  const r = ridge(L.w, (cfg.rough || .5), R), sd = 137 + Math.abs(Math.round(r[3] * 900)), shp = cfg.sharp || 1;
+  const top = r.map((v, i) => base - amp * Math.pow(Math.max(0, Math.min(1, (v + 1.2) / 2.4)), shp) * 1.4 - (wood || (cfg.snow || 10) > 60 ? 0 : (vnoise(i * .13, sd) - .5) * amp * .1));
+  for (let i = 0; i < L.w; i++) R();
+  const cache = {}, col = (h, lv) => cache[h + lv] || (cache[h + lv] = lv ? mixU(h, hz, lv) : cu(h));
+  if (wood) { // forested hills: layered tree texture instead of slanted stripes
+    const tip = new Float32Array(L.w); for (let x = 0; x < L.w; x++) { const c = Math.round(x / 4) * 4; tip[x] = Math.max(0, 3 + hsh(c, sd) * 4 - Math.abs(x - c) * 2); }
+    for (let x = 0; x < L.w; x++) for (let y = Math.max(0, Math.round(top[x] - tip[x])); y < yMax; y++) {
+      const dep = y - top[x], row = Math.floor((dep + 8) / 5), c = Math.round((x + row * 2) / 4) * 4 - row * 2, ph = ((dep + 8) % 5 + 5) % 5, w = ph * .55 + .4, ax = x - c;
+      const light = vnoise(x * .03, row * .22 + sd); let k = Math.abs(ax) <= w ? (ax > 0 ? (light > .45 ? lit : mid) : (light > .6 ? mid : dark)) : dark;
+      if (ph < 1.6 && Math.abs(ax) < 1 && hsh(c, row + sd) < .3) k = light > .5 ? snow : snowsh;
+      const lv = Math.min(1, Math.max(0, dep) / (amp * 1.3 + 8)) * .6, q = Math.floor(lv * 6 + thr(x, y)) / 6;
+      L.d[y * L.w + x] = col(k, q);
+    }
+    return;
+  }
+  const round = (cfg.snow || 10) > 60; // fells: all snow, soft shapes
+  const HF = (x, y) => { // ridged height field, spurs fan out downwards
+    const u = x - (round ? 0 : (y - base) * .55) + vnoise(x * .04, y * .05 + sd) * (round ? 30 : 16); let v = 0, a = 1, f = round ? .022 : .042;
+    for (let o = 0; o < (round ? 2 : 3); o++) { v += a * (1 - Math.abs(vnoise(u * f + o * 17, y * f * (round ? 2.2 : .75) + sd + o * 5) * 2 - 1)); a *= .42; f *= 2.05; } return v; };
   for (let x = 0; x < L.w; x++) {
-    const t0 = Math.round(top[x]);
-    for (let y = Math.max(0, t0); y < L.h; y++) {
-      const dep = y - t0, xs = Math.max(0, Math.min(n - 1, x - Math.round(dep * .7))), f = face[xs];
-      let c = f > .6 ? lit : f > -.8 ? mid : dark;
-      if (dep < sn[xs]) { c = f > -.2 ? snow : snowsh; if (dep > sn[xs] - 2 && thr(x, y) < .5) c = f > 0 ? mid : dark; }
-      if (dep === 0) c = f > 0 ? snow : snowsh;
-      const lv = Math.floor(Math.min(1, dep / (amp * 1.4 + 1)) * haze * 4) / 4;
-      L.d[y * L.w + x] = col(c, lv);
+    const t0 = Math.round(top[x]), slope = top[Math.min(L.w - 1, x + 4)] - top[Math.max(0, x - 4)];
+    for (let y = Math.max(0, t0); y < yMax; y++) {
+      const dep = y - t0, rel = dep / (amp * 1.4 + 1);
+      const g = (HF(x + 1.5, y) - HF(x - 1.5, y)) * (round ? 2.4 : 2.5) + slope * (round ? .05 : .07) * Math.max(0, 1 - rel * 1.6), d = (thr(x, y) - .5) * .28;
+      const isSnow = round || vnoise(x * .09 + 40, y * .05 + sd) + (g < 0 ? -.08 : .1) > rel * (34 / (cfg.snow || 10)) * .62 - .02;
+      let c; if (isSnow) c = g + d > -.12 ? snow : round || g + d > -.7 ? snowsh : mid; else c = g + d > .3 ? lit : g + d > -.35 ? mid : dark;
+      if (dep === 0) c = slope < 2 ? snow : snowsh;
+      const lv = Math.min(1, rel) * haze * 1.3; L.d[y * L.w + x] = col(c, Math.floor(lv * 7 + thr(x + 1, y + 2) * .99) / 7);
     }
   }
 }
-function pineInto(L, x0, yb, h, T, haze, hz) {
+const hsh = (x, y) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy); return (hsh(xi, yi) * (1 - u) + hsh(xi + 1, yi) * u) * (1 - v) + (hsh(xi, yi + 1) * (1 - u) + hsh(xi + 1, yi + 1) * u) * v; }
+// snow drift pattern: 512 px wide, wraps horizontally
+const DRIFT = new Float32Array(512 * 256);
+for (let y = 0; y < 256; y++) for (let x = 0; x < 512; x++) { const u = x / 64 + y * .01, v = y * .075, xi = Math.floor(u), yi = Math.floor(v), fx = u - xi, fy = v - yi, a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), g = (i, j) => hsh(i & 7, j); DRIFT[y * 512 + x] = (g(xi, yi) * (1 - a) + g(xi + 1, yi) * a) * (1 - b) + (g(xi, yi + 1) * (1 - a) + g(xi + 1, yi + 1) * a) * b; }
+function pineInto(L, x0, yb, h, T, haze, hz, vr) {
   const C = {}; for (const k in T) C[k] = haze ? mixU(T[k], hz, haze) : cu(T[k]);
-  const w = h * .42, tiers = Math.max(3, h / 7 | 0);
-  for (let y = Math.round(yb - h * .12); y <= yb; y++) { lput(L, x0, y, C.t); lput(L, x0 + 1, y, C.t); }
-  for (let ti = 0; ti < tiers; ti++) {
-    const ty0 = yb - h + ti * (h * .85 / tiers), ty1 = ty0 + h * .85 / tiers * 1.6, tw = w * (.25 + .75 * (ti + 1) / tiers);
-    for (let y = Math.floor(ty0); y < ty1; y++) {
-      const f = (y - ty0) / (ty1 - ty0), half = tw * f, jag = ((y * 3 + ti) % 4) === 0 ? 1 : 0;
-      for (let x = Math.floor(x0 - half) - jag; x <= Math.floor(x0 + half) + jag; x++) {
-        const rel = (x - x0) / Math.max(1, half);
-        let k = rel < -.35 ? 'd' : rel < .15 ? 'm' : rel < .6 ? 'l' : (thr(x, y) < .5 ? 'h' : 'l');
-        if (f > .85) k = rel < .3 ? 'd' : 'm';
-        if (f < .28 && Math.abs(rel) < .9) k = rel > -.2 ? 's' : 'ss';
-        lput(L, x, y, C[k]);
+  const seed = vr == null ? (x0 * 7 + h | 0) : vr * 31 + h;
+  const W = h * (.2 + hsh(seed, 1) * .05), trunk = Math.max(1, Math.round(h * .07));
+  x0 |= 0; yb = Math.round(yb); h = Math.round(h);
+  const ty = Math.round(h * .1);
+  for (let y = yb - ty; y <= yb; y++) for (let k = 0; k < Math.max(1, trunk >> 1) + 1; k++) lput(L, x0 + k, y, C.t);
+  // boughs: overlapping drooping tiers, painted bottom-up so upper ones overlap
+  const tiers = []; let yy = 0, gap = Math.max(2, h * .07);
+  while (yy < h - ty - 1) { tiers.push(yy); yy += gap; gap *= 1.13; }
+  for (let ti = tiers.length - 1; ti >= 0; ti--) {
+    const y0 = tiers[ti], len = Math.max(3, (tiers[ti + 1] || h) - y0) * 1.75;
+    for (const side of [-1, 1]) {
+      const reach = Math.max(1, W * Math.pow((y0 + len) / h, .85) * (.82 + hsh(seed + ti, side + 5) * .32));
+      for (let dx = 0; dx <= reach; dx++) {
+        const u = dx / reach, x = x0 + side * dx + (side > 0 ? 0 : 0);
+        const a = y0 + len * .62 * Math.pow(u, 1.15), b = y0 + len * (.72 + .28 * u) + ((x & 1) && len > 5 ? 1 : 0) - (u > .9 ? 1 : 0);
+        for (let y = Math.floor(a); y <= b; y++) {
+          const Y0 = yb - h + y; if (Y0 > yb - ty + 1) continue;
+          const f = (y - a) / Math.max(1, b - a);
+          let k = side < 0 ? (f < .5 ? 'm' : 'd') : (f < .35 ? 'h' : f < .7 ? 'l' : 'm');
+          if (side < 0 && u > .5 && f < .4) k = 'l';
+          if (f > .82) k = 'd';
+          const sn = hsh(seed + ti * 3 + (dx >> 1), side);
+          if (h > 9 && y - a < Math.max(1, len * .22) * (sn > .3 ? 1 : 0) && u > .15) k = side > 0 ? 's' : 'ss';
+          lput(L, x, Y0, C[k]);
+        }
       }
     }
   }
+  lput(L, x0, yb - h, C.s); lput(L, x0, yb - h - 1, C.m);
+}
+// bare snow-dusted birch
+function birchInto(L, x0, yb, h, T, night) {
+  const bark = cu(night ? '#8f9cc0' : '#ece6e2'), bs = cu(night ? '#5a678c' : '#b3a9ac'), dk = cu('#2c2630'), tw = cu(night ? '#333c5c' : '#6d5a5c'), sn = cu(T.s);
+  const br = (x, y, a, len, w) => { for (let i = 0; i < len; i++) { const px = x + Math.cos(a) * i, py = y - Math.sin(a) * i; lput(L, px, py, w ? bs : tw); if (i % 3 === 1) lput(L, px, py - 1, sn); if (len > 5 && i > 2 && i % 3 === 0) br(px, py, a + (i % 2 ? .6 : -.5), len * .42, 0); } };
+  for (let i = 0; i < 9; i++) { const f = .35 + i * .07, sd = i % 2 ? 1 : -1; br(x0 + (sd > 0 ? 1 : 0), yb - h * f, Math.PI / 2 - sd * (.55 + hsh(i, h) * .35), h * (.36 - i * .022), 1); }
+  for (let i = 0; i < h * .95; i++) { const x = x0 + Math.round(Math.sin(i / h * 3) * h * .02); lput(L, x, yb - i, bark); if (i < h * .6) lput(L, x + 1, yb - i, bs); if (hsh(i, h + 3) < .22) lput(L, x + (i & 1), yb - i, dk); }
 }
 const PINES = {};
-function pineSprite(h, pk) {
-  h = Math.max(6, Math.min(80, Math.round(h / 2) * 2)); const key = pk + h;
+function pineSprite(h, pk, vr = 0) {
+  h = Math.max(6, Math.min(90, Math.round(h / 2) * 2)); const key = pk + h + '_' + vr;
   if (PINES[key]) return PINES[key];
-  const w = Math.ceil(h * .5) + 4, L = mkLayer(w, h + 2);
-  pineInto(L, w >> 1, h, h, PAL[pk].tree, 0); L.g.putImageData(L.id, 0, 0);
-  return (PINES[key] = L.c);
+  const w = Math.ceil(h * .62) + 6, L = mkLayer(w, h + 5), T = PAL[pk].tree;
+  if (vr === 4) birchInto(L, w >> 1, h + 1, h * .92, T, pk === 'night'); else pineInto(L, w >> 1, h + 1, h, T, 0, null, vr);
+  // snow mound at the foot
+  const r = Math.max(2, h * .17 | 0); for (let x = -r; x <= r; x++) { const q = Math.round((1 - (x / r) ** 2) * Math.max(1, h * .04)); for (let y = 0; y <= q; y++) lput(L, (w >> 1) + x, h + 3 - y, cu(x < 0 ? PAL[pk].snow[2] : PAL[pk].snow[1])); }
+  L.g.putImageData(L.id, 0, 0); return (PINES[key] = L.c);
 }
 // ----- landmark features drawn into a layer -----
 function F_rect(L, x, y, w, h, hex) { lrect(L, x, y, w, h, cu(hex)); }
@@ -1049,14 +1091,20 @@ function buildLayers() {
   const nearCols = sc.near.f ? p.hillF : p.near;
   mountains(M, hz1, bh * sc.near.amp + 3, sc.near, nearCols, p.nearHaze, .25, R);
   if (sc.water) { for (let y = hz1 - 2; y < hz1 + 3; y++) for (let x = 0; x < M.w; x++) lput(M, x, y, cu(y === hz1 - 2 ? p.water[2] : (speck(x, y, 9) ? p.water[1] : p.water[0]))); }
-  for (let y = hz1 + 3; y < M.h; y++) for (let x = 0; x < M.w; x++) M.d[y * M.w + x] = cu(speck(x, y, 260) ? p.snow[2] : p.snow[1]);
+  for (let y = hz1 + 3; y < M.h; y++) for (let x = 0; x < M.w; x++) { const v = vnoise(x * .018 + y * .03, y * .11) + (thr(x, y) - .5) * .2; M.d[y * M.w + x] = cu(v > .66 ? p.snow[0] : v < .3 ? mixH(p.snow[1], p.snow[2], .6) : p.snow[1]); }
   // landmarks
   const fx = Math.round(bw * .95);
-  (sc.feats || []).forEach((f, i) => FEATS[f] && FEATS[f](M, fx + i * 70 + (f === 'cross' ? -20 : 0), hz1 + 4, p));
+  const BACK = ['fuji', 'puijo'], feats = back => (sc.feats || []).forEach((f, i) => FEATS[f] && BACK.includes(f) === back && FEATS[f](M, fx + i * 70 + (f === 'cross' ? -20 : 0), hz1 + (back ? 4 : 6), p));
+  feats(true);
   if (sc.reindeer) for (let i = 0; i < 5; i++) reindeer(M, fx - 50 + i * 9 + (i % 2) * 3, hz1 + 9 + (i % 2), p, true);
   // forest belt
-  const nT = Math.round(bw / 4 * sc.forest);
-  for (let i = 0; i < nT; i++) { const x = R() * M.w | 0, yb = hz1 + 6 + (R() * 8 | 0); if (Math.abs(x - fx) < 30 && (sc.feats || []).length) continue; pineInto(M, x, yb, 9 + (R() * 9 | 0), p.tree, .4, p.nearHaze); }
+  for (const [cnt, dy, h0, h1, hzq] of [[1.5, 3, 7, 6, .5], [.7, 8, 10, 7, .3], [.28, 15, 15, 9, .12]]) {
+    const nT = Math.round(M.w / 4 * sc.forest * cnt), arr = [];
+    for (let i = 0; i < nT; i++) { const x = R() * M.w | 0; arr.push([x, hz1 + dy + (R() * 5 | 0), h0 + (R() * h1 | 0)]); }
+    arr.sort((a, b) => a[1] - b[1]);
+    for (const [x, yb, hh] of arr) { const gapW = hzq > .4 ? -1 : 46; if ((sc.feats || []).length && x > fx - 14 && x < fx + (sc.feats.length) * 70 - 6 && gapW > 0) continue; if (hzq <= .4 && vnoise(x * .03, 7) < .42) continue; pineInto(M, x, yb, hh, p.tree, hzq, p.nearHaze); }
+  }
+  feats(false);
   M.g.putImageData(M.id, 0, 0);
   // fx overlay (rays + vignette)
   const O = document.createElement('canvas'); O.width = bw; O.height = bh; const og = O.getContext('2d');
@@ -1110,7 +1158,7 @@ function render() {
   const farX = -Math.min(LY.FW, par * .06), midX = -Math.min(LY.MW, par * .18);
   // terrain into TL (pixel-snapped camera: every ground-bound object reads tops[])
   const D = TL.d; D.fill(0);
-  const sA = cu(p.snow[0]), sB = cu(p.snow[1]), sC = cu(p.snow[2]), ed = cu(p.edge);
+  const sA = cu(p.snow[0]), sB = cu(p.snow[1]), sC = cu(p.snow[2]), sD = mixU(p.snow[1], p.snow[2], .3), ed = cu(p.edge);
   const ix = hill.ix, iy = hill.iy, n = ix.length;
   const iyAt = wx => { if (wx <= ix[0]) return iy[0]; if (wx >= 0) return 0; let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ix[m] < wx) lo = m; else hi = m; } const f = (wx - ix[lo]) / (ix[hi] - ix[lo] || 1); return iy[lo] + (iy[hi] - iy[lo]) * f; };
   const RS = RAMPS[hill.def.ramp] || RAMPS.steel;
@@ -1122,7 +1170,7 @@ function render() {
     const top = Y(onHill ? hillY(hill, wx) : gIn(wx)); tops[x] = top;
     for (let y = Math.max(0, top); y < bh; y++) {
       const dd = y - top; let c;
-      if (onHill) { if (dd === 0) c = ed; else if (dd < 5) c = sA; else if (dd < 14) c = thr(x + cpx, cpy - y) > (dd - 5) / 9 * .5 ? sA : sB; else c = speck(x + cpx, cpy - y, 300) ? sC : sB; }
+      if (onHill) { if (dd === 0) c = ed; else if (dd < 5) c = sA; else if (dd < 14) c = thr(x + cpx, cpy - y) > (dd - 5) / 9 * .5 ? sA : sB; else { const gx = x + cpx, gy = cpy - y, v = DRIFT[Math.min(255, dd) * 512 + (gx & 511)] + (thr(gx, gy) - .5) * .3, fd = Math.min(.2, dd / 900) + Math.max(0, .3 - wx * .02); c = v > .8 + fd ? sA : v < .24 - fd ? sD : speck(gx, gy, 420) ? sC : sB; } }
       else c = dd < 2 ? sA : (speck(x + cpx, cpy - y, 300) ? sC : sB);
       D[y * bw + x] = c;
     }
@@ -1130,62 +1178,81 @@ function render() {
   bg.drawImage((TL.g.putImageData(TL.id, 0, 0), TL.c), 0, 0);
   const TOP = sx => tops[Math.max(0, Math.min(bw - 1, sx))];
   const pk = LY.pk, rc = RS.cols ? (pk === 'night' ? RS.cols.map(c => mixH(c, '#141c30', .5)) : RS.cols) : p.st, [stL, stM, stD] = rc;
-  const drawTrees = (front, g = bg) => { for (const tr of scenery.trees) { if (!!tr.side !== front) continue; const sx = X(tr.x); if (sx < -30 || sx > bw + 30) continue; const hpx = Math.max(8, tr.h * (W / sTreeW / PX) * (front ? 1 : .8)), spr = pineSprite(hpx, pk); g.drawImage(spr, sx - (spr.width >> 1), TOP(sx) + (front ? 4 : 1) - spr.height); } };
+  const birches = ['FIN', 'SWE', 'NOR', 'POL'].includes(hill.def.c);
+  const drawTrees = (front = false, g = bg) => { for (const tr of scenery.trees) { if (tr.side && tr.x > hill.HS) continue; const sx = X(tr.x); if (sx < -30 || sx > bw + 30) continue; const hpx = Math.max(8, tr.h * (W / sTreeW / PX) * (front ? 1 : .8)), vr = Math.abs(Math.round(tr.x * 7)) % 5, spr = pineSprite(hpx, pk, vr === 4 && !birches ? 1 : vr); g.drawImage(spr, sx - (spr.width >> 1), TOP(sx) + (front ? 4 : 1) - spr.height); } };
   // back trees (behind the inrun and the hill furniture)
-  drawTrees(false);
+  drawTrees();
   // floodlight posts (behind)
   if (pk === 'night') for (const fx of [hill.K * .25, hill.K * .7, hill.HS * 1.05]) { const sx = X(fx); if (sx < -20 || sx > bw + 20) continue; const base = TOP(sx) - 2, top = base - Math.max(18, Math.round(26 * s / 3)); bg.fillStyle = stD; bg.fillRect(sx, top, 1, base - top); bg.fillStyle = '#fff1c8'; bg.fillRect(sx - 2, top - 1, 5, 2); bg.globalAlpha = .16; bg.beginPath(); bg.moveTo(sx, top); bg.lineTo(sx + 26, base + 30); bg.lineTo(sx + 2, base + 34); bg.fill(); bg.globalAlpha = 1; }
   // ----- inrun structure: truss, deck with thickness, rail, start hut -----
   const TH = Math.max(3, Math.round(1.5 * s)), railH = Math.max(3, Math.round(1.1 * s));
   const x0s = Math.max(0, X(ix[0])), x1s = Math.min(bw - 1, X(0));
-  // truss pillars + bracing
-  const pill = []; if (RS.truss) for (let wx = -6; wx > ix[0] + 3; wx -= RS.truss === 2 ? 4.5 : 7) pill.push(wx);
-  bg.fillStyle = stD;
-  for (let k = 0; k < pill.length; k++) {
-    const a = pill[k], sa = X(a), ya = Y(iyAt(a)) + TH, ga = Y(gIn(a));
-    if (ga > ya + 2 && sa > -4 && sa < bw + 4) { bg.fillStyle = stM; bg.fillRect(sa, ya, 2, ga - ya); bg.fillStyle = stD; bg.fillRect(sa + 2, ya, 1, ga - ya); }
-    if (k + 1 < pill.length) {
-      const b = pill[k + 1], sb = X(b), yb = Y(iyAt(b)) + TH, gb = Y(gIn(b));
-      if (Math.min(ga - ya, gb - yb) > 6) {
-        bg.fillStyle = stM;
-        const steps = Math.abs(sa - sb) || 1;
-        for (let i = 0; i <= steps; i++) { const f = i / steps, xx = Math.round(sa + (sb - sa) * f); bg.fillRect(xx, Math.round(ya + (gb - ya) * f), 1, 1); bg.fillRect(xx, Math.round(ga + (yb - ga) * f), 1, 1); const mid = Math.round((ya + ga) / 2 + ((yb + gb) / 2 - (ya + ga) / 2) * f); bg.fillRect(xx, mid, 1, 1); }
-      }
+
+  const tw = stillLayer('tower', s, ix[0] - 12, 3, hy0 - 3, iy[0] + 16, ({ bg, X, Y, bw, bh, cpx, cpy, colX, out }) => {
+  const TH = Math.max(3, Math.round(1.5 * s)), railH = Math.max(3, Math.round(1.1 * s)), x0s = Math.max(0, X(ix[0])), x1s = Math.min(bw - 1, X(0));
+  const night = pk === 'night', dkk = mixH(stD, '#05070e', .35), hi = mixH(stL, '#ffffff', .35), R1 = (x, y, w, h, c) => { bg.fillStyle = c; bg.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const dy = wx => Y(iyAt(wx)), gyAt = wx => Y(gIn(wx)), M1 = v => Math.max(1, Math.round(v * s));
+  const pline = (x0, y0, x1, y1, w, c) => { const k = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); bg.fillStyle = c; for (let i = 0; i <= k; i++) bg.fillRect(Math.round(x0 + (x1 - x0) * i / k), Math.round(y0 + (y1 - y0) * i / k), w, 1); };
+  const foot = (x, y, w) => { R1(x - 2, y - 2, w + 4, 4, stD); R1(x - 2, y - 3, w + 4, 1, stM); R1(x - 3, y, w + 6, 2, p.snow[0]); R1(x - 4, y + 1, w + 8, 1, p.snow[1]); };
+  const GH = M1(1.5), style = hill.def.ramp;
+  const xTop = ix[0] + 1;
+  if (style === 'steel') {
+    for (let wx = -9; wx > xTop; wx -= 13) { const a = X(wx), y0 = dy(wx) + TH + GH, y1 = gyAt(wx), hgt = y1 - y0; if (hgt < 5 || a < -40 || a > bw + 40) continue; const w = M1(.9), sp = Math.min(M1(1.6), hgt * .12) + w;
+      let up = y0; const st = Math.max(8, M1(2.6)); while (up < y1 - 3) { const dn = Math.min(y1, up + st), f0 = (up - y0) / hgt, f1x = (dn - y0) / hgt, o0 = w + sp * f0, o1 = w + sp * f1x; pline(a - o0, up, a + o1, dn, 1, stD); pline(a + o0, up, a - o1, dn, 1, stM); R1(a - o1, dn, o1 * 2, 1, stM); up = dn; }
+      pline(a - w, y0, a - w - sp, y1, 2, stL); pline(a - w + 2, y0, a - w - sp + 2, y1, 1, stD); pline(a + w, y0, a + w + sp, y1, 2, stM); pline(a + w + 2, y0, a + w + sp + 2, y1, 1, dkk);
+      foot(a - w - sp, y1, 3); foot(a + w + sp, y1, 3); }
+    // lattice girder under the deck
+    const pit = 2.2; for (let wx = 0, k = 0; wx > xTop; wx -= pit, k++) { const x0 = X(wx), x1 = X(wx - pit); if (x1 > bw + 20 || x0 < -20) continue; const a0 = dy(wx) + TH, a1 = dy(wx - pit) + TH; pline(x0, a0 + (k % 2 ? GH : 0), x1, a1 + (k % 2 ? 0 : GH), 1, stL); R1(x0, a0, 1, GH, stM); pline(x0, a0 + GH, x1, a1 + GH, 1, stL); pline(x0, a0 + GH + 1, x1, a1 + GH + 1, 1, stD); }
+  } else if (style === 'wood') {
+    const stp = 3.2; for (let wx = -3; wx > xTop; wx -= stp) { const a = X(wx), b = X(wx - stp), ya = dy(wx) + TH, yb = dy(wx - stp) + TH, ga = gyAt(wx), gb = gyAt(wx - stp); if (a < -30 || b > bw + 30) continue; const bay = M1(stp);
+      for (let y = Math.ceil((ya - cpy) / bay) * bay + cpy; y < Math.max(ga, gb); y += bay) { const yt = y + bay; if (wx - stp > xTop) { if (y > yb && yt < ga + bay) { pline(a, Math.min(y, ga), b, Math.min(yt, gb), 1, stD); pline(a, Math.min(yt, ga), b, Math.min(y, gb), 1, mixH(stM, stD, .5)); } } }
+      for (let y = Math.ceil((ya - cpy) / bay) * bay + cpy; y < ga; y += bay) { R1(b, y, a - b, 2, stM); R1(b, y, a - b, 1, stL); }
+      if (ga > ya) { R1(a - 1, ya, 3, ga - ya, stM); R1(a - 1, ya, 1, ga - ya, stL); R1(a + 2, ya, 1, ga - ya, stD); R1(a - 3, ga - 1, 7, 2, p.snow[0]); } }
+  } else if (style === 'concrete') {
+    const pw = M1(3), bt = pw * 3, mod = (a, b) => ((a % b) + b) % b;
+    for (let x = x0s; x <= x1s; x++) { const wx = colX[x], ty = Y(iyAt(wx)) + TH, gy = Y(gIn(wx)); if (gy <= ty) continue; const gx = x + cpx, m = mod(gx, bt), but = m < 4;
+      const arch = pw * 1.1, ac = (m - 4 - (bt - 4) / 2) / ((bt - 4) / 2), ah = gy - ty > pw * 2.2 ? Math.sqrt(Math.max(0, 1 - ac * ac)) * arch * 1.2 + arch * .4 : 0;
+      for (let y = Math.max(0, ty); y < Math.min(bh, gy); y++) { const up = (y - ty), f = Math.min(1, up / 90); let c;
+        if (but) c = m === 0 ? hi : m === 3 ? stD : stL; else if (!but && gy - y < ah) c = gy - y > ah - 2 ? stD : mixH(dkk, p.snow[2], Math.min(.35, (1 - (gy - y) / ah) * .35)); else { c = f + (thr(gx, cpy - y) - .5) * .5 > .45 ? stM : mixH(stL, stM, .35); if (mod(cpy - y, pw) === 0 || mod(gx, pw) === 2) c = mixH(stM, stD, .4); if (up < 4 || m === 4 || m === 5) c = stD; if (speck(gx >> 1, (cpy - y) >> 2, 37)) c = mixH(stM, stD, .25); }
+        bg.fillStyle = c; bg.fillRect(x, y, 1, 1); }
+      const wy = ty + M1(1.2); if (!but && mod(m, 7) > 2 && gy - wy > pw) R1(x, wy, 1, M1(.6), night || pk === 'golden' ? p.win : '#6f93bc');
+      R1(x, gy - 1 - (speck(gx, 3, 3) ? 1 : 0), 1, 3, p.snow[0]); }
+  } else if (style === 'modern') {
+    const pit = 24, bel = u => Math.sin(u * Math.PI);
+    for (let x = x0s; x <= x1s; x++) { const wx = colX[x], ty = Y(iyAt(wx)) + TH, u = ((-wx - 4) % pit + pit) % pit / pit, th = M1(1) + Math.round(M1(2.6) * Math.pow(Math.abs(u - .5) * 2, 2)); for (let y = 0; y < th; y++) { const f = y / th; R1(x, ty + y, 1, 1, y === 0 ? stD : f < .35 ? stL : f + (thr(x + cpx, y) - .5) * .4 < .75 ? stM : stD); } }
+    for (let wx = -4; wx > xTop - 2; wx -= pit) { const a = X(wx), y0 = dy(wx) + TH + M1(3), y1 = gyAt(wx); if (y1 < y0 || a < -60 || a > bw + 60) continue; const h = y1 - y0; for (let y = -M1(1.5); y < h; y++) { const f = y / h, w = M1(1) + Math.round(M1(1.7) * Math.pow(Math.max(0, 1 - f * 3.2), 2)) + Math.round(M1(.9) * Math.pow(Math.max(0, f), 4)); R1(a - w, y0 + y, w * 2, 1, stM); R1(a - w, y0 + y, Math.max(1, w * .5), 1, stL); R1(a + w - Math.max(1, w * .35), y0 + y, Math.max(1, w * .35), 1, stD); } foot(a - M1(1), y1, M1(2)); }
+  }
+  // deck: box beam, boards, snow track, side fence
+  for (let x = x0s; x <= x1s; x++) {
+    const wx = colX[x], ty = dy(wx), gx = x + cpx, po = ((gx % 12) + 12) % 12;
+    R1(x, ty - 1, 1, 1, p.snow[0]); R1(x, ty, 1, 1, p.snow[0]); R1(x, ty + 1, 1, 1, p.snow[2]);
+    R1(x, ty + 2, 1, TH - 2, po === 0 ? stD : (style === 'wood' && (gx & 3) === 0) ? stD : stM); R1(x, ty + 2, 1, 1, hi); R1(x, ty + TH, 1, 1, dkk);
+    if (wx < -5) { // fence behind the jumper: panel, rail, posts with snow caps
+      const y0 = ty - railH; R1(x, y0 + 1, 1, railH - 2, mixH(stM, p.snow[2], .25)); R1(x, y0 + Math.max(2, railH >> 1), 1, 1, stD); R1(x, y0, 1, 1, stL); R1(x, y0 - 1, 1, 1, p.snow[0]); if (po < 1) R1(x, y0 - 2, 1, railH + 1, stD);
+      if (RS.ground && x % 1 === 0) R1(x, ty + TH + 1, 1, 2, p.snow[2]);
     }
   }
-  if (RS.solid) for (let x = x0s; x <= x1s; x++) { const wx = colX[x], ty = Y(iyAt(wx)) + TH, gy = Y(gIn(wx)); if (gy <= ty) continue; const gx = x + cpx; bg.fillStyle = (gx % 7 === 0) ? stD : stM; bg.fillRect(x, ty, 1, gy - ty); bg.fillStyle = stL; bg.fillRect(x, ty, 1, 1); if (pk === 'night' && gx % 7 === 3) { bg.fillStyle = p.win; for (let yy = ty + 4; yy < gy - 3; yy += 9) if (speck(gx, yy - cpy, 3)) bg.fillRect(x, yy, 2, 1); } }
-  if (RS.vcol) for (let wx = -10; wx > ix[0] + 6; wx -= 16) { const sx = X(wx), ty = Y(iyAt(wx)) + TH, gy = Y(gIn(wx)); if (gy <= ty + 2 || sx < -10 || sx > bw + 10) continue; const sp = Math.max(3, Math.round(2.5 * s)); for (let yy = ty; yy < gy; yy++) { const f = (yy - ty) / (gy - ty), o = Math.round(sp * (1 - f)); bg.fillStyle = stM; bg.fillRect(sx - o, yy, 2, 1); bg.fillRect(sx + o, yy, 2, 1); bg.fillStyle = stD; bg.fillRect(sx + o + 2, yy, 1, 1); } }
-  // deck column by column
-  for (let x = x0s; x <= x1s; x++) {
-    const wx = colX[x], ty = Y(iyAt(wx));
-    bg.fillStyle = p.snow[0]; bg.fillRect(x, ty - 1, 1, 1);
-    bg.fillStyle = p.snow[1]; bg.fillRect(x, ty, 1, 1);
-    bg.fillStyle = stL; bg.fillRect(x, ty + 1, 1, 1);
-    bg.fillStyle = stM; bg.fillRect(x, ty + 2, 1, TH - 2);
-    bg.fillStyle = stD; bg.fillRect(x, ty + TH, 1, 1);
-    if (((x + cpx) & (RS.planks ? 1 : 3)) === 0) { bg.fillStyle = stD; bg.fillRect(x, ty + 2, 1, TH - 2); }
-    if (RS.ground) { bg.fillStyle = p.snow[1]; bg.fillRect(x, ty + TH + 1, 1, 2); }
-    // rail
-    if (wx < -4) { bg.fillStyle = stL; bg.fillRect(x, ty - railH, 1, 1); if (((x + cpx) % 6) === 0) { bg.fillStyle = stM; bg.fillRect(x, ty - railH + 1, 1, railH - 1); } }
+  // lamps along the track
+  for (let wx = -9; wx > xTop + 2; wx -= 9) { const a = X(wx), y0 = dy(wx) - railH; if (a < -20 || a > bw + 20) continue; const lh = M1(2.4); R1(a, y0 - lh, 1, lh, stD); R1(a, y0 - lh, 4, 1, stD); R1(a + 2, y0 - lh + 1, 3, 1, night ? '#fff6d8' : hi); if (night) for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const q = Math.hypot(i, j); if (q < 7 && q > 1) { bg.globalAlpha = (1 - q / 7) * .4; R1(a + 3 + i, y0 - lh + 1 + j, 1, 1, '#ffe2a0'); } } bg.globalAlpha = 1; }
+  // gate numbers on the start section + start building
+  { const g0 = inrunPos(2.9), gx = X(g0.x), gy = Y(g0.y), gh = Math.max(4, Math.round(.75 * s)); R1(gx - 1, gy - gh, 1, gh, stD); R1(gx - 2, gy - Math.round(gh * .6), 3, 2, '#ffc53d');
+    const w = Math.max(14, M1(6.2)), fh = Math.max(9, M1(3)), fl = RS.hut === 'small' ? 1 : 2, x1 = X(ix[0]) + 1, xL = x1 - w, yb = Y(iy[0]) + TH + 1, yt = yb - TH - fh * fl, gy0 = gyAt(ix[0] - 3), win = night || pk === 'golden' || pk === 'dusk' ? p.win : '#8fc0ea', wd = night ? '#8a6a3a' : '#4d79a8';
+    if (x1 > -10 && xL < bw + 10) {
+      // shaft down to the ground
+      if (gy0 > yb && style !== 'ground') { const sw = style === 'modern' ? w * .55 : w * .8, sx = xL + (w - sw) / 2; if (style === 'steel' || style === 'wood') { const n2 = M1(3); for (let y = yb; y < gy0; y += n2) { const y2 = Math.min(gy0, y + n2); pline(sx, y, sx + sw, y2, 1, stD); pline(sx + sw, y, sx, y2, 1, stM); R1(sx, y2, sw, 1, stM); } R1(sx, yb, 2, gy0 - yb, stL); R1(sx + 2, yb, 1, gy0 - yb, stD); R1(sx + sw, yb, 2, gy0 - yb, stM); R1(sx + sw + 2, yb, 1, gy0 - yb, dkk); R1(sx + sw / 2 - 2, yb, 5, gy0 - yb, stM); R1(sx + sw / 2 - 2, yb, 1, gy0 - yb, stL); for (let y = yb + 4; y < gy0 - 3; y += 8) R1(sx + sw / 2, y, 2, 3, win); } else { for (let i = 0; i < sw; i++) R1(sx + i, yb, 1, gy0 - yb, i < 2 ? hi : i < sw * .45 ? stL : i < sw * .8 ? stM : stD); for (let y = yb + 5; y < gy0 - 4; y += 10) R1(sx + sw * .4, y, 3, 5, win); } R1(sx - 3, gy0 - 1, sw + 6, 3, p.snow[0]); }
+      // building body
+      const body = style === 'wood' ? '#9a5a34' : style === 'ground' ? '#a83a2e' : style === 'steel' ? '#b23a32' : stL, b2 = mixH(body, '#0a1024', night ? .5 : .12), bsd = mixH(body, '#0a1024', night ? .68 : .42), bl = mixH(b2, '#ffffff', .22);
+      R1(xL, yt, w, yb - yt, b2); R1(xL, yt, 1, yb - yt, bl); R1(x1 - 3, yt, 3, yb - yt, bsd); for (let y = yt + 2; y < yb; y += 3) R1(xL + 1, y, w - 4, 1, mixH(b2, bsd, .35));
+      for (let f = 0; f < fl; f++) { const yy = yt + f * fh + Math.max(3, fh * .28 | 0), wh = Math.max(3, fh * .4 | 0); for (let xx = xL + 3; xx < x1 - 5; xx += 6) { R1(xx - 1, yy - 1, 6, wh + 2, stL); R1(xx, yy, 4, wh, win); R1(xx, yy, 4, 1, wd); R1(xx + 2, yy, 1, wh, wd); } R1(xL - 1, yt + (f + 1) * fh - 1, w + 2, 1, bsd); }
+      R1(xL - 3, yb - 1, w + 5, 2, stD); R1(xL - 3, yb - 2, 2, 1, p.snow[0]);
+      // roof
+      if (RS.hut === 'flat' || RS.hut === 'tower') { R1(xL - 3, yt - 3, w + 6, 3, stD); R1(xL - 3, yt - 3, w + 6, 1, stM); for (let i = -4; i < w + 4; i++) { const q = 1 + (hsh(i >> 1, 5) * 2.2 | 0); R1(xL + i, yt - 3 - q, 1, q, p.snow[0]); } R1(xL - 4, yt - 3, w + 8, 1, p.snow[2]); }
+      else { const rh = Math.round(w * .3); for (let i = 0; i < rh; i++) { const o = Math.round((i / rh) * (w / 2 + 3)), cx = xL + w / 2; R1(cx - o, yt - rh + i, o * 2, 1, p.snow[i < 2 ? 0 : 0]); R1(cx + o * .35, yt - rh + i, o * .65, 1, p.snow[1]); } R1(xL - 3, yt, w + 6, 1, p.snow[2]); R1(xL - 2, yt + 1, w + 4, 1, bsd); for (let i = -2; i < w + 2; i += 2) { const q = hsh(i, 9) * 3 | 0; if (q) R1(xL + i, yt + 1, 1, q, '#dff0ff'); } R1(xL + 3, yt - rh + 1, 3, rh - 5, bsd); R1(xL + 2, yt - rh, 5, 1, p.snow[0]); }
+      const ry = yt - (RS.hut === 'flat' || RS.hut === 'tower' ? 4 : 0), fp = M1(3.4) + 6, fx = x1 - 2; R1(fx, ry - fp, 1, fp, stL); out.flag = [fx - 11, ry - fp - 1]; R1(fx, ry - fp - 1, 1, 1, '#ffc53d');
+    }
   }
-  // start hut at top of inrun
-  { const sx = X(ix[0]) - 2, sy = Y(iy[0]); const w = Math.max(10, Math.round(5 * s)), h = Math.max(9, Math.round(4.5 * s));
-    { const g0 = inrunPos(2.9), gx = X(g0.x), gy = Y(g0.y), gh = Math.max(4, Math.round(.75 * s)); bg.fillStyle = stD; bg.fillRect(gx - 1, gy - gh, 1, gh); bg.fillStyle = '#ffc53d'; bg.fillRect(gx - 2, gy - Math.round(gh * .6), 3, 2); }
-    if (sx > -w - 4 && sx < bw + 4) {
-      const L0 = sx - w + 2, gy0 = Y(gIn(ix[0] - 2)), hut = RS.hut;
-      if (hut === 'tower') {
-        const cw = Math.max(3, Math.round(1.6 * s)); if (gy0 > sy + TH) { bg.fillStyle = stM; bg.fillRect(L0 + (w >> 1) - 1, sy + TH, cw, gy0 - sy - TH); bg.fillStyle = stD; bg.fillRect(L0 + (w >> 1) - 1 + cw, sy + TH, 1, gy0 - sy - TH); }
-        bg.fillStyle = stL; bg.fillRect(L0 - 3, sy - h, w + 6, h + TH); bg.fillStyle = stD; bg.fillRect(L0 - 3, sy + TH - 1, w + 6, 1);
-        bg.fillStyle = pk === 'night' ? p.win : '#9fd3ff'; bg.fillRect(L0 - 2, sy - h + 3, w + 4, 3); bg.fillStyle = stM; for (let xx = L0; xx < L0 + w + 2; xx += 4) bg.fillRect(xx, sy - h + 3, 1, 3);
-        bg.fillStyle = p.snow[0]; bg.fillRect(L0 - 4, sy - h - 1, w + 8, 1);
-      } else {
-        const sm2 = hut === 'small', ww = sm2 ? Math.round(w * .7) : w, hh = sm2 ? Math.round(h * .75) : h, LL = sx - ww + 2;
-        if (gy0 > sy + TH && !RS.ground) { bg.fillStyle = stD; bg.fillRect(LL + 1, sy + TH, ww - 2, gy0 - sy - TH); bg.fillStyle = stM; for (let yy = sy + TH + 2; yy < gy0; yy += 4) bg.fillRect(LL + 1, yy, ww - 2, 1); bg.fillRect(LL + 1, sy + TH, 1, gy0 - sy - TH); }
-        bg.fillStyle = stM; bg.fillRect(LL, sy - hh, ww, hh + TH); bg.fillStyle = stL; bg.fillRect(LL, sy - hh, ww, 1); bg.fillStyle = stD; bg.fillRect(LL, sy - hh + 1, 1, hh + TH - 1);
-        if (hut === 'flat') { bg.fillStyle = stD; bg.fillRect(LL - 1, sy - hh - 2, ww + 2, 2); bg.fillStyle = p.snow[0]; bg.fillRect(LL - 1, sy - hh - 3, ww + 2, 1); bg.fillStyle = p.win; bg.fillRect(LL + 2, sy - hh + 3, ww - 4, 2); }
-        else { bg.fillStyle = p.roof; for (let i = 0; i < 3; i++) bg.fillRect(LL - 1 - i, sy - hh - 3 + i, ww + 2 + 2 * i, 1); bg.fillStyle = p.snow[0]; bg.fillRect(LL - 2, sy - hh - 3, ww + 4, 1); bg.fillStyle = p.win; bg.fillRect(LL + 2, sy - hh + 3, 3, 2); if (!sm2) bg.fillRect(LL + ww - 6, sy - hh + 3, 3, 2); }
-      }
-    } }
+  });
+  if (X(0) > -20) { const f = blitLayer(tw, s, hw + ox - cpx, hh + oy + cpy); if (tw.out.flag && f.k === 1) bg.drawImage(flagSprite(hill.def.c, t * 4), f.x + tw.out.flag[0], f.y + tw.out.flag[1]); }
   // table / knoll face
   { const ex = X(0), ey = Y(0), gy = Y(hy0); bg.fillStyle = stM; bg.fillRect(ex - 2, ey + TH, 3, Math.max(1, gy - ey - TH + 1)); bg.fillStyle = stD; bg.fillRect(ex, ey, 1, Math.max(1, gy - ey + 1)); bg.fillStyle = '#e63946'; bg.fillRect(ex - 1, ey - 1, 2, 1); }
   // markers (anchored to tops[])
@@ -1197,28 +1264,12 @@ function render() {
   mark(hill.HS, '#8a3ffc', 'HS');
   if (J && run) { mark(telMax(), '#f08c2a', 'TM', true); if (J.need && J.need.d > hill.HS * .4 && J.need.d < hill.HS * 1.3) mark(J.need.d, comp.round === 'r2' ? '#d69e2e' : '#1fa65a', J.need.label.toUpperCase(), false, true); }
   // crowd & fence at outrun
-  const CL = crowdLevel(), rows = 1 + CL, dens = [.3, .45, .6, .78, .95][CL];
-  const cx0 = hill.HS * 1.2, cx1 = cx0 + hill.K * (.3 + CL * .06), cc = ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a', '#7a4ab8', '#1b1f2a'];
-  const cheer = phase === 'landed' || (phase === 'done' && J && J.res === 'landed');
-  const flagC = FLAGS[hill.def.c] || FLAGS.FIN;
-  for (let x = Math.max(0, X(cx0)); x < Math.min(bw, X(cx1)); x++) {
-    const sy = tops[x], gx = x + cpx;
-    bg.fillStyle = stD; bg.fillRect(x, sy - 3, 1, 1); bg.fillStyle = '#e63946'; bg.fillRect(x, sy - 2, 1, 2);
-    if ((gx & 1) === 0) for (let r = 0; r < rows; r++) {
-      if (((Math.imul(gx, 2654435761) ^ Math.imul(r + 1, 40503)) >>> 0) % 100 >= dens * 100) continue;
-      const bob = cheer && ((gx + r + (t * 8 | 0)) % 3 === 0) ? 1 : 0;
-      bg.fillStyle = cc[(gx * 7 + r * 3) % cc.length]; bg.fillRect(x, sy - 6 - r * 3 - bob, 1, 2);
-      if ((gx * 5 + r) % 11 === 0) { bg.fillStyle = '#f0c8a0'; bg.fillRect(x, sy - 7 - r * 3 - bob, 1, 1); }
-      // waved flags in the bigger events
-      if (CL >= 2 && r === rows - 1 && (gx * 13) % 37 === 0) { const wv = cheer ? (t * 6 | 0) % 2 : 0; flagC.forEach((c, i) => { bg.fillStyle = c; bg.fillRect(x + 1, sy - 9 - r * 3 + i - wv, 3, 1); }); bg.fillStyle = stD; bg.fillRect(x, sy - 10 - r * 3, 1, 4); }
-    }
-  }
+  drawCrowd(X, TOP, s, hw + ox - cpx, hh + oy + cpy, t, p, pk, stL, stM, stD);
   if (LY.sc.reindeer) for (let i = 0; i < 3; i++) { const sx = X(hill.HS * 1.1 - i * 4); drawReindeerCtx(bg, sx, TOP(sx) + 6 + i * 2); }
   // particles
   for (const q of parts) { bg.globalAlpha = Math.min(1, q.life * 2); bg.fillStyle = q.c; const r = q.r * s > 1.5 ? 2 : 1; bg.fillRect(X(q.x), Y(q.y), r, r); } bg.globalAlpha = 1;
   // front layer (front trees + light overlays) goes on its own buffer so the jumper can sit between
   fgx.clearRect(0, 0, bw, bh);
-  drawTrees(true, fgx);
   fgx.drawImage(LY.O, 0, 0);
   if (hill.mod === 'snow') drawSnowfall(s);
   if (hill.mod === 'fog') { const fg = fgx.createLinearGradient(0, 0, bw, 0); fg.addColorStop(0, 'rgba(225,235,245,.15)'); fg.addColorStop(.6, 'rgba(225,235,245,.55)'); fg.addColorStop(1, 'rgba(225,235,245,.85)'); fgx.fillStyle = fg; fgx.fillRect(0, 0, bw, bh); }
@@ -1236,6 +1287,67 @@ function render() {
     ctx.drawImage(jc, jx - 48 * PX, jy - 52 * PX, 96 * PX, 96 * PX);
   }
   ctx.drawImage(fbuf, bxo, byo, bw * PX, bh * PX);
+}
+const COATS = ['#d8343f', '#2f6fc4', '#f2b430', '#e9eef5', '#2f9a62', '#8450c4', '#f07a34', '#27406e', '#d65c92', '#35a7b0', '#3a3f4e', '#8f2f3c'], HATS = ['#ffc53d', '#e63946', '#f4f8fc', '#2b6cb0', '#3aa868', '#1b1f2a', '#f07ab0', '#7a4ab8'], SKIN = ['#f3cba6', '#eabb92', '#d9a078', '#a8704c'], PPL = {};
+// one spectator: 12 x 17 px sprite, feet at (6, 16)
+function fan(v, up, pk) {
+  const key = v + '_' + up + pk; if (PPL[key]) return PPL[key];
+  const c = document.createElement('canvas'); c.width = 13; c.height = 18; const g = c.getContext('2d'), dim = pk === 'night' ? .16 : 0, q = (x, y, w, h, col) => { g.fillStyle = dim ? mixH(col, '#0a1a44', dim) : col; g.fillRect(x, y, w, h); };
+  const r = k => hsh(v * 13 + 7, k), coat = COATS[r(1) * COATS.length | 0], hat = HATS[r(2) * HATS.length | 0], sk = SKIN[r(3) * 3.99 | 0], sh = mixH(coat, '#101430', .34), li = mixH(coat, '#ffffff', .28), kid = r(4) < .16 ? 3 : 0, o = kid, sc = HATS[r(5) * HATS.length | 0];
+  q(4, 14, 2, 3, '#262c44'); q(7, 14, 2, 3, '#1b2036'); q(3, 16, 3, 1, '#14161f'); q(7, 16, 3, 1, '#14161f');
+  q(4, 8 + o, 5, 7 - o, coat); q(8, 8 + o, 1, 7 - o, sh); q(4, 8 + o, 1, 5 - o, li); q(4, 14, 5, 1, sh); if (r(6) < .5) q(6, 9 + o, 1, 5 - o, sh);
+  q(5, 4 + o, 3, 4, sk); q(7, 5 + o, 1, 2, mixH(sk, '#6a3030', .22)); q(6, 5 + o, 1, 1, '#2a2030'); q(4, 8 + o, 5, 1, sc); if (r(7) < .4) q(8, 9 + o, 1, 2, sc);
+  q(4, 3 + o, 5, 2, hat); q(5, 2 + o, 3, 1, hat); q(4, 4 + o, 5, 1, mixH(hat, '#ffffff', .45)); if (r(8) < .55) q(6, 1 + o, 1, 1, '#ffffff');
+  if (up) { q(3, 6 + o, 1, 3, coat); q(2, 4 + o, 1, 3, coat); q(2, 3 + o, 1, 1, hat); q(9, 6 + o, 1, 3, sh); q(10, 4 + o, 1, 3, sh); q(10, 3 + o, 1, 1, hat); }
+  else { q(3, 9 + o, 1, 4 - (o >> 1), li); q(9, 9 + o, 1, 4 - (o >> 1), sh); q(3, 13, 1, 1, hat); q(9, 13, 1, 1, hat); }
+  return (PPL[key] = c);
+}
+// Static scenery painted once per zoom level and reused every frame. While the camera zooms, the old picture is scaled.
+const STILL = {};
+function stillLayer(name, s, xa, xb, ya, yb, paint) {
+  const key = hill.def.city + lastWH + (name === 'tower' ? '' : crowdLevel()); let L = STILL[name]; const same = L && L.key === key;
+  if (same && (L.s === s || L.last !== s)) { L.last = s; return L; }
+  const pad = 34, cpx = Math.round(xa * s) - pad, cpy = Math.round(yb * s) + pad, bw = Math.ceil((xb - xa) * s) + 2 * pad, bh = Math.ceil((yb - ya) * s) + 2 * pad;
+  if (!L) L = STILL[name] = { c: document.createElement('canvas') };
+  L.c.width = bw; L.c.height = bh; Object.assign(L, { key, s, last: s, cpx, cpy, out: {} });
+  const colX = new Float32Array(bw); for (let x = 0; x < bw; x++) colX[x] = (x + .5 + cpx) / s;
+  paint({ bg: L.c.getContext('2d'), X: x => Math.round(x * s) - cpx, Y: y => cpy - Math.round(y * s), bw, bh, cpx, cpy, colX, out: L.out });
+  return L;
+}
+function blitLayer(L, s, dx, dy) { const k = s / L.s, x = Math.round(L.cpx * k) + dx, y = dy - Math.round(L.cpy * k); bg.imageSmoothingEnabled = false; if (k === 1) bg.drawImage(L.c, x, y); else bg.drawImage(L.c, x, y, Math.round(L.c.width * k), Math.round(L.c.height * k)); return { x, y, k }; }
+const FLG = {};
+function flagSprite(c, ph) {
+  const n = ((Math.floor(ph * 8 / 6.2832) % 8) + 8) % 8, key = c + n; if (FLG[key]) return FLG[key];
+  const cv2 = document.createElement('canvas'); cv2.width = 11; cv2.height = 9; const g = cv2.getContext('2d');
+  (FLAGS[c] || FLAGS.FIN).forEach((col, i) => { g.fillStyle = col; for (let q = 0; q < 11; q++) g.fillRect(q, 1 + i * 2 + Math.round(Math.sin(q * .65 - n / 8 * 6.2832) * .9), 1, 2); });
+  return (FLG[key] = cv2);
+}
+function drawCrowd(X, TOP, s, dx, dy, t, p, pk, stL, stM, stD) {
+  const CL = crowdLevel(), big = CL >= 3, rows = [1, 2, 2, 4, 5][CL], dens = [.35, .4, .68, .88, .96][CL], cheer = phase === 'landed' || (phase === 'done' && J && J.res === 'landed');
+  const c0 = hill.HS * 1.2, c1 = c0 + hill.K * (.3 + CL * .06), xa = X(c0), xb = X(c1), fc = FLAGS[hill.def.c] || FLAGS.FIN, night = pk === 'night';
+  if (xb < -20 || xa > bw + 20) return;
+  const SC = s > 3 ? 1 : s / 5, step = 7 * SC, rise = 8 * SC, base0 = 6 * SC, nP = Math.ceil((xb - xa) / step), fr = cheer ? Math.floor(t * 7) % 4 : 0, ph = fr * Math.PI / 2;
+  const ya = hillY(hill, c1 + 8) - 4, yb = hillY(hill, c0 - 4) + 16;
+  // the whole stand is painted once per animation frame (4 cheering frames + idle)
+  blitLayer(stillLayer('crowd' + (cheer ? fr : 'Idle'), s, c0 - 4, c1 + 16, ya, yb, ({ bg, X, Y, bw, bh, cpx, colX }) => {
+  bg.imageSmoothingEnabled = false;
+  const xa = X(c0), xb = X(c1), TOP = x => Y(hillY(hill, colX[Math.max(0, Math.min(bw - 1, x))])), R1 = (x, y, w, h, c) => { bg.fillStyle = c; bg.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  if (big) { // terraced grandstand with posts and a snowy roof line
+    const hh = rows * rise + 16 * SC; for (let x = Math.max(0, xa - 3); x < Math.min(bw, xb + 3); x++) { const y = TOP(x), gx = x + cpx; R1(x, y - hh + 8 * SC, 1, hh - 8 * SC, night ? '#182440' : mixH(stD, '#3a4664', .5)); for (let r = 0; r < rows; r++) R1(x, y - base0 - r * rise, 1, 1, night ? '#34466e' : stM); if (gx % 34 === 0) R1(x, y - hh - 12 * SC, 2, hh + 12 * SC, stM); }
+    if (CL === 4) for (let x = Math.max(0, xa - 6); x < Math.min(bw, xb + 6); x++) { const y = TOP(x) - hh - 14 * SC, gx = x + cpx; R1(x, y - 2, 1, 2 + (hsh(gx >> 2, 2) > .5 ? 1 : 0), p.snow[0]); R1(x, y, 1, 3, stM); R1(x, y + 3, 1, 1, stD); if (gx % 34 > 12 && gx % 34 < 18) R1(x, y + 4, 1, 1, night ? '#fff3c4' : stL); }
+    }
+  for (let r = rows - 1; r >= 0; r--) for (let i = -1; i < nP; i++) {
+    const h1 = hsh(i + 50, r * 7 + 3); if (h1 > dens) continue;
+    const x = Math.round(xa + i * step + (r % 2) * step * .5 + (big ? (hsh(i, r) - .5) * 1.6 : (hsh(i, r) - .5) * 5)); if (x < -12 || x > bw + 12 || x < xa - 2 || x > xb) continue;
+    const v = Math.floor(hsh(i * 3 + 1, r + 11) * 60), up = cheer ? (Math.sin(ph + h1 * 40) > -.5 ? 1 : 0) : (h1 < .06 ? 1 : 0), bob = cheer && Math.sin(ph + h1 * 60) > .2 ? 1 : 0, y = TOP(x) - base0 * .55 - r * (big ? rise : 5 * SC) - bob;
+    const f = hsh(i + 9, r + 31); if (f < .035 + CL * .014) { const ph = 12 * SC, px = x + 4, py = y - 13 * SC - ph; R1(px, py, 1, ph + 4, night ? '#8a94b4' : '#6b5a4a'); bg.drawImage(flagSprite(CL === 4 && f < .05 ? Object.keys(FLAGS)[f * 977 % 10 | 0] : hill.def.c, ph + i), px + 1, py - 1); }
+    const sp = fan(v, up, pk); bg.drawImage(sp, Math.round(x - 6 * SC), Math.round(y - 16 * SC), Math.round(13 * SC), Math.round(18 * SC));
+  }
+  // advertising boards in front, snow bank at their foot
+  const AD = [['MÄKIMATKA', '#c8303c', '#fff6ea'], ['KAHVI', '#f2b430', '#3a2410'], ['SISU', '#2560b0', '#ffffff'], ['SAUNA', '#2c8a5a', '#ffffff'], ['PULLA', '#eef3fa', '#b02a38']], bhp = Math.max(4, Math.round(9 * SC)); 
+  let x = xa - 4, k = 0;
+  while (x < xb + 4) { const [tx, c, ink] = AD[k++ % AD.length], w = SC > .7 ? tx.length * 4 + 7 : 14; for (let i = 0; i < w; i++) { const xx = x + i; if (xx < 0 || xx >= bw) continue; const y = TOP(xx), e = i === 0 || i === w - 1; R1(xx, y - bhp, 1, bhp, e ? stD : night ? mixH(c, '#0a1a44', .14) : c); R1(xx, y - bhp, 1, 1, p.snow[0]); R1(xx, y - 1, 1, 1, mixH(c, '#101430', .4)); R1(xx, y - (hsh((xx + cpx) >> 1, 4) > .55 ? 1 : 0), 1, 2, p.snow[0]); } if (SC > .7) [...tx].forEach((ch, i) => { const xx = x + 4 + i * 4; if (xx > -4 && xx < bw) ptext(bg, xx, TOP(xx + 1) - bhp + 2, ch, ink); }); x += w; }
+  }), s, dx, dy);
 }
 // Crowd size 0..4: early World Cup stops are quiet, tours and championships are packed
 function crowdLevel() {

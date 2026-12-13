@@ -51,7 +51,7 @@ h2{text-shadow:3px 3px 0 #061226}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);display:none}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.pill{background:rgba(6,20,40,.62);padding:6px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pill{background:rgba(6,20,40,.9);padding:6px 10px;}
 #hName{font:700 19px/1.05 "VT323","Pixelify Sans",monospace}
 #hSub{font-size:12px;color:var(--mute)}
 #hearts{display:flex;gap:3px;justify-content:flex-end}
@@ -70,7 +70,7 @@ h2{text-shadow:3px 3px 0 #061226}
 .zone.hot{opacity:1!important;border-style:solid}
 #zTel.hot{background:rgba(94,224,138,.5)}
 #zTwo.hot{background:rgba(159,211,255,.5)}
-.pad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(11,35,66,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:#fff;font:700 12px "VT323","Pixelify Sans",monospace;text-shadow:0 1px 4px rgba(0,0,0,.5);transition:background .12s,opacity .2s,transform .12s;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.pad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(11,35,66,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:#fff;font:700 12px "VT323","Pixelify Sans",monospace;text-shadow:0 1px 4px rgba(0,0,0,.5);transition:background .12s,opacity .2s,transform .12s;}
 .pad svg{width:24px;height:24px}
 #padL{left:calc(env(safe-area-inset-left) + 22px)}#padR{right:calc(env(safe-area-inset-right) + 22px)}
 .pad.dim{opacity:.4}.pad.tap{background:rgba(255,197,61,.7);transform:scale(.9)}
@@ -144,13 +144,13 @@ h2{text-shadow:3px 3px 0 #061226}
   <p class="muted">14 kisaa: Suomen kiertue, MM-kisat, Mäkiviikko, lentomäki ja huipennuksena olympialaiset. Jokaisessa kisassa on tähtitavoite: tähdet = (pisteet + bonukset) × kerroin. Tavoitteet kasvavat kisa kisalta, joten tarvitset kortteja, joiden kertoimet kasautuvat. Kolme sydäntä. Kaatuminen, putoaminen karsinnassa tai jääminen toiselta kierrokselta vie sydämen.</p>
   <ul class="steps">
     <li><b>1</b><span><strong>Napauta</strong>, kun tuuli on hyvä. Sitten lähdet liikkeelle.</span></li>
-    <li><b>2</b><span><strong>Napauta juuri ennen nokkaa</strong>, niin ponnistat.</span></li>
+    <li><b>2</b><span><strong>Napauta juuri ennen nokkaa</strong>, niin ponnistat. Hyppääjä irtoaa heti napautuksesta: aikainen ponnistus lyhentää hyppyä, ja aivan liian aikainen päättyy kaatumiseen.</span></li>
     <li><b>3</b><span><strong>Naputtele alakulmia</strong> ja katso hyppääjää: oikea kulma kallistaa eteen, vasen taakse. Lentojälki kertoo asennon: vihreä on hyvä, keltainen vino ja punainen huono. Taakse nojatessa suksien kärjet nousevat, eteen nojatessa ne painuvat. Huono asento ei kaada, mutta hyppy lyhenee: hyppääjä vajoaa nopeammin. Jos kädet alkavat huitoa, asento on karkaamassa.</span></li>
     <li><b>4</b><span><strong>Paina molempia kulmia yhtä aikaa</strong>, niin teet alastulon. Ajoissa painettuna tulee telemark. Myöhään painettuna tai yli TM-rajan tulee tasajalka, josta saa vähemmän pisteitä.</span></li>
   </ul>
   </div></details>
 </div>
-<div class="foot duo"><button class="wide" id="bStart">Ura: uusi kausi</button><button class="ghost" id="bPrac">Harjoittelu</button><button class="ghost" id="bShop">Valmennuskeskus</button></div></section>
+<div class="foot duo"><button class="wide" id="bCont" style="display:none">Jatka kautta</button><button class="wide" id="bStart">Ura: uusi kausi</button><button class="ghost" id="bPrac">Harjoittelu</button><button class="ghost" id="bShop">Valmennuskeskus</button></div></section>
 
 <section class="scr" id="sIntro"><div class="wrap">
   <div class="kick" id="iKick"></div>
@@ -228,6 +228,19 @@ h2{text-shadow:3px 3px 0 #061226}
 @keyframes jpop2{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.jc{transition:none}.jl,.jl.fin{animation:none}}
 </style>
+<style>
+#bMenu{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px);width:44px;height:44px;min-height:44px;margin:0;padding:0;display:none;place-items:center;background:#16335a;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226}
+#bMenu.jump{top:calc(env(safe-area-inset-top) + 122px)}
+#bMenu svg{width:22px;height:22px}
+#pause{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;background:rgba(6,18,38,.86);overflow-y:auto}
+#pause.on{display:flex}
+#pause>*{width:100%;max-width:340px}
+#pause h2{font-size:44px;text-align:center}
+#pause p{text-align:center;margin-bottom:10px}
+</style>
+<button id="bMenu" aria-label="Valikko"><svg viewBox="0 0 11 11" shape-rendering="crispEdges" fill="#f4f8fc"><path d="M1 1h3v9h-3zM7 1h3v9h-3z"/></svg></button>
+<div id="pause" role="dialog" aria-modal="true" aria-labelledby="puTitle"><h2 id="puTitle">Tauko</h2><p class="muted" id="puInfo"></p>
+<button id="puGo">Jatka</button><button class="ghost" id="puPrac"></button><button class="ghost" id="puHome">Päävalikkoon</button><button class="ghost" id="puQuit">Lopeta kausi</button></div>
 <div id="jOv"><div id="jDist"></div><div id="jCards"></div><div id="jSum"></div><div id="jLines"></div></div>
 <section class="scr" id="sMap"><div class="wrap">
   <div class="kick" id="mKick"></div>
@@ -517,7 +530,7 @@ try { const m = JSON.parse(localStorage.getItem('makimatka-meta') || 'null'); if
 function saveMeta() { try { localStorage.setItem('makimatka-meta', JSON.stringify(meta)); } catch (e) {} }
 
 // ---------- State ----------
-let run, comp, hill, J, phase = 'title', cam = { x: 0, y: 0, s: 0 }, parts = [], tFlash = 0, scenery, timeScale = 1, slowT = 0, shake = 0;
+let run, comp, hill, J, phase = 'title', cam = { x: 0, y: 0, s: 0 }, parts = [], tFlash = 0, scenery, shake = 0;
 
 function newRun() {
   run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], wc: {}, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null };
@@ -620,7 +633,7 @@ function leader() {
 // ---------- Jumper ----------
 function newJump() {
   J = { stickY: 0, startT: 0, s: 3.2, v: 0, x: 0, y: 0, t: 0, q: -1, p: 0, n: 0, pAbs: 0, pN: 0, landT: null, landKind: null, wind: 0, pose: 'tuck', ang: 0, spin: 0, readyT: 12, res: null, outV: 0, extT: -1, freezeT: 0, finger: false, vOpen: 0, dist: 0 };
-  parts = []; releaseStick(); pads.nudge = null;
+  parts = []; releaseStick(); pads.nudge = null; crowdWarm = 0;
   phase = 'ready';
   setHint('Napauta, kun tuuli on hyvä');
   const nl = needLine(); J.need = nl;
@@ -632,34 +645,49 @@ function inrunPos(s) {
   const i = clamp(s / .5, 0, hill.ix.length - 1.001), k = Math.floor(i), f = i - k;
   return { x: lerp(hill.ix[k], hill.ix[k + 1], f), y: lerp(hill.iy[k], hill.iy[k + 1], f), ang: Math.atan2(hill.iy[k + 1] - hill.iy[k], hill.ix[k + 1] - hill.ix[k]) };
 }
+// height of the inrun track / of whatever is below the jumper
+function trackY(x) { const { ix, iy } = hill; if (x >= 0) return 0; if (x <= ix[0]) return iy[0]; let lo = 0, hi = ix.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ix[m] < x) lo = m; else hi = m; } return iy[lo] + (iy[hi] - iy[lo]) * (x - ix[lo]) / (ix[hi] - ix[lo] || 1); }
+const groundY = x => x < 0 ? trackY(x) : hillY(hill, x);
+const trackAng = x => Math.atan2(trackY(x - .5) - trackY(x + .5), 1);
 const L = () => (hill.ix.length - 1) * .5;
 let T = 0;
 function startInrun() { phase = 'inrun'; setHint('Napauta juuri ennen nokkaa!'); }
 function tapTakeoff() {
-  if (J.q >= 0) return;
+  if (J.q >= 0 || J.startT < .5) return; // the first half second ignores an accidental double tap
   const d = L() - J.s;
   const iceM = hill.mod === 'ice' ? .75 : 1;
   const win = 8 * run.window * iceM, perf = 2.4 * run.window * iceM;
   if (d <= perf) { J.q = 1; flash('Täydellinen ponnistus!', '#5ee08a'); }
-  else if (d <= win) { J.q = clamp(1 - (d - perf) / (win - perf), .15, 1); flash(J.q > .6 ? 'Hyvä ponnistus' : 'Vähän aikaisin', J.q > .6 ? '#f4f8fc' : '#ffc53d'); }
-  else { J.q = .05; flash('Aivan liian aikaisin!', '#ff6b6b'); }
+  else if (d <= win) { J.q = clamp(1 - (d - perf) / (win - perf), .15, .97); flash(J.q > .6 ? 'Hyvä ponnistus' : 'Vähän aikaisin', J.q > .6 ? '#f4f8fc' : '#ffc53d'); }
+  else { J.q = .05; J.doomed = true; flash('Aivan liian aikaisin!', '#ff6b6b'); }
+  if (d > perf) J.jumpS = J.s + perf; // the legs need ~0.1 s, then the jumper really leaves the track
   J.extT = 0;
 }
+const penOf = q => 1 - .4 * (1 - q) * (1 - q); // a poor takeoff costs lift for the whole flight
 function launch() {
-  if (J.q < 0) { J.q = 0; J.extT = 0; flash('Myöhässä!', '#ff6b6b'); }
-  const st = takeoff(hill, J.q, speedMul(), run.power);
-  Object.assign(J, st, { t: 0 });
+  J.late = J.q < 0; if (J.late) { J.q = 0; J.extT = 0; }
+  if (J.jumpS) { const v = J.v * (.985 + .015 * J.q), I = 3 * run.power, a = -J.ang; Object.assign(J, { y: J.y + .05, vx: v * Math.cos(a) + I * Math.sin(a), vy: -v * Math.sin(a) + I * Math.cos(a) }); }
+  else Object.assign(J, takeoff(hill, J.q, speedMul(), run.power));
+  J.t = 0; J.pen = J.doomed ? .35 : penOf(J.q);
   J.p = (1 - J.q) * .25 * (Math.random() < .5 ? -1 : 1) + rnd(-.05, .05);
   phase = 'flight';
-  for (let i = 0; i < 18; i++) parts.push({ x: rnd(-1.5, 0), y: .1, vx: rnd(2, 10) * (.5 + J.q), vy: rnd(0, 3), life: rnd(.3, .7), c: '#fff', r: rnd(.08, .2) });
-  if (J.q >= 1) { slowT = .35; shake = .25; }
+  for (let i = 0; i < 18; i++) parts.push({ x: J.x + rnd(-1.5, 0), y: J.y + .05, vx: rnd(2, 10) * (.5 + J.q), vy: rnd(0, 3), life: rnd(.3, .7), c: '#fff', r: rnd(.08, .2) });
   $('padL').classList.remove('dim'); $('padR').classList.remove('dim');
   J.pv = 0;
   setHint('');
 }
 const ctrl = { id: null, y: 0 };
 
+// a tap just after the edge still gives a weak, late takeoff
+const LATE = .13;
+function lateTakeoff() {
+  if (phase !== 'flight' || !J.late || J.t >= LATE) return false;
+  J.late = false; J.q = clamp(.7 - J.t * 3.5, .25, .7); J.pen = penOf(J.q); J.extT = 0;
+  const I = 2.25 * J.q * run.power; J.vx += I * Math.sin(hill.tableAng); J.vy += I * Math.cos(hill.tableAng);
+  flash('Myöhässä!', '#ffc53d'); return true;
+}
 function updateFlight(dt) {
+  if (J.late && J.t >= LATE) { J.late = false; flash('Et ponnistanut!', '#ff6b6b'); }
   if (!J.landKind) {
     const early = .3 + .7 * sm(J.t / .9);
     const lam = .05 * run.instab * (hill.mod === 'gusty' ? 1.4 : 1) * early;
@@ -671,20 +699,25 @@ function updateFlight(dt) {
   J.pAbs += Math.abs(J.p); J.pN++;
   J.vOpen = sm((J.t - .12) / .7);
   const w = curWind(T); J.wind = w;
-  const mods = { lift: run.lift + run.vetLift, drag: run.drag, wind: effWind(w), landing: J.landKind ? .93 : 0 };
+  const mods = { lift: (run.lift + run.vetLift) * J.pen, drag: run.drag * (1 + (1 - J.pen) * .6), wind: effWind(w), landing: J.landKind ? .93 : 0 };
   stepFlight(hill, J, J.p, mods, dt);
   J.p = clamp(J.p, -1, 1); if (Math.abs(J.p) >= 1) J.pv = 0;
-  const gy = hillY(hill, J.x), h = J.y - gy;
-  if (J.y <= gy) { J.y = gy; touchdown(); return; }
+  const gy = groundY(J.x), h = J.y - gy;
+  if (J.y <= gy) {
+    J.y = gy;
+    if (J.x >= 0) { touchdown(); return; }
+    if (J.doomed) { J.early = true; crash('Ponnistit aivan liian aikaisin!'); return; } // back on the inrun: falls
+    const a = trackAng(J.x), v = Math.hypot(J.vx, J.vy); J.vx = v * Math.cos(a); J.vy = -v * Math.sin(a);
+  }
   const sa = hillAng(hill, J.x), closing = -J.vy - J.vx * Math.tan(sa);
   J.tti = closing > .1 ? h / closing : 99;
-  const hot = !J.landKind && (J.tti < 1 || h < 1.5) && J.t > .8;
+  const hot = !J.landKind && !J.doomed && J.x > 0 && (J.tti < 1 || h < 1.5) && J.t > .8;
   $('padL').classList.toggle('hot', hot); $('padR').classList.toggle('hot', hot);
   if (!J.landKind) setHint(hot ? (hillS(hill, J.x) > telMax() - 4 ? 'Molemmat! (yli TM-rajan: tasajalka)' : 'Molemmat kulmat: alastulo!') : '');
   if (Math.random() < .55) { const a = Math.abs(J.p); parts.push({ x: J.x - .6, y: J.y + .1, vx: J.vx * .15, vy: 0, life: .7, c: a < .18 ? 'rgba(94,224,138,.8)' : a < .4 ? 'rgba(255,197,61,.8)' : 'rgba(255,107,107,.85)', r: .14 }); }
 }
 function landInput() {
-  if (J.landKind || J.t < .35) return;
+  if (J.landKind || J.t < .35 || J.doomed || J.x < 0) return;
   J.landKind = 'land'; J.landT = J.t; J.pv = 0;
   $('padL').classList.remove('hot'); $('padR').classList.remove('hot');
   setHint('Alastulo…');
@@ -703,7 +736,8 @@ function touchdown() {
   const vn = Math.abs(J.vx * Math.sin(ang) + J.vy * Math.cos(ang));
   J.dist = Math.round(d * 2) / 2; J.vnLand = vn;
   let why = null, kind = null;
-  if (!J.landKind) why = 'Et tehnyt alastuloa!';
+  if (J.doomed) why = 'Ponnistit aivan liian aikaisin!';
+  else if (!J.landKind) why = 'Et tehnyt alastuloa!';
   else {
     const dt = J.t - J.landT;
     const telOk = d <= telMax() && dt >= .18;
@@ -734,7 +768,7 @@ function crash(why) {
   phase = 'crash'; J.after = 0; J.crashWhy = why; J.pose = 'crash'; J.landAng0 = J.drawAng || 0;
   if (!J.dist) J.dist = Math.round(hillS(hill, Math.max(0, J.x)) * 2) / 2;
   J.spin = rnd(5, 9) * (Math.random() < .5 ? -1 : 1);
-  J.air = J.y > hillY(hill, J.x) + .2; J.outV = Math.hypot(J.vx || 0, J.vy || 0) * .5;
+  J.air = J.y > groundY(J.x) + .2; J.outV = Math.hypot(J.vx || 0, J.vy || 0) * .5;
   hideFlightHud();
   for (let i = 0; i < 40; i++) parts.push({ x: J.x, y: J.y, vx: rnd(-4, 8), vy: rnd(1, 7), life: rnd(.6, 1.4), c: '#fff', r: rnd(.12, .3) });
   flash('Kaatuminen!', '#ff6b6b'); setHint(why); shake = .4;
@@ -781,13 +815,13 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (phase === 'ready') { startInrun(); return; }
   if (phase === 'inrun') { tapTakeoff(); return; }
-  if (phase === 'flight') { const side = padHit(e.clientX, e.clientY); if (side) pressSide(side, e.pointerId); }
+  if (phase === 'flight') { if (lateTakeoff()) return; const side = padHit(e.clientX, e.clientY); if (side) pressSide(side, e.pointerId); }
 }, { passive: false });
 function endPtr(e) { if (pads.L === e.pointerId) pads.L = null; if (pads.R === e.pointerId) pads.R = null; }
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 addEventListener('keydown', e => {
-  if (!J || e.repeat) return;
-  if (e.code === 'Space') { if (phase === 'ready') startInrun(); else if (phase === 'inrun') tapTakeoff(); else if (phase === 'flight') landInput(); }
+  if (!J || e.repeat || paused) return;
+  if (e.code === 'Space') { if (phase === 'ready') startInrun(); else if (phase === 'inrun') tapTakeoff(); else if (phase === 'flight') { if (!lateTakeoff()) landInput(); } }
   if (phase === 'flight') { if (e.code === 'ArrowRight') nudge('R'); if (e.code === 'ArrowLeft') nudge('L'); if (e.code === 'ArrowDown') landInput(); }
 });
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -840,13 +874,21 @@ function update(dt) {
       const vT = hill.v0 * speedMul();
       J.v = vT * Math.sqrt(Math.max(J.s - 3.2, .04) / (L() - 3.2));
       J.s += J.v * dt;
-      if (J.s >= L()) { J.s = L(); const p = inrunPos(J.s); J.x = p.x; J.y = p.y; J.ang = p.ang; launch(); return; }
+      if (J.jumpS && J.s >= J.jumpS && J.s < L()) { const p = inrunPos(J.s); J.x = p.x; J.y = p.y; J.ang = p.ang; launch(); return; }
+      if (J.s >= L()) { J.jumpS = 0; J.s = L(); const p = inrunPos(J.s); J.x = p.x; J.y = p.y; J.ang = p.ang; launch(); return; }
     }
     const p = inrunPos(J.s); J.x = p.x; J.y = p.y; J.ang = p.ang;
   } else if (phase === 'flight') updateFlight(dt);
   else if (phase === 'landed' || phase === 'crash') {
     J.after += dt; J.poseT += dt;
-    if (J.air) { J.vy -= 9.81 * dt; J.x += J.vx * dt; J.y += J.vy * dt; J.spinA = (J.spinA || 0) + J.spin * dt; const gy = hillY(hill, J.x); if (J.y <= gy) { J.y = gy; J.air = false; J.outV = Math.hypot(J.vx, J.vy) * .5; for (let i = 0; i < 30; i++) parts.push({ x: J.x, y: J.y, vx: rnd(-4, 8), vy: rnd(1, 7), life: rnd(.6, 1.4), c: '#fff', r: rnd(.12, .3) }); } else J.after = Math.min(J.after, .5); return; }
+    if (phase === 'crash' && J.x < 0 && !J.air) { // fell on the inrun: tumbles down the track and drops onto the knoll
+      const a = trackAng(J.x), tv = lerp(7, 22, clamp(-J.x / 30, 0, 1)); J.outV += clamp(tv - J.outV, -14 * dt, 10 * dt);
+      J.x += Math.cos(a) * J.outV * dt; J.y = trackY(J.x); J.ang = lerp(J.landAng0, -a, sm(J.after / .35)); J.spinA = (J.spinA || 0) + J.spin * .6 * dt; J.after = Math.min(J.after, .3);
+      if (Math.random() < .4) parts.push({ x: J.x, y: J.y, vx: rnd(0, 5), vy: rnd(1, 4), life: rnd(.3, .7), c: '#fff', r: rnd(.1, .22) });
+      if (J.x >= 0) { J.air = true; J.vx = J.outV; J.vy = -J.outV * .15; }
+      return;
+    }
+    if (J.air) { J.vy -= 9.81 * dt; J.x += J.vx * dt; J.y += J.vy * dt; J.spinA = (J.spinA || 0) + J.spin * dt; const gy = groundY(J.x); if (J.y <= gy) { J.y = gy; J.air = false; if (J.early) J.dist = Math.round(hillS(hill, Math.max(0, J.x)) * 2) / 2; J.outV = Math.hypot(J.vx, J.vy) * .5; for (let i = 0; i < 30; i++) parts.push({ x: J.x, y: J.y, vx: rnd(-4, 8), vy: rnd(1, 7), life: rnd(.6, 1.4), c: '#fff', r: rnd(.12, .3) }); } else J.after = Math.min(J.after, .5); return; }
     const ang = hillAng(hill, J.x);
     J.outV = phase === 'crash' ? Math.max(0, J.outV - dt * 9) : glideV(dt);
     J.x += Math.cos(ang) * J.outV * dt; J.y = hillY(hill, J.x);
@@ -1000,8 +1042,8 @@ function pineInto(L, x0, yb, h, T, haze, hz, vr) {
 }
 // bare snow-dusted birch
 function birchInto(L, x0, yb, h, T, night) {
-  const bark = cu(night ? '#8f9cc0' : '#ece6e2'), bs = cu(night ? '#5a678c' : '#b3a9ac'), dk = cu('#2c2630'), tw = cu(night ? '#333c5c' : '#6d5a5c'), sn = cu(T.s);
-  const br = (x, y, a, len, w) => { for (let i = 0; i < len; i++) { const px = x + Math.cos(a) * i, py = y - Math.sin(a) * i; lput(L, px, py, w ? bs : tw); if (i % 3 === 1) lput(L, px, py - 1, sn); if (len > 5 && i > 2 && i % 3 === 0) br(px, py, a + (i % 2 ? .6 : -.5), len * .42, 0); } };
+  const bark = cu(night ? '#8f9cc0' : '#ece6e2'), bs = cu(night ? '#5a678c' : '#b3a9ac'), dk = cu('#2c2630'), tw = cu(night ? '#66739c' : '#6d5a5c'), sn = cu(T.s);
+  const br = (x, y, a, len, w) => { for (let i = 0; i < len; i++) { const px = x + Math.cos(a) * i, py = y - Math.sin(a) * i; lput(L, px, py, w ? bs : tw); if (i % (night ? 5 : 3) === 1) lput(L, px, py - 1, sn); if (len > 5 && i > 2 && i % 3 === 0) br(px, py, a + (i % 2 ? .6 : -.5), len * .42, 0); } };
   for (let i = 0; i < 9; i++) { const f = .35 + i * .07, sd = i % 2 ? 1 : -1; br(x0 + (sd > 0 ? 1 : 0), yb - h * f, Math.PI / 2 - sd * (.55 + hsh(i, h) * .35), h * (.36 - i * .022), 1); }
   for (let i = 0; i < h * .95; i++) { const x = x0 + Math.round(Math.sin(i / h * 3) * h * .02); lput(L, x, yb - i, bark); if (i < h * .6) lput(L, x + 1, yb - i, bs); if (hsh(i, h + 3) < .22) lput(L, x + (i & 1), yb - i, dk); }
 }
@@ -1052,11 +1094,36 @@ const FEATS = {
 let PX = 2, bw = 0, bh = 0, lastWH = '';
 const buf = document.createElement('canvas'), bg = buf.getContext('2d');
 const fbuf = document.createElement('canvas'), fgx = fbuf.getContext('2d');
-let TL = null, LY = null;
+let LY = null;
 const jc = document.createElement('canvas'); jc.width = jc.height = 96; const jg = jc.getContext('2d', { willReadFrequently: true });
 function pixResize() {
   PX = Math.max(1, Math.round(Math.min(W, H * .62) / 215)); bw = Math.ceil(W / PX) + 2; bh = Math.ceil(H / PX) + 2;
-  buf.width = fbuf.width = bw; buf.height = fbuf.height = bh; TL = mkLayer(bw, bh); LY = null; lastWH = W + 'x' + H;
+  buf.width = fbuf.width = bw; buf.height = fbuf.height = bh; LY = null; lastWH = W + 'x' + H;
+}
+// snow surface in 128 px tiles: painted once when a tile comes into view, then only copied
+const TILE = { n: 128, m: new Map(), hill: null, s: 0, ly: null };
+function drawTerrain(s, dx, dy, ground, p) {
+  const n = TILE.n; if (TILE.hill !== hill || TILE.s !== s || TILE.ly !== LY || TILE.m.size > 220) { TILE.m.clear(); TILE.hill = hill; TILE.s = s; TILE.ly = LY; }
+  for (let ty = Math.floor(-dy / n); ty * n < bh - dy; ty++) for (let tx = Math.floor(-dx / n); tx * n < bw - dx; tx++) {
+    const key = tx + '_' + ty; let c = TILE.m.get(key); if (c === undefined) { c = terrainTile(s, tx * n, ty * n, n, ground, p); TILE.m.set(key, c); }
+    if (c) bg.drawImage(c, tx * n + dx, ty * n + dy);
+  }
+}
+function terrainTile(s, x0, y0, n, ground, p) {
+  const tops = new Int32Array(n); let mn = 1e9; for (let i = 0; i < n; i++) { tops[i] = -Math.round(ground((x0 + i + .5) / s) * s); mn = Math.min(mn, tops[i]); }
+  if (mn >= y0 + n) return null;
+  const T = mkLayer(n, n), D = T.d, sA = cu(p.snow[0]), sB = cu(p.snow[1]), sC = cu(p.snow[2]), sD = mixU(p.snow[1], p.snow[2], .3), ed = cu(p.edge);
+  for (let i = 0; i < n; i++) {
+    const gx = x0 + i, wx = (gx + .5) / s, top = tops[i], fw = Math.max(0, .3 - wx * .02);
+    for (let y = Math.max(y0, top); y < y0 + n; y++) {
+      const dd = y - top, gy = -y; let c;
+      if (wx < 0) c = dd < 2 ? sA : speck(gx, gy, 300) ? sC : sB;
+      else if (dd === 0) c = ed; else if (dd < 5) c = sA; else if (dd < 14) c = thr(gx, gy) > (dd - 5) / 9 * .5 ? sA : sB;
+      else { const v = DRIFT[Math.min(255, dd) * 512 + (gx & 511)] + (thr(gx, gy) - .5) * .3, fd = Math.min(.2, dd / 900) + fw; c = v > .8 + fd ? sA : v < .24 - fd ? sD : speck(gx, gy, 420) ? sC : sB; }
+      D[(y - y0) * n + i] = c;
+    }
+  }
+  T.g.putImageData(T.id, 0, 0); return T.c;
 }
 function buildLayers() {
   const def = hill.def, pk = def.sky, p = PAL[pk], sc = SCENES[def.city] || SCENES.Kuusamaa;
@@ -1134,16 +1201,14 @@ function render() {
   const port = H > W;
   let want, cx, cy, sTreeW;
   if (J) {
-    cx = J.x; cy = J.y;
-    if (phase === 'ready' || phase === 'inrun') { want = port ? 26 : 44; cx += port ? 5 : 9; cy -= 3; }
-    else { want = clamp(hill.K * (port ? .36 : .5), 40, port ? 50 : 76); const look = phase === 'flight' ? 1 : phase === 'done' && J.res === 'landed' ? .9 : .4; cx += want * .2 * look; cy -= want * (port ? .28 : .14) * look; }
-    sTreeW = want;
-    if (phase === 'flight' && J.t < .6) want = lerp(port ? 26 : 44, want, J.t / .6);
-    const targetS = W / want;
-    const kf = b => 1 - Math.pow(1 - b, FDT * 60);
-    cam.s = cam.s ? lerp(cam.s, targetS, kf(.06)) : targetS;
-    if (Math.abs(cam.s - targetS) < targetS * .004) cam.s = targetS;
-    const kc = kf(phase === 'flight' ? .15 : .12); cam.x = lerp(cam.x, cx, kc); cam.y = lerp(cam.y, cy, kc);
+    // constant zoom for the whole jump: world pixels never change size, so nothing can shimmer or pop.
+    // the camera is locked to the jumper; only its look-ahead offset is eased.
+    want = clamp(hill.K * (port ? .36 : .5), 40, port ? 50 : 76); sTreeW = want;
+    const inr = phase === 'ready' || phase === 'inrun', cr = phase === 'crash' || J.res === 'crash';
+    cx = inr ? .16 : cr ? .12 : .2; cy = inr ? -.16 : cr ? -.16 : phase === 'flight' ? -.26 : -.2; if (!port) cy *= .5;
+    if (!cam.s) { cam.tx = cam.lx = cx; cam.ty = cam.ly = cy; }
+    const k = 1 - Math.exp(-FDT * 4.5); cam.tx += (cx - cam.tx) * k; cam.ty += (cy - cam.ty) * k; cam.lx += (cam.tx - cam.lx) * k; cam.ly += (cam.ty - cam.ly) * k;
+    cam.s = W / want; cam.x = J.x + cam.lx * want; cam.y = J.y + cam.ly * want;
   } else { // static postcard view for menus
     want = hill.K * (port ? .7 : 1); sTreeW = want; cam.s = W / want; cam.x = hill.K * (port ? .22 : .35); cam.y = hillY(hill, hill.K * .3) + hill.K * (port ? .05 : .02);
   }
@@ -1156,72 +1221,62 @@ function render() {
   const par = Math.max(0, (cam.x - hill.ix[0]) * s);
   const vy = clamp(cam.y * 1.6 - bh * .06, -bh * .42, bh * .2), vyM = vy * 1.2;
   const farX = -Math.min(LY.FW, par * .06), midX = -Math.min(LY.MW, par * .18);
-  // terrain into TL (pixel-snapped camera: every ground-bound object reads tops[])
-  const D = TL.d; D.fill(0);
-  const sA = cu(p.snow[0]), sB = cu(p.snow[1]), sC = cu(p.snow[2]), sD = mixU(p.snow[1], p.snow[2], .3), ed = cu(p.edge);
-  const ix = hill.ix, iy = hill.iy, n = ix.length;
-  const iyAt = wx => { if (wx <= ix[0]) return iy[0]; if (wx >= 0) return 0; let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ix[m] < wx) lo = m; else hi = m; } const f = (wx - ix[lo]) / (ix[hi] - ix[lo] || 1); return iy[lo] + (iy[hi] - iy[lo]) * f; };
+  const ix = hill.ix, iy = hill.iy;
+  const iyAt = trackY;
   const RS = RAMPS[hill.def.ramp] || RAMPS.steel;
   const hy0 = hill.hy[0], gIn = RS.ground ? (x => x < ix[0] ? iy[0] - 1.2 + (ix[0] - x) * .5 : iyAt(x) - 1.2) : (x => hy0 + (-x) * .42);
-  const tops = new Int32Array(bw), colX = new Float32Array(bw);
-  for (let x = 0; x < bw; x++) {
-    const wx = (x + .5 - hw - ox + cpx) / s; colX[x] = wx;
-    const onHill = wx >= 0;
-    const top = Y(onHill ? hillY(hill, wx) : gIn(wx)); tops[x] = top;
-    for (let y = Math.max(0, top); y < bh; y++) {
-      const dd = y - top; let c;
-      if (onHill) { if (dd === 0) c = ed; else if (dd < 5) c = sA; else if (dd < 14) c = thr(x + cpx, cpy - y) > (dd - 5) / 9 * .5 ? sA : sB; else { const gx = x + cpx, gy = cpy - y, v = DRIFT[Math.min(255, dd) * 512 + (gx & 511)] + (thr(gx, gy) - .5) * .3, fd = Math.min(.2, dd / 900) + Math.max(0, .3 - wx * .02); c = v > .8 + fd ? sA : v < .24 - fd ? sD : speck(gx, gy, 420) ? sC : sB; } }
-      else c = dd < 2 ? sA : (speck(x + cpx, cpy - y, 300) ? sC : sB);
-      D[y * bw + x] = c;
-    }
-  }
-  bg.drawImage((TL.g.putImageData(TL.id, 0, 0), TL.c), 0, 0);
-  const TOP = sx => tops[Math.max(0, Math.min(bw - 1, sx))];
+  // ground row of any screen column, also outside the screen (never clamp: objects would slide into place at the edge)
+  const ground = wx => wx >= 0 ? hillY(hill, wx) : gIn(wx), TOP = sx => Y(ground((sx + .5 - hw - ox + cpx) / s));
   const pk = LY.pk, rc = RS.cols ? (pk === 'night' ? RS.cols.map(c => mixH(c, '#141c30', .5)) : RS.cols) : p.st, [stL, stM, stD] = rc;
   const birches = ['FIN', 'SWE', 'NOR', 'POL'].includes(hill.def.c);
-  const drawTrees = (front = false, g = bg) => { for (const tr of scenery.trees) { if (tr.side && tr.x > hill.HS) continue; const sx = X(tr.x); if (sx < -30 || sx > bw + 30) continue; const hpx = Math.max(8, tr.h * (W / sTreeW / PX) * (front ? 1 : .8)), vr = Math.abs(Math.round(tr.x * 7)) % 5, spr = pineSprite(hpx, pk, vr === 4 && !birches ? 1 : vr); g.drawImage(spr, sx - (spr.width >> 1), TOP(sx) + (front ? 4 : 1) - spr.height); } };
-  // back trees (behind the inrun and the hill furniture)
-  drawTrees();
-  // floodlight posts (behind)
-  if (pk === 'night') for (const fx of [hill.K * .25, hill.K * .7, hill.HS * 1.05]) { const sx = X(fx); if (sx < -20 || sx > bw + 20) continue; const base = TOP(sx) - 2, top = base - Math.max(18, Math.round(26 * s / 3)); bg.fillStyle = stD; bg.fillRect(sx, top, 1, base - top); bg.fillStyle = '#fff1c8'; bg.fillRect(sx - 2, top - 1, 5, 2); bg.globalAlpha = .16; bg.beginPath(); bg.moveTo(sx, top); bg.lineTo(sx + 26, base + 30); bg.lineTo(sx + 2, base + 34); bg.fill(); bg.globalAlpha = 1; }
+  // trees and the inrun are painted first and the snow on top of them, so every foot is buried in the ground
+  for (const tr of scenery.trees) { if (tr.side && tr.x > hill.HS) continue; const sx = X(tr.x), hpx = Math.max(8, tr.h * (W / sTreeW / PX) * .8), vr = Math.abs(Math.round(tr.x * 7)) % 5, spr = pineSprite(hpx, pk, vr === 4 && !birches ? 1 : vr); if (sx < -spr.width || sx > bw + spr.width) continue; bg.drawImage(spr, sx - (spr.width >> 1), TOP(sx) + 6 - spr.height); }
   // ----- inrun structure: truss, deck with thickness, rail, start hut -----
-  const TH = Math.max(3, Math.round(1.5 * s)), railH = Math.max(3, Math.round(1.1 * s));
-  const x0s = Math.max(0, X(ix[0])), x1s = Math.min(bw - 1, X(0));
-
+  const TH = Math.max(3, Math.round(1.5 * s));
   const tw = stillLayer('tower', s, ix[0] - 12, 3, hy0 - 3, iy[0] + 16, ({ bg, X, Y, bw, bh, cpx, cpy, colX, out }) => {
   const TH = Math.max(3, Math.round(1.5 * s)), railH = Math.max(3, Math.round(1.1 * s)), x0s = Math.max(0, X(ix[0])), x1s = Math.min(bw - 1, X(0));
   const night = pk === 'night', dkk = mixH(stD, '#05070e', .35), hi = mixH(stL, '#ffffff', .35), R1 = (x, y, w, h, c) => { bg.fillStyle = c; bg.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   const dy = wx => Y(iyAt(wx)), gyAt = wx => Y(gIn(wx)), M1 = v => Math.max(1, Math.round(v * s));
   const pline = (x0, y0, x1, y1, w, c) => { const k = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); bg.fillStyle = c; for (let i = 0; i <= k; i++) bg.fillRect(Math.round(x0 + (x1 - x0) * i / k), Math.round(y0 + (y1 - y0) * i / k), w, 1); };
-  const foot = (x, y, w) => { R1(x - 2, y - 2, w + 4, 4, stD); R1(x - 2, y - 3, w + 4, 1, stM); R1(x - 3, y, w + 6, 2, p.snow[0]); R1(x - 4, y + 1, w + 8, 1, p.snow[1]); };
+  const foot = (x, y, w) => { R1(x - 2, y - 2, w + 4, 14, stD); R1(x - 2, y - 2, w + 4, 1, stM); };
+  const shR = ix[0] + .2; // right side of the start tower: every beam ends there
   const GH = M1(1.5), style = hill.def.ramp;
   const xTop = ix[0] + 1;
   if (style === 'steel') {
-    for (let wx = -9; wx > xTop; wx -= 13) { const a = X(wx), y0 = dy(wx) + TH + GH, y1 = gyAt(wx), hgt = y1 - y0; if (hgt < 5 || a < -40 || a > bw + 40) continue; const w = M1(.9), sp = Math.min(M1(1.6), hgt * .12) + w;
-      let up = y0; const st = Math.max(8, M1(2.6)); while (up < y1 - 3) { const dn = Math.min(y1, up + st), f0 = (up - y0) / hgt, f1x = (dn - y0) / hgt, o0 = w + sp * f0, o1 = w + sp * f1x; pline(a - o0, up, a + o1, dn, 1, stD); pline(a + o0, up, a - o1, dn, 1, stM); R1(a - o1, dn, o1 * 2, 1, stM); up = dn; }
-      pline(a - w, y0, a - w - sp, y1, 2, stL); pline(a - w + 2, y0, a - w - sp + 2, y1, 1, stD); pline(a + w, y0, a + w + sp, y1, 2, stM); pline(a + w + 2, y0, a + w + sp + 2, y1, 1, dkk);
-      foot(a - w - sp, y1, 3); foot(a + w + sp, y1, 3); }
-    // lattice girder under the deck
-    const pit = 2.2; for (let wx = 0, k = 0; wx > xTop; wx -= pit, k++) { const x0 = X(wx), x1 = X(wx - pit); if (x1 > bw + 20 || x0 < -20) continue; const a0 = dy(wx) + TH, a1 = dy(wx - pit) + TH; pline(x0, a0 + (k % 2 ? GH : 0), x1, a1 + (k % 2 ? 0 : GH), 1, stL); R1(x0, a0, 1, GH, stM); pline(x0, a0 + GH, x1, a1 + GH, 1, stL); pline(x0, a0 + GH + 1, x1, a1 + GH + 1, 1, stD); }
+    for (let wx = -14; wx > xTop + 3; wx -= 13) {
+      const w = .9, sp = 1.6, g0 = gIn(wx + w + sp), top = iyAt(wx); if (top - g0 < 5) continue;
+      // legs run from the deck into the snow; every brace is cut to the legs
+      const yB = Y(g0) + 6, yL = dy(wx - w) + TH - 1, yR = dy(wx + w) + TH - 1, span = yB - yL, lx = y => X(wx - w) - sp * s * (y - yL) / span, rx = y => X(wx + w) + sp * s * Math.max(0, y - yL) / span, stp = Math.max(8, M1(2.8));
+      for (let y = yR + GH; y < yB; y += stp) { const y2 = y + stp; R1(lx(y), y, rx(y) - lx(y), 1, stM); pline(lx(y), y, rx(y2), y2, 1, stD); pline(rx(y), y, lx(y2), y2, 1, stM); }
+      pline(lx(yL), yL, lx(yB), yB, 2, stL); pline(lx(yL) + 2, yL, lx(yB) + 2, yB, 1, stD); pline(rx(yR), yR, rx(yB), yB, 2, stM); pline(rx(yR) + 2, yR, rx(yB) + 2, yB, 1, dkk);
+      foot(lx(Y(gIn(wx - w - sp))) | 0, Y(gIn(wx - w - sp)) - 1, 3); foot(rx(Y(g0)) | 0, Y(g0) - 1, 3); }
+    // lattice girder under the deck, from the table block to the start tower
+    const pit = 2.2; for (let wx = -6.5, k = 0; wx > shR; wx -= pit, k++) { const we = Math.max(shR, wx - pit), x0 = X(wx), x1 = X(we), a0 = dy(wx) + TH, a1 = dy(we) + TH; pline(x0, a0 + (k % 2 ? GH : 0), x1, a1 + (k % 2 ? 0 : GH), 1, stM); R1(x0, a0, 1, GH, stM); pline(x0, a0 + GH, x1, a1 + GH, 1, stL); pline(x0, a0 + GH + 1, x1, a1 + GH + 1, 1, stD); }
   } else if (style === 'wood') {
-    const stp = 3.2; for (let wx = -3; wx > xTop; wx -= stp) { const a = X(wx), b = X(wx - stp), ya = dy(wx) + TH, yb = dy(wx - stp) + TH, ga = gyAt(wx), gb = gyAt(wx - stp); if (a < -30 || b > bw + 30) continue; const bay = M1(stp);
-      for (let y = Math.ceil((ya - cpy) / bay) * bay + cpy; y < Math.max(ga, gb); y += bay) { const yt = y + bay; if (wx - stp > xTop) { if (y > yb && yt < ga + bay) { pline(a, Math.min(y, ga), b, Math.min(yt, gb), 1, stD); pline(a, Math.min(yt, ga), b, Math.min(y, gb), 1, mixH(stM, stD, .5)); } } }
-      for (let y = Math.ceil((ya - cpy) / bay) * bay + cpy; y < ga; y += bay) { R1(b, y, a - b, 2, stM); R1(b, y, a - b, 1, stL); }
-      if (ga > ya) { R1(a - 1, ya, 3, ga - ya, stM); R1(a - 1, ya, 1, ga - ya, stL); R1(a + 2, ya, 1, ga - ya, stD); R1(a - 3, ga - 1, 7, 2, p.snow[0]); } }
+    const stp = 3.2, bay = M1(stp); for (let wx = -6.8; wx > shR + .5; wx -= stp) {
+      const we = wx - stp > shR + .5 ? wx - stp : shR, a = X(wx), b = X(we), ya = dy(wx) + TH, ga = gyAt(wx) + 4, first = Math.ceil((ya - cpy) / bay) * bay + cpy;
+      for (let y = first; y < ga; y += bay) { pline(a, y, b, y + bay, 1, stD); pline(a, y + bay, b, y, 1, mixH(stM, stD, .5)); R1(b, y, a - b, 2, stM); R1(b, y, a - b, 1, stL); }
+      if (ga > ya) { R1(a - 1, ya - 1, 3, ga - ya + 1, stM); R1(a - 1, ya - 1, 1, ga - ya + 1, stL); R1(a + 2, ya - 1, 1, ga - ya + 1, stD); } }
   } else if (style === 'concrete') {
     const pw = M1(3), bt = pw * 3, mod = (a, b) => ((a % b) + b) % b;
-    for (let x = x0s; x <= x1s; x++) { const wx = colX[x], ty = Y(iyAt(wx)) + TH, gy = Y(gIn(wx)); if (gy <= ty) continue; const gx = x + cpx, m = mod(gx, bt), but = m < 4;
+    for (let x = x0s; x <= x1s; x++) { const wx = colX[x], ty = Y(iyAt(wx)) + TH, gy = Y(gIn(wx)) + 3; if (gy <= ty) continue; const gx = x + cpx, m = mod(gx, bt), but = m < 4;
       const arch = pw * 1.1, ac = (m - 4 - (bt - 4) / 2) / ((bt - 4) / 2), ah = gy - ty > pw * 2.2 ? Math.sqrt(Math.max(0, 1 - ac * ac)) * arch * 1.2 + arch * .4 : 0;
       for (let y = Math.max(0, ty); y < Math.min(bh, gy); y++) { const up = (y - ty), f = Math.min(1, up / 90); let c;
         if (but) c = m === 0 ? hi : m === 3 ? stD : stL; else if (!but && gy - y < ah) c = gy - y > ah - 2 ? stD : mixH(dkk, p.snow[2], Math.min(.35, (1 - (gy - y) / ah) * .35)); else { c = f + (thr(gx, cpy - y) - .5) * .5 > .45 ? stM : mixH(stL, stM, .35); if (mod(cpy - y, pw) === 0 || mod(gx, pw) === 2) c = mixH(stM, stD, .4); if (up < 4 || m === 4 || m === 5) c = stD; if (speck(gx >> 1, (cpy - y) >> 2, 37)) c = mixH(stM, stD, .25); }
         bg.fillStyle = c; bg.fillRect(x, y, 1, 1); }
       const wy = ty + M1(1.2); if (!but && mod(m, 7) > 2 && gy - wy > pw) R1(x, wy, 1, M1(.6), night || pk === 'golden' ? p.win : '#6f93bc');
-      R1(x, gy - 1 - (speck(gx, 3, 3) ? 1 : 0), 1, 3, p.snow[0]); }
+    }
   } else if (style === 'modern') {
     const pit = 24, bel = u => Math.sin(u * Math.PI);
-    for (let x = x0s; x <= x1s; x++) { const wx = colX[x], ty = Y(iyAt(wx)) + TH, u = ((-wx - 4) % pit + pit) % pit / pit, th = M1(1) + Math.round(M1(2.6) * Math.pow(Math.abs(u - .5) * 2, 2)); for (let y = 0; y < th; y++) { const f = y / th; R1(x, ty + y, 1, 1, y === 0 ? stD : f < .35 ? stL : f + (thr(x + cpx, y) - .5) * .4 < .75 ? stM : stD); } }
-    for (let wx = -4; wx > xTop - 2; wx -= pit) { const a = X(wx), y0 = dy(wx) + TH + M1(3), y1 = gyAt(wx); if (y1 < y0 || a < -60 || a > bw + 60) continue; const h = y1 - y0; for (let y = -M1(1.5); y < h; y++) { const f = y / h, w = M1(1) + Math.round(M1(1.7) * Math.pow(Math.max(0, 1 - f * 3.2), 2)) + Math.round(M1(.9) * Math.pow(Math.max(0, f), 4)); R1(a - w, y0 + y, w * 2, 1, stM); R1(a - w, y0 + y, Math.max(1, w * .5), 1, stL); R1(a + w - Math.max(1, w * .35), y0 + y, Math.max(1, w * .35), 1, stD); } foot(a - M1(1), y1, M1(2)); }
+    for (let x = x0s; x <= x1s; x++) { const wx = colX[x], ty = Y(iyAt(wx)) + TH, u = ((-wx - 16) % pit + pit) % pit / pit, th = M1(1) + Math.round(M1(2.6) * Math.pow(Math.abs(u - .5) * 2, 2)); for (let y = 0; y < th; y++) { const f = y / th; R1(x, ty + y, 1, 1, y === 0 ? stD : f < .35 ? stL : f + (thr(x + cpx, y) - .5) * .4 < .75 ? stM : stD); } }
+    for (let wx = -16; wx > xTop + 4; wx -= pit) {
+      const a = X(wx), y0 = dy(wx) + TH, y1 = gyAt(wx) + 8, h = y1 - y0, wm = M1(2.8); if (h < M1(4)) continue;
+      // flared column: each pixel column starts right under the deck
+      for (let dx = -wm; dx <= wm; dx++) for (let y = Y(iyAt(wx + dx / s)) + TH; y < y1; y++) { const f = Math.max(0, (y - y0) / h), w = M1(1) + M1(1.7) * Math.pow(Math.max(0, 1 - f * 3.2), 2) + M1(.6) * Math.pow(f, 4); if (Math.abs(dx) <= w) R1(a + dx, y, 1, 1, dx < -w * .45 ? stL : dx > w * .45 ? stD : stM); }
+    }
   }
+  // solid block under the takeoff table, so the end of the inrun stands on the hill
+  for (let x = Math.max(0, X(-7)); x <= x1s; x++) { const ty = dy(colX[x]) + TH, gy = gyAt(Math.min(-.01, colX[x])) + 3, gx = x + cpx, e = x - X(-7); for (let y = ty; y < gy; y++) R1(x, y, 1, 1, e < 1 ? stL : y - ty < 2 ? dkk : style === 'wood' ? ((((gx % 5) + 5) % 5) === 0 ? stD : stM) : ((((cpy - y) % 9) + 9) % 9) === 0 || ((gx % 14) + 14) % 14 === 0 ? mixH(stM, stD, .5) : mixH(stM, stL, .25)); }
   // deck: box beam, boards, snow track, side fence
   for (let x = x0s; x <= x1s; x++) {
     const wx = colX[x], ty = dy(wx), gx = x + cpx, po = ((gx % 12) + 12) % 12;
@@ -1236,10 +1291,10 @@ function render() {
   for (let wx = -9; wx > xTop + 2; wx -= 9) { const a = X(wx), y0 = dy(wx) - railH; if (a < -20 || a > bw + 20) continue; const lh = M1(2.4); R1(a, y0 - lh, 1, lh, stD); R1(a, y0 - lh, 4, 1, stD); R1(a + 2, y0 - lh + 1, 3, 1, night ? '#fff6d8' : hi); if (night) for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const q = Math.hypot(i, j); if (q < 7 && q > 1) { bg.globalAlpha = (1 - q / 7) * .4; R1(a + 3 + i, y0 - lh + 1 + j, 1, 1, '#ffe2a0'); } } bg.globalAlpha = 1; }
   // gate numbers on the start section + start building
   { const g0 = inrunPos(2.9), gx = X(g0.x), gy = Y(g0.y), gh = Math.max(4, Math.round(.75 * s)); R1(gx - 1, gy - gh, 1, gh, stD); R1(gx - 2, gy - Math.round(gh * .6), 3, 2, '#ffc53d');
-    const w = Math.max(14, M1(6.2)), fh = Math.max(9, M1(3)), fl = RS.hut === 'small' ? 1 : 2, x1 = X(ix[0]) + 1, xL = x1 - w, yb = Y(iy[0]) + TH + 1, yt = yb - TH - fh * fl, gy0 = gyAt(ix[0] - 3), win = night || pk === 'golden' || pk === 'dusk' ? p.win : '#8fc0ea', wd = night ? '#8a6a3a' : '#4d79a8';
+    const w = Math.max(14, M1(6.2)), fh = Math.max(9, M1(3)), fl = RS.hut === 'small' ? 1 : 2, x1 = X(ix[0]) + 1, xL = x1 - w, yb = Y(iy[0]) + TH + 1, yt = yb - TH - fh * fl, gy0 = gyAt(ix[0]) + 8, win = night || pk === 'golden' || pk === 'dusk' ? p.win : '#8fc0ea', wd = night ? '#8a6a3a' : '#4d79a8';
     if (x1 > -10 && xL < bw + 10) {
       // shaft down to the ground
-      if (gy0 > yb && style !== 'ground') { const sw = style === 'modern' ? w * .55 : w * .8, sx = xL + (w - sw) / 2; if (style === 'steel' || style === 'wood') { const n2 = M1(3); for (let y = yb; y < gy0; y += n2) { const y2 = Math.min(gy0, y + n2); pline(sx, y, sx + sw, y2, 1, stD); pline(sx + sw, y, sx, y2, 1, stM); R1(sx, y2, sw, 1, stM); } R1(sx, yb, 2, gy0 - yb, stL); R1(sx + 2, yb, 1, gy0 - yb, stD); R1(sx + sw, yb, 2, gy0 - yb, stM); R1(sx + sw + 2, yb, 1, gy0 - yb, dkk); R1(sx + sw / 2 - 2, yb, 5, gy0 - yb, stM); R1(sx + sw / 2 - 2, yb, 1, gy0 - yb, stL); for (let y = yb + 4; y < gy0 - 3; y += 8) R1(sx + sw / 2, y, 2, 3, win); } else { for (let i = 0; i < sw; i++) R1(sx + i, yb, 1, gy0 - yb, i < 2 ? hi : i < sw * .45 ? stL : i < sw * .8 ? stM : stD); for (let y = yb + 5; y < gy0 - 4; y += 10) R1(sx + sw * .4, y, 3, 5, win); } R1(sx - 3, gy0 - 1, sw + 6, 3, p.snow[0]); }
+      if (gy0 > yb && style !== 'ground') { const sw = style === 'modern' ? w * .55 : w * .8, sx = x1 - sw - 2; if (style === 'steel' || style === 'wood') { const n2 = M1(3); for (let y = yb; y < gy0; y += n2) { const y2 = Math.min(gy0, y + n2); pline(sx, y, sx + sw, y2, 1, stD); pline(sx + sw, y, sx, y2, 1, stM); R1(sx, y2, sw, 1, stM); } R1(sx, yb, 2, gy0 - yb, stL); R1(sx + 2, yb, 1, gy0 - yb, stD); R1(sx + sw, yb, 2, gy0 - yb, stM); R1(sx + sw + 2, yb, 1, gy0 - yb, dkk); R1(sx + sw / 2 - 2, yb, 5, gy0 - yb, stM); R1(sx + sw / 2 - 2, yb, 1, gy0 - yb, stL); for (let y = yb + 4; y < gy0 - 3; y += 8) R1(sx + sw / 2, y, 2, 3, win); } else { for (let i = 0; i < sw; i++) R1(sx + i, yb, 1, gy0 - yb, i < 2 ? hi : i < sw * .45 ? stL : i < sw * .8 ? stM : stD); for (let y = yb + 5; y < gy0 - 4; y += 10) R1(sx + sw * .4, y, 3, 5, win); } }
       // building body
       const body = style === 'wood' ? '#9a5a34' : style === 'ground' ? '#a83a2e' : style === 'steel' ? '#b23a32' : stL, b2 = mixH(body, '#0a1024', night ? .5 : .12), bsd = mixH(body, '#0a1024', night ? .68 : .42), bl = mixH(b2, '#ffffff', .22);
       R1(xL, yt, w, yb - yt, b2); R1(xL, yt, 1, yb - yt, bl); R1(x1 - 3, yt, 3, yb - yt, bsd); for (let y = yt + 2; y < yb; y += 3) R1(xL + 1, y, w - 4, 1, mixH(b2, bsd, .35));
@@ -1253,9 +1308,12 @@ function render() {
   }
   });
   if (X(0) > -20) { const f = blitLayer(tw, s, hw + ox - cpx, hh + oy + cpy); if (tw.out.flag && f.k === 1) bg.drawImage(flagSprite(hill.def.c, t * 4), f.x + tw.out.flag[0], f.y + tw.out.flag[1]); }
+  drawTerrain(s, hw + ox - cpx, hh + oy + cpy, ground, p);
+  // floodlight posts (behind)
+  if (pk === 'night') for (const fx of [hill.K * .25, hill.K * .7, hill.HS * 1.05]) { const sx = X(fx); if (sx < -20 || sx > bw + 20) continue; const base = TOP(sx) - 2, top = base - Math.max(18, Math.round(26 * s / 3)); bg.fillStyle = stD; bg.fillRect(sx, top, 1, base - top); bg.fillStyle = '#fff1c8'; bg.fillRect(sx - 2, top - 1, 5, 2); for (const [r, a] of [[7, .1], [4, .16]]) { bg.globalAlpha = a; bg.fillRect(sx - r, top - (r >> 1), r * 2 + 1, r + 1); bg.fillRect(sx - (r >> 1), top - r, r + 1, r * 2 + 1); } bg.globalAlpha = 1; }
   // table / knoll face
   { const ex = X(0), ey = Y(0), gy = Y(hy0); bg.fillStyle = stM; bg.fillRect(ex - 2, ey + TH, 3, Math.max(1, gy - ey - TH + 1)); bg.fillStyle = stD; bg.fillRect(ex, ey, 1, Math.max(1, gy - ey + 1)); bg.fillStyle = '#e63946'; bg.fillRect(ex - 1, ey - 1, 2, 1); }
-  // markers (anchored to tops[])
+  // markers (anchored to the ground)
   const mark = (d, col, label, low, dash) => { const sx = X(hill.xAtS(d)); if (sx < -20 || sx > bw + 20) return; const sy = TOP(sx); bg.fillStyle = col; for (let k = -6; k < 10; k++) if (!dash || (k & 2)) bg.fillRect(sx, sy + k, 2, 1); if (label) ptext(bg, sx - label.length * 2 + 1, low ? sy + 12 : sy - 13, label, col); };
   for (let dm = 10; dm <= hill.HS * 1.15; dm += 10) { const sx = X(hill.xAtS(dm)); if (sx < -10 || sx > bw + 10) continue; const sy = TOP(sx); bg.fillStyle = p.tick; bg.fillRect(sx, sy + 1, 1, 2); if (dm % 20 === 0 && Math.abs(dm - hill.K) > 8) ptext(bg, sx - 4, sy + 5, dm, p.tick); }
   const fl = FLAGS[hill.def.c] || FLAGS.FIN;
@@ -1306,10 +1364,10 @@ function fan(v, up, pk) {
 const STILL = {};
 function stillLayer(name, s, xa, xb, ya, yb, paint) {
   const key = hill.def.city + lastWH + (name === 'tower' ? '' : crowdLevel()); let L = STILL[name]; const same = L && L.key === key;
-  if (same && (L.s === s || L.last !== s)) { L.last = s; return L; }
+  if (same && L.s === s) return L;
   const pad = 34, cpx = Math.round(xa * s) - pad, cpy = Math.round(yb * s) + pad, bw = Math.ceil((xb - xa) * s) + 2 * pad, bh = Math.ceil((yb - ya) * s) + 2 * pad;
   if (!L) L = STILL[name] = { c: document.createElement('canvas') };
-  L.c.width = bw; L.c.height = bh; Object.assign(L, { key, s, last: s, cpx, cpy, out: {} });
+  L.c.width = bw; L.c.height = bh; Object.assign(L, { key, s, cpx, cpy, out: {} });
   const colX = new Float32Array(bw); for (let x = 0; x < bw; x++) colX[x] = (x + .5 + cpx) / s;
   paint({ bg: L.c.getContext('2d'), X: x => Math.round(x * s) - cpx, Y: y => cpy - Math.round(y * s), bw, bh, cpx, cpy, colX, out: L.out });
   return L;
@@ -1322,11 +1380,12 @@ function flagSprite(c, ph) {
   (FLAGS[c] || FLAGS.FIN).forEach((col, i) => { g.fillStyle = col; for (let q = 0; q < 11; q++) g.fillRect(q, 1 + i * 2 + Math.round(Math.sin(q * .65 - n / 8 * 6.2832) * .9), 1, 2); });
   return (FLG[key] = cv2);
 }
+let crowdWarm = 0; // frames painted in advance while the jumper waits on the bar
 function drawCrowd(X, TOP, s, dx, dy, t, p, pk, stL, stM, stD) {
-  const CL = crowdLevel(), big = CL >= 3, rows = [1, 2, 2, 4, 5][CL], dens = [.35, .4, .68, .88, .96][CL], cheer = phase === 'landed' || (phase === 'done' && J && J.res === 'landed');
+  const CL = crowdLevel(), big = CL >= 3, rows = [1, 2, 2, 4, 5][CL], dens = [.35, .4, .68, .88, .96][CL], off0 = X(hill.HS * 1.2) > bw + 20, warm = off0 && phase === 'ready' && crowdWarm < 5 ? crowdWarm++ : -1, cheer = warm > 0 || phase === 'landed' || (phase === 'done' && J && J.res === 'landed');
   const c0 = hill.HS * 1.2, c1 = c0 + hill.K * (.3 + CL * .06), xa = X(c0), xb = X(c1), fc = FLAGS[hill.def.c] || FLAGS.FIN, night = pk === 'night';
-  if (xb < -20 || xa > bw + 20) return;
-  const SC = s > 3 ? 1 : s / 5, step = 7 * SC, rise = 8 * SC, base0 = 6 * SC, nP = Math.ceil((xb - xa) / step), fr = cheer ? Math.floor(t * 7) % 4 : 0, ph = fr * Math.PI / 2;
+  if (warm < 0 && (xb < -20 || xa > bw + 20)) return;
+  const SC = s > 3 ? 1 : s / 5, step = 7 * SC, rise = 8 * SC, base0 = 6 * SC, nP = Math.ceil((xb - xa) / step), fr = warm > 0 ? warm - 1 : cheer ? Math.floor(t * 7) % 4 : 0, ph = fr * Math.PI / 2;
   const ya = hillY(hill, c1 + 8) - 4, yb = hillY(hill, c0 - 4) + 16;
   // the whole stand is painted once per animation frame (4 cheering frames + idle)
   blitLayer(stillLayer('crowd' + (cheer ? fr : 'Idle'), s, c0 - 4, c1 + 16, ya, yb, ({ bg, X, Y, bw, bh, cpx, colX }) => {
@@ -1469,7 +1528,47 @@ function drawJumperTo(g, cx, cy, k) {
 }
 
 // ---------- Screens ----------
-function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); if (id) $(id).querySelector('.wrap').scrollTop = 0; $('hud').style.display = id ? 'none' : 'block'; }
+const MENU_ON = ['sMap', 'sIntro', 'sResult', 'sComp', 'sCards'];
+function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); if (id) $(id).querySelector('.wrap').scrollTop = 0; $('hud').style.display = id ? 'none' : 'block'; const m = $('bMenu'); m.style.display = !id || MENU_ON.includes(id) ? 'grid' : 'none'; m.classList.toggle('jump', !id); }
+// ---------- Pause, main menu and saved season ----------
+let paused = false, savedRun = null;
+try { savedRun = localStorage.getItem('makimatka-run'); } catch (e) {}
+// at: 'map' | 'round' (round not jumped yet) | 'results' (competition over) | 'cards' (results counted)
+function saveRun(at) {
+  if (!run || !comp && at !== 'map' || at !== 'map' && comp.practice) return;
+  savedRun = JSON.stringify({ at, run: { ...run, perks: run.perks.map(q => q.id) }, comp: at === 'map' ? null : comp, mod: hill.mod });
+  try { localStorage.setItem('makimatka-run', savedRun); } catch (e) {}
+}
+function clearRun() { savedRun = null; try { localStorage.removeItem('makimatka-run'); } catch (e) {} }
+function loadRun() {
+  const d = JSON.parse(savedRun); run = { ...d.run, perks: d.run.perks.map(id => PERKS.find(q => q.id === id)).filter(Boolean) };
+  if (!COMPS[run.i]) throw new Error('bad save');
+  if (d.at !== 'map') { comp = d.comp; setupHill(run.i, d.mod); J = null; phase = 'title'; }
+  return d.at;
+}
+function resumeRun() {
+  let at; try { at = loadRun(); } catch (e) { clearRun(); goHome(); return; }
+  if (at === 'map') showMap(); else if (at === 'round') showIntro(); else if (at === 'results') compResults(); else afterComp();
+}
+function armed(b, txt) { if (b.dataset.arm) { delete b.dataset.arm; return true; } b.dataset.arm = 1; b.textContent = txt; return false; } // second tap confirms
+function openPause() {
+  if (paused || $('jOv').style.display === 'flex') return;
+  paused = true; releaseStick(); const pr = comp && comp.practice && !$('sMap').classList.contains('on'), mid = !document.querySelector('.scr.on');
+  $('puInfo').textContent = pr ? 'Harjoittelu' : 'Kausi tallentuu, ja voit jatkaa sitä päävalikosta.' + (mid ? ' Kesken jäänyt hyppy hypätään uudelleen.' : '');
+  $('puPrac').textContent = pr ? 'Vaihda mäki tai olosuhteet' : 'Harjoittelemaan';
+  $('puQuit').style.display = pr ? 'none' : ''; delete $('puQuit').dataset.arm; $('puQuit').textContent = 'Lopeta kausi';
+  $('pause').classList.add('on');
+}
+function closePause() { paused = false; $('pause').classList.remove('on'); }
+function leaveJump() { closePause(); hideFlightHud(); setHint(''); tFlash = 0; $('flash').style.opacity = 0; $('bNext2').style.display = 'none'; parts = []; shake = 0; J = null; phase = 'title'; }
+function goHome() { leaveJump(); makeBackdrop(Math.floor(Math.random() * COMPS.length)); titleStats(); show('sTitle'); }
+$('bMenu').onclick = openPause;
+$('puGo').onclick = closePause;
+$('puHome').onclick = goHome;
+$('puPrac').onclick = () => { leaveJump(); makeBackdrop(prac.i); renderPractice(); show('sPrac'); };
+$('puQuit').onclick = () => { if (!armed($('puQuit'), 'Varmasti? Paina uudelleen')) return; leaveJump(); try { loadRun(); } catch (e) {} endSeason(false, true); };
+addEventListener('keydown', e => { if (e.code === 'Escape') { if (paused) closePause(); else if ($('bMenu').style.display === 'grid') openPause(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (phase === 'inrun' || phase === 'flight')) openPause(); });
 const statBox = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
 function rival(n) { return RIVALS.find(r => r.n === n); }
 function cc(n) { return n === ME ? 'FIN' : rival(n).c; }
@@ -1489,12 +1588,15 @@ function boardRows(list, fmt, cutAt) {
   return out;
 }
 function titleStats() {
-  $('tHelp').open = !meta.seasons; // first-timers see the instructions
+  delete $('bStart').dataset.arm; $('bCont').style.display = savedRun ? '' : 'none'; $('bStart').className = savedRun ? 'wide ghost' : 'wide'; $('bStart').textContent = savedRun ? 'Uusi kausi' : 'Ura: uusi kausi';
+  $('tHelp').open = !meta.seasons && !savedRun; // first-timers see the instructions
   $('tStats').innerHTML = statBox(meta.maine, 'mainetta') + statBox(meta.bestRank ? meta.bestRank + '.' : '–', 'paras cup-sija') + statBox(meta.medals ? meta.medals.g + meta.medals.s + meta.medals.b : 0, 'arvokisamitalit');
 }
 function perkTags(el) { el.innerHTML = run.perks.length ? run.perks.map(p => `<span class="${p.r === 3 ? 'c' : ''}">${esc(p.n)}</span>`).join('') : '<span>Ei kortteja vielä</span>'; }
 function introComp() {
-  J = null; newComp();
+  J = null; newComp(); saveRun('round'); showIntro();
+}
+function showIntro() {
   const d = hill.def, m = MODS[hill.mod];
   $('iKick').textContent = `Kisa ${run.i + 1}/${COMPS.length}${evLabel(d) ? ' · ' + evLabel(d) : ''}${d.final ? ' · Kauden huipennus' : ''}`;
   $('iName').textContent = d.city;
@@ -1502,13 +1604,14 @@ function introComp() {
   $('iStats').innerHTML = statBox('K' + d.K, 'HS ' + d.HS) + statBox('★ ' + comp.target, 'tähtitavoite') + statBox(`${run.hearts}/${run.maxHearts}`, 'sydämet');
   $('iMod').innerHTML = `<h3>${m.n}</h3><div class="muted" style="color:#f4f8fc">Kerää kierroksilla vähintään ${comp.target} ★, muuten menetät sydämen. ${m.d}${comp.prequal ? ' <b style="color:#5ee08a">Olet cupin top-10:ssä, joten ohitat karsinnan.</b>' : ''}</div>`;
   perkTags($('iPerks'));
-  $('bJump').textContent = comp.prequal ? '1. kierros' : 'Karsintaan';
+  $('bJump').textContent = comp.round === 'qual' ? 'Karsintaan' : RN[comp.round];
   show('sIntro');
 }
 function startRound() {
   prepRound(); newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); } cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
 }
-$('bStart').onclick = () => { newRun(); showMap(); };
+$('bStart').onclick = () => { if (savedRun && !armed($('bStart'), 'Vanha kausi poistuu. Aloita?')) return; newRun(); showMap(); };
+$('bCont').onclick = resumeRun;
 $('bJump').onclick = startRound;
 
 function jumpDone() { const r = judge(); const st = !comp.practice && comp.round !== 'qual' ? starCalc(r) : null; showJudges(r, st, () => jumpDoneAfter(r, st)); }
@@ -1535,8 +1638,8 @@ function jumpDoneAfter(r, st) {
   $('rJudges').innerHTML = r.crashed ? '' : r.judges.map((j, i) => `<div class="${i === r.lo || i === r.hi ? 'x' : ''}">${f1(j)}<small>T${i + 1}</small></div>`).join('');
   $('rBoard').innerHTML = `<h3>${RN[rd]}${rd === 'r2' ? ' · yhteispisteet' : ''}</h3>` + boardRows(list, e => `<em>${f1(e[2])} m</em><i>${f1(e[1])}</i>`, cut);
   comp.nextFn = null;
-  if (comp.out || rd === 'r2') { $('bNext').textContent = 'Kisan tulokset'; comp.nextFn = compResults; }
-  else { comp.round = rd === 'qual' ? 'r1' : 'r2'; $('bNext').textContent = RN[comp.round]; comp.nextFn = startRound; }
+  if (comp.out || rd === 'r2') { $('bNext').textContent = 'Kisan tulokset'; comp.nextFn = compResults; saveRun('results'); }
+  else { comp.round = rd === 'qual' ? 'r1' : 'r2'; $('bNext').textContent = RN[comp.round]; comp.nextFn = startRound; saveRun('round'); }
   show('sResult');
 }
 $('bNext').onclick = () => comp.nextFn && comp.nextFn();
@@ -1617,10 +1720,12 @@ function compResults() {
   html += '<h3>Maailmancup</h3>' + boardRows(wc, e => `<em></em><i>${e[1]}</i>`);
   $('cBoard').innerHTML = html;
   $('bComp').textContent = run.hearts <= 0 ? 'Kausi päättyi' : hill.def.final ? 'Kauden päätös' : 'Valitse kortti';
+  saveRun('cards');
   if (cereData) showCeremony(cereData[0], cereData[1], cereData[2], cereData[3], () => show('sComp'));
   else show('sComp');
 }
-$('bComp').onclick = () => { if (run.hearts <= 0) endSeason(false); else if (hill.def.final) endSeason(true); else showCards(); };
+const afterComp = () => { if (run.hearts <= 0) endSeason(false); else if (hill.def.final) endSeason(true); else showCards(); };
+$('bComp').onclick = () => afterComp();
 function unlocked(p) { return !p.lock || meta.un.includes(p.id); }
 function showCards() {
   const owned = id => run.perks.filter(q => q.id === id).length;
@@ -1628,7 +1733,7 @@ function showCards() {
   const pick = [];
   const podium = comp.pos > 0 && comp.pos <= 3;
   const RW = { 1: .55, 2: .33, 3: .12 };
-  let guard = 0;
+  let guard = 0; if (comp.offer) pick.push(...comp.offer.map(id => PERKS.find(q => q.id === id)).filter(Boolean));
   while (pick.length < 3 && guard++ < 200) {
     const opts = pool.filter(p => !pick.includes(p) && (!(podium && pick.length === 0) || p.r === 2));
     if (!opts.length) break;
@@ -1636,13 +1741,15 @@ function showCards() {
     let x = Math.random() * tot, k = 0; while (x > w[k] && k < w.length - 1) { x -= w[k]; k++; }
     pick.push(opts[k]);
   }
+  comp.offer = pick.map(q => q.id); saveRun('cards');
   $('kCards').textContent = podium ? 'Palkintopalli: yksi kortti on harvinainen' : 'Kisojen välissä';
   const lbl = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Kirottu' };
   $('cList').innerHTML = pick.map((p, i) => `<button class="card r${p.r}" data-i="${i}"><span class="ic">${pxIcon(p.ic)}</span><span><small>${lbl[p.r]}${p.sc ? ' · tähtikortti' : ''}${owned(p.id) ? ` · sinulla ${owned(p.id)}` : ''}</small><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></span></button>`).join('');
   $('cList').querySelectorAll('.card').forEach(b => b.onclick = () => { const p = pick[+b.dataset.i]; if (p.f) p.f(run); run.perks.push(p); run.i++; showMap(); });
   show('sCards');
 }
-function endSeason(done) {
+function endSeason(done, quit) {
+  clearRun();
   const wc = wcSorted(); const pos = wc.findIndex(e => e[0] === ME) + 1;
   const myPts = run.wc[ME];
   const gain = Math.round(myPts / 8) + run.wins * 10 + run.podiums * 4 + (done ? 15 : 0) + run.bonus + (done && pos === 1 ? 50 : 0);
@@ -1650,7 +1757,7 @@ function endSeason(done) {
   if (myPts > meta.best) meta.best = myPts;
   if (myPts > 0 && (!meta.bestRank || pos < meta.bestRank)) meta.bestRank = pos;
   saveMeta();
-  $('eKick').textContent = done ? 'Kausi hypätty loppuun' : `Sydämet loppuivat kisassa ${run.i + 1}/${COMPS.length}`;
+  $('eKick').textContent = done ? 'Kausi hypätty loppuun' : quit ? `Lopetit kauden kisassa ${run.i + 1}/${COMPS.length}` : `Sydämet loppuivat kisassa ${run.i + 1}/${COMPS.length}`;
   $('eTitle').textContent = done ? (pos === 1 ? 'Maailmancupin voittaja!' : `Cupin ${pos}. sija`) : 'Kausi katkesi';
   $('eStats').innerHTML = statBox(myPts, 'cup-pisteet') + statBox(run.best ? f1(run.best) : '–', 'pisin hyppy, m') + statBox('+' + gain, 'mainetta');
   $('eBoard').innerHTML = '<h3>Maailmancupin kokonaistilanne</h3>' + boardRows(wc, e => `<em></em><i>${e[1]}</i>`);
@@ -1830,6 +1937,7 @@ function showMap() {
   $('mTitle').textContent = d.city;
   const lbl = evLabel(d);
   $('mInfo').innerHTML = `${esc(d.hill)} · ${esc(d.land)} · K${d.K}${lbl ? ` · <b style="color:#ffc53d">${esc(lbl)}</b>` : ''}${d.final ? ' · <b style="color:#ffc53d">kauden huipennus</b>' : ''}`;
+  saveRun('map');
   mapAnim = { i: run.i, t0: performance.now() };
   show('sMap'); requestAnimationFrame(drawMap);
 }
@@ -1914,17 +2022,18 @@ $('bCere').onclick = () => { const f = cere && cere.done; cere = null; if (f) f(
 let last = performance.now(), acc = 0, FDT = 1 / 60;
 function frame(now) {
   let real = Math.min(.1, (now - last) / 1000); last = now;
-  if (slowT > 0) { slowT -= real; real *= .35; }
+  { const r = real * 120, k = Math.round(r); if (k >= 1 && Math.abs(r - k) < .3) real = k / 120; } // even out timer noise
+  if (paused) real = 0;
   FDT = real;
   const n = Math.max(1, Math.ceil(real / DT - 1e-6)), h = real / n;
-  for (let i = 0; i < n; i++) update(h);
+  if (!paused) for (let i = 0; i < n; i++) update(h);
   render();
   if (window.__log && J) window.__log.push([now, cam.x, cam.s, J.x, phase]);
   if (hill && J && !document.querySelector('.scr.on')) hudLive();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if (/[?&]debug/.test(location.search)) { window.__goto = i => { newRun(); run.i = i; introComp(); }; window.__p = () => J ? J.p : 0; window.__perk = id => run.perks.push(PERKS.find(p => p.id === id)); window.__state = () => ({ phase, run, comp }); window.__hill = () => hill; }
+if (/[?&]debug/.test(location.search)) { window.__goto = i => { newRun(); run.i = i; introComp(); }; window.__p = () => J ? J.p : 0; window.__perk = id => run.perks.push(PERKS.find(p => p.id === id)); window.__state = () => ({ phase, run, comp }); window.__hill = () => hill; window.__d = () => L() - J.s; window.__J = () => J; window.__cam = () => cam; }
 }
 </script>
 </body>

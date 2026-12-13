@@ -41,8 +41,8 @@ async def main():
                 if not tapped:
                     pass
                 if not tapped:
-                    m=re.match(r'(\d+)',sp)
-                    if m and int(m.group(1))>=int(sys.argv[1]): await pg.keyboard.press('Space'); tapped=True
+                    # ponnistus, kun matkaa nokalle on enintaan argv[1] metria
+                    if sp and await pg.evaluate('__d()')<=float(sys.argv[1]): await pg.keyboard.press('Space'); tapped=True
                     continue
                 if jumps==1 and not took and i>25: await pg.screenshot(path='takeoff.png'); took=True
                 if jumps==1 and i==60: await pg.screenshot(path='fly.png')

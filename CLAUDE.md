@@ -15,7 +15,7 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 ## Ohjaus (tärkeä, pitkään hiottu – älä muuta ilman pyyntöä)
 
 1. Napauta → lähtö (hyppääjä istuu lähtöpuomilla, ponnistaa liikkeelle).
-2. Napauta juuri ennen nokkaa → ponnistus (ajoitus → `J.q` 0..1).
+2. Napauta juuri ennen nokkaa → ponnistus (ajoitus → `J.q` 0..1). Hyppääjä irtoaa radalta heti (~0,1 s napautuksesta, `J.jumpS`), ei vasta nokalta. Huono `q` vie kantovoimaa koko lennolta (`penOf`). Yli 8 m liian aikaisin → `J.doomed`: kaatuu kummulle tai jo vauhtimäkeen ja kierii reunan yli. Alle 0,13 s nokan jälkeen napautus on vielä heikko ponnistus (`lateTakeoff`). (Pyydetty 2026-12-13.)
 3. Lennossa: **oikea alakulman pyöreä nappi = nojaa eteen, vasen = taakse**. Naputtelu (impulssi `J.pv ±1.45`, vaimenee exp(−8·dt); horjunnan vastainen napautus vaimentaa myös ajelehtimista `J.n *= 0,5`). Hyppääjän piirtokulma = lentorata + 0,58 rad + p·0,32 (säädetty 2026-12-12, jotta ihanneasento ei näytä nokalleen kallistuneelta). Asento luetaan hyppääjästä ja värillisestä lentojäljestä (vihreä/keltainen/punainen). Ei mittaria.
 4. **Molemmat napit yhtä aikaa** (toinen sormi vielä painettuna, alle 150 ms) → alastulo. Ajoissa = telemark, myöhään (alle 0,18 s ennen maata) tai yli TM-rajan (1,2 × K) = tasajalka.
 5. Huono asento ei kaada ilmassa, vaan lyhentää hyppyä (kantovoima 1−0,4p², vastus 1+0,7p²).
@@ -23,7 +23,7 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 ## Tiedostot
 
 - `index.html` – **koko peli yhdessä tiedostossa** (~1 800 riviä, HTML + CSS + JS). Ei riippuvuuksia, ei build-vaihetta. Avaa selaimessa sellaisenaan. Fontti Pixelify Sans Google Fontsista.
-- `tools/bot_kausi.py` – Playwright-botti, joka pelaa kautta läpi ja tulostaa tulokset (vaatii `pip install playwright` ja `playwright install chromium`). Käyttö: `python tools/bot_kausi.py 97 60` (1. luku = nopeus km/h, jolloin botti ponnistaa; 2. = montako näkymävaihetta ajetaan).
+- `tools/bot_kausi.py` – Playwright-botti, joka pelaa kautta läpi ja tulostaa tulokset (vaatii `pip install playwright` ja `playwright install chromium`). Käyttö: `python tools/bot_kausi.py 2.2 60` (1. luku = metriä ennen nokkaa, jolloin botti ponnistaa; 2. = montako näkymävaihetta ajetaan).
 - `index.html?debug` avaa debug-koukut: `__goto(i)` (hyppää kisaan i), `__p()` (asento), `__perk(id)` (lisää kortti), `__state()`.
 
 ## Koodin rakenne (`index.html` <script>, ylhäältä alas)
@@ -85,7 +85,11 @@ Tehdään portaittain ja testataan välissä.
 - Tasapaino: botti näkee asennon tarkasti (`__p()`), joten se ohjaa ihmistä paremmin eikä kuvaa ihmisen vaikeutta. Käytä bottia virheiden etsimiseen ja suuntaa-antavasti. Tähtikorttien kertoimet kasautuvat loppukaudesta nopeammin kuin tavoite.
 - Lumisade piirretään kameraan sidottuna kerroksena (`drawSnowfall`), ei partikkeleina. Hypyn jälkeen hyppääjä liukuu katsomon eteen (`glideV`), yleisön määrä `crowdLevel()` 0–4 kisan arvon mukaan.
 - **Grafiikkauudistus (2026-12-13):** tornit (rakennetyypeittäin `RAMPS`), katsomo (`fan` = yksi katsoja, `drawCrowd`), puut (`pineInto`, `birchInto`), vuoret ja metsärinteet (`mountains`), lumikinokset (`DRIFT`). Puut piirretään aina hyppääjän taakse, eikä katsomon eteen tule isoja kuusia.
-- **Suorituskyky:** torni ja katsomo piirretään `stillLayer`illa kerran zoomaustasoa kohti ja kopioidaan joka ruudulla (`blitLayer`); hurraavassa katsomossa on 4 esipiirrettyä ruutua. Älä piirrä näitä pikseleittäin joka ruudulla: betonitorni vei niin 7× nykyisen ajan.
+- **Suorituskyky:** torni ja katsomo piirretään `stillLayer`illa kerran ja kopioidaan joka ruudulla (`blitLayer`); hurraavassa katsomossa on 4 esipiirrettyä ruutua. Älä piirrä näitä pikseleittäin joka ruudulla: betonitorni vei niin 7× nykyisen ajan.
+- **Kamera:** zoomaus on vakio koko hypyn ajan ja kamera lukittu hyppääjään; vain katseen siirtymä pehmennetään (`cam.lx/ly`). Älä palauta zoomausta, hidastusta tai tärähdystä ponnistukseen: ne nykivät iPhonella.
+- **Maasto:** lumi piirretään 128 px laattoina (`drawTerrain`, `TILE`) puiden ja tornin PÄÄLLE, joten rakenteiden jalat ulotetaan lumen alle. Maan korkeus haetaan aina `ground(x)`/`TOP(sx)`-funktiolla, ei ruudun reunaan rajattuna (muuten puut liukuvat paikoilleen reunalla).
+- **Tauko ja tallennus:** `#bMenu` (kisanäkymissä ja hypyssä) avaa tauon. Kausi tallentuu avaimella `makimatka-run` (`saveRun('map'|'round'|'results'|'cards')`, `resumeRun`); kesken jäänyt hyppy hypätään uudelleen. Uudet `run`/`comp`-kentät pitää olla JSON-kelpoisia.
+- Muut debug-koukut: `__d()` (metriä nokalle), `__J()` (hyppääjä), `__cam()`.
 - `?debug`-koukku `__hill()` palauttaa mäen (esim. `__hill().mod="snow"`).
 - Numerot: Google Fontsin VT323 ladataan vain numeroille (`text=0123456789`) ja on fonttipinossa ennen Pixelify Sansia, koska Pixelifyn 2/5/8/9 sekoittuvat.
 

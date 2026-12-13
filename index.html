@@ -1731,7 +1731,8 @@ function showCards() {
   const owned = id => run.perks.filter(q => q.id === id).length;
   const pool = PERKS.filter(p => unlocked(p) && owned(p.id) < (p.max || 2) && !(p.id === 'syd' && run.maxHearts >= 5));
   const pick = [];
-  const podium = comp.pos > 0 && comp.pos <= 3;
+  const podium = comp.pos > 0 && comp.pos <= 3 && pool.some(p => p.r === 2); // all rare cards may already be owned
+  if (!pool.length) { run.i++; showMap(); return; }
   const RW = { 1: .55, 2: .33, 3: .12 };
   let guard = 0; if (comp.offer) pick.push(...comp.offer.map(id => PERKS.find(q => q.id === id)).filter(Boolean));
   while (pick.length < 3 && guard++ < 200) {

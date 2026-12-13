@@ -13,7 +13,7 @@ Roguelike-mäkihyppypeli kännykälle. Koko peli on tiedostossa `index.html`: av
 ## Pelin testaaminen
 
 - **Tietokoneella:** kaksoisklikkaa `index.html`, tai avaa `index.html?debug` testikoukuilla.
-- **Puhelimella samassa Wi-Fi-verkossa:** käynnistä palvelin tässä kansiossa (`python -m http.server 8000 --bind 0.0.0.0`, tai pyydä Claude Codea käynnistämään se: asetukset ovat tiedostossa `.claude/launch.json`). Avaa sitten iPhonen Safarissa `http://192.168.68.56:8000` (tietokoneen osoite WLANissa; tarkista komennolla `ipconfig`, jos se vaihtuu). Jos sivu ei aukea, salli Pythonin yhteydet Windowsin palomuurissa (yksityinen verkko). Huom: localStorage-tallennus on laitekohtainen, joten puhelimella on oma Maine.
+- **Puhelimella samassa Wi-Fi-verkossa:** käynnistä palvelin tässä kansiossa (`python -m http.server 8000 --bind 0.0.0.0`, tai pyydä Claude Codea käynnistämään se: asetukset ovat tiedostossa `.claude/launch.json`). Avaa sitten iPhonen Safarissa `http://192.168.68.55:8000` (tietokoneen osoite WLANissa; tarkista komennolla `ipconfig`, jos se vaihtuu). Jos sivu ei aukea, salli Pythonin yhteydet Windowsin palomuurissa (yksityinen verkko). Huom: localStorage-tallennus on laitekohtainen, joten puhelimella on oma Maine.
 - **Testibotti:** `tools/bot_kausi.py` pelaa kautta automaattisesti. Pyydä Claude Codea asentamaan tarvittavat työkalut ja ajamaan botti.
 
 ## Jatkaminen kännykällä

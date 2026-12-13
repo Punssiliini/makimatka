@@ -872,7 +872,7 @@ function update(dt) {
     if (phase === 'inrun') {
       J.startT = (J.startT || 0) + dt;
       const vT = hill.v0 * speedMul();
-      J.v = vT * Math.sqrt(Math.max(J.s - 3.2, .04) / (L() - 3.2));
+      J.v = vT * Math.pow(Math.max(J.s - 3.2, .04) / (L() - 3.2), .35); // brisker than free fall, same speed at the edge
       J.s += J.v * dt;
       if (J.jumpS && J.s >= J.jumpS && J.s < L()) { const p = inrunPos(J.s); J.x = p.x; J.y = p.y; J.ang = p.ang; launch(); return; }
       if (J.s >= L()) { J.jumpS = 0; J.s = L(); const p = inrunPos(J.s); J.x = p.x; J.y = p.y; J.ang = p.ang; launch(); return; }

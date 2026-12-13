@@ -43,6 +43,7 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 ## Tyyli ja periaatteet
 
 - Mobiili ensin (pystyasento, iPhone). Kosketusalueet vähintään 44 px. `env(safe-area-inset-*)`.
+- Näkymien rakenne: `.scr` = vierivä sisältö `.wrap` + kiinteä alapalkki `.foot` (`.foot.duo` = kaksi nappia rinnakkain). **Päänappi kuuluu aina `.foot`-palkkiin**, jotta se on painettavissa ilman vieritystä. `show()` palauttaa vierityksen alkuun.
 - Pikselitaide: kaikki maailmassa piirretään matalaresoluutioiseen puskuriin, ei antialiasointia maailman kohteissa. UI-paneeleissa pikselireunat ja porrastetut varjot, fontti Pixelify Sans.
 - Värit: tummansininen `#0b2342`, punainen `#e63946`, kulta `#ffc53d`.
 - Kaikki pelaajalle näkyvä teksti suomeksi.

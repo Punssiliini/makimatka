@@ -8,7 +8,8 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 
 - **Uramoodi:** maailmancupin kausi, 14 kisaa (Suomen kiertue 3, Lillehamari, MM-kisat Faaluni, Sappooro, Enkelinperä, Mäkiviikko 4, Sakkopane, lentomäki Plänikkä, olympialaiset Pretassi). Kisassa karsinta (top 30) → 1. kierros (top 20) → 2. kierros. 40 humoristisesti nimettyä AI-kilpailijaa (esim. Takanoku Funaki, Kazuyosi Okabe, Janne Ahopää) oikeista maista. Kisapaikkojen nimet ovat satiiriversioita (Hollola = Lahti, Karmis-Parttenkinker jne.).
 - **Roguelike:** 3 sydäntä. Jokaisella kisalla on **tähtitavoite** (★). Tähdet = (hypyn FIS-pisteet + bonukset) × kerroin, vain kierroksilta (ei karsinnasta). Jos kisan tähtisumma jää alle tavoitteen → −1 sydän. Kisojen välissä valitaan 1/3 korteista (tavallinen/harvinainen/kirottu; fysiikkakortit ja tähtikortit).
-- **Meta:** Maine (valuutta kauden lopussa) → Valmennuskeskus: varusteet (sukset, puku, monot), harjoitukset ja korttien avaaminen. Tallennus localStorageen avaimella `makimatka-meta`.
+- **Reitti ja raha (porras 2):** kisojen välissä valitaan reitti 2–3 pysähdyspaikasta: lisäkisa, varustekauppa, harjoitusleiri, tapahtuma tai lepo. Palkintorahat ovat markkoja (mk). Repussa on 3 paikkaa kertakäyttöesineille, jotka pelaaja ottaa itse käyttöön kisan esittelyssä tai kierrosten välissä.
+- **Meta:** Maine (valuutta kauden lopussa) (myös 1 maine / 20 säästettyä markkaa) → Valmennuskeskus: varusteet (sukset, puku, monot), harjoitukset ja korttien avaaminen. Tallennus localStorageen avaimella `makimatka-meta`.
 - **Harjoittelu:** vapaa mäen ja olosuhteiden valinta, mäkikohtaiset ennätykset.
 - **Visuaalit:** kartta kisojen välillä (pikselikartta, liikkuva merkki), tuomarianimaatio hypyn jälkeen (laput nousevat, tähtirivit ponnahtavat), palkintojenjako (palli, liput, konfetti) arvokisoissa ja kiertueiden kokonaiskilpailuissa.
 
@@ -51,20 +52,20 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 
 ## Missä mennään
 
+**Porras 2 on valmis (2026-12-13):** haarautuva reitti, palkintorahat, kauppa, reppu, leiri, tapahtumat ja lepo. Käyttäjä ei ole vielä testannut sitä iPhonella.
+
 **Porras 1 on valmis:** tähtitavoitteet ja kertoimet, 12 uutta tähtikorttia, korttien painotettu arvonta ja enimmäismäärät, 12×12 pikselikuvakkeet (`PXI`).
 
 ## Seuraavat portaat (sovittu käyttäjän kanssa)
 
 Tehdään portaittain ja testataan välissä.
 
-**Porras 2: haarautuva kartta + palkintorahat ja kauppa**
-- Kartalla reittivalintoja kisojen välissä: kisa / harjoitusleiri (paranna yhtä ominaisuutta) / varustekauppa / tapahtuma (esim. sponsori: "kultaiset sukset, jos olet top-5") / lepo (+1 sydän). Arvokisat ja kiertueiden finaalit pysyvät kiinteinä solmuina.
-- Kauden sisäinen raha (sijoitus + tähdet) → kauppa: kortteja ja kertakäyttöisiä esineitä Balatron tarot-korttien tapaan (esim. Tuulitakki: seuraava myötätuuli kääntyy vastatuuleksi; Energiajuoma: seuraava ponnistus automaattisesti täydellinen).
-- **Sovitut päätökset (2026-12-12):**
-  - Kartta kerroksittain (Slay the Spire -henki): kisojen välissä valitaan 2–3 seuraavasta solmusta. Kiinteät solmut, joiden läpi kaikki reitit kulkevat: Suomen kiertue (3), MM Faaluni, Mäkiviikko (4), lentomäki Plänikkä, olympialaiset Pretassi.
-  - Kausi pidetään noin 12–14 kisan mittaisena; vapaat kisat (Lillehamari, Sappooro, Enkelinperä, Sakkopane) ovat reittivalintoja, muut solmut tulevat lisäksi.
-  - ~~Tähtitavoitteen pehmennys~~ peruttu: käyttäjän iPhone-testissä peli tuntui helpohkolta → tavoite 0,84·1,12^i (maltillinen kiristys).
-  - Kertakäyttöesineet: reppu (2–3 paikkaa), pelaaja aktivoi esineen itse kisan esittelyruudussa / ennen hyppyä.
+**Porras 2: haarautuva kartta + palkintorahat ja kauppa – tehty.** Rakenne:
+- `makePath()` arpoo kauden 17 kerrosta (`run.path[kerros] = [{t:'comp',i}|{t:'shop'|'camp'|'event'|'rest',x,y}]`). Kiinteät kisat ovat yksin kerroksessaan. Lillehamari, Sappooro, Enkelinperä ja Sakkopane ovat valinnaisia, joten kaudessa on 10–14 kisaa. `run.L` = seuraava kerros, `run.trail` = valitut sarakkeet, `openCols()`/`linked()` = mihin pääsee.
+- `run.i` on yhä `COMPS`-indeksi (kisakalenterin paikka), joten tavoite ja AI:n kunto kasvavat kalenterin mukaan, vaikka kisoja jäisi väliin. Hypättyjen kisojen määrä on `run.jumped`. Väliin jätetty kisa simuloidaan (`simSkipped`), ja muut saavat siitä cup-pisteet; `run.cal` = montako kalenterin kisaa on pidetty.
+- Näkymät: `showMap` (karttaikkuna 200×140 px, `drawStrip` = koko kauden reittinauha, vaihtoehdot), `enterNode`, `showNode` (kaikki muut pysähdykset samassa `#sNode`-näkymässä), `renderStore`.
+- Esineet `ITEMS`: käyttö `useItem` → `run.fx` (voimassa seuraavan hypyn, tyhjenee `jumpDoneAfter`issa), kysytään `fx('id')`-funktiolla. `CAMPS` = leirin vaihtoehdot, `EVTS` = tapahtumat, `run.quests` = seuraavassa kisassa ratkeavat lupaukset. Kortti, jolla on `ev:1`, tulee vain tapahtumasta.
+- Raha: sijoitus 10–80 mk + tähtibonus enintään 30 mk. Kaupan hinnat (`PRICE`, `cost`) nousevat 4 % jokaisesta pidetystä kisasta.
 
 **Porras 3: kokemustasot + haasteet**
 - XP hypyistä (täydellinen ponnistus, telemark, yli K) → tasonnousu kesken kauden → pieni bonus heti (Vampire Survivors -henki).
@@ -89,6 +90,8 @@ Tehdään portaittain ja testataan välissä.
 - **Kamera:** zoomaus on vakio koko hypyn ajan ja kamera lukittu hyppääjään; vain katseen siirtymä pehmennetään (`cam.lx/ly`). Älä palauta zoomausta, hidastusta tai tärähdystä ponnistukseen: ne nykivät iPhonella.
 - **Maasto:** lumi piirretään 128 px laattoina (`drawTerrain`, `TILE`) puiden ja tornin PÄÄLLE, joten rakenteiden jalat ulotetaan lumen alle. Maan korkeus haetaan aina `ground(x)`/`TOP(sx)`-funktiolla, ei ruudun reunaan rajattuna (muuten puut liukuvat paikoilleen reunalla).
 - **Tauko ja tallennus:** `#bMenu` (kisanäkymissä ja hypyssä) avaa tauon. Kausi tallentuu avaimella `makimatka-run` (`saveRun('map'|'round'|'results'|'cards')`, `resumeRun`); kesken jäänyt hyppy hypätään uudelleen. Uudet `run`/`comp`-kentät pitää olla JSON-kelpoisia.
+- Reitin debug-koukut: `__map(kerros)`, `__node('shop'|'camp'|'event'|'rest', tapahtuman id)`, `__finish(metrit, 'tel'|'two'|'crash')` (ohittaa hypyn, kun hyppynäkymä on auki).
+- **Vauhtimäki** (2026-12-13): nopeus `vT·(matka)^0,35`, jotta lasku on reipas (Hollola noin 4,9 s). Nopeus nokalla ei muuttunut, joten hypyn pituudet ja ajoitus pysyivät samoina.
 - Muut debug-koukut: `__d()` (metriä nokalle), `__J()` (hyppääjä), `__cam()`.
 - `?debug`-koukku `__hill()` palauttaa mäen (esim. `__hill().mod="snow"`).
 - Numerot: Google Fontsin VT323 ladataan vain numeroille (`text=0123456789`) ja on fonttipinossa ennen Pixelify Sansia, koska Pixelifyn 2/5/8/9 sekoittuvat.

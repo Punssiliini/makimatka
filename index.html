@@ -240,16 +240,18 @@ h2{text-shadow:3px 3px 0 #061226}
 #bMenu{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px);width:44px;height:44px;min-height:44px;margin:0;padding:0;display:none;place-items:center;background:#16335a;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226}
 #bMenu.jump{top:calc(env(safe-area-inset-top) + 122px)}
 #bMenu svg{width:22px;height:22px}
-#pause{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;background:rgba(6,18,38,.86);overflow-y:auto}
-#pause.on{display:flex}
-#pause>*{width:100%;max-width:340px}
-#pause h2{font-size:44px;text-align:center}
-#pause p{text-align:center;margin-bottom:10px}
+#pause,#wipe{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;background:rgba(6,18,38,.86);overflow-y:auto}
+#wipe{background:rgba(6,18,38,.97)}#pause.on,#wipe.on{display:flex}
+#pause>*,#wipe>*{width:100%;max-width:340px}
+#pause h2,#wipe h2{font-size:44px;text-align:center}
+#pause p,#wipe p{text-align:center;margin-bottom:10px}
 </style>
 <button id="bMenu" aria-label="Valikko"><svg viewBox="0 0 11 11" shape-rendering="crispEdges" fill="#f4f8fc"><path d="M1 1h3v9h-3zM7 1h3v9h-3z"/></svg></button>
 <div id="pause" role="dialog" aria-modal="true" aria-labelledby="puTitle"><h2 id="puTitle">Tauko</h2><p class="muted" id="puInfo"></p>
 <div class="chips snd"><button class="chip" data-snd="musiikki"></button><button class="chip" data-snd="tehosteet"></button></div>
 <button id="puGo">Jatka</button><button class="ghost" id="puPrac"></button><button class="ghost" id="puHome">Päävalikkoon</button><button class="ghost" id="puQuit">Lopeta kausi</button></div>
+<div id="wipe" role="alertdialog" aria-modal="true" aria-labelledby="wiTitle" aria-describedby="wiInfo"><h2 id="wiTitle" style="font-size:34px">Poistetaanko kehitys?</h2><p class="muted" id="wiInfo"></p>
+<button class="ghost" id="wiNo">Peruuta</button><button id="wiYes" style="margin-top:28px"></button></div>
 <div id="jOv"><div id="jDist"></div><div id="jCards"></div><div id="jSum"></div><div id="jLines"></div></div>
 <style>
 .wallet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-weight:700;font-size:18px}
@@ -343,6 +345,7 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="maine" id="shMaine"></div>
   <p class="muted">Mainetta kertyy kauden lopussa maailmancupin pisteistä, voitoista ja palkintopalleista. Mitä enemmän sinulla on jo vauhtia, kantoa ja ponnistusta, sitä vähemmän seuraava lisä tuo. Päivitykset ovat voimassa jokaisella kaudella, ja avatut kortit tulevat mukaan korttivalintoihin.</p>
   <div class="shop" id="shList"></div>
+  <button class="ghost" id="bWipe" style="margin-top:36px">Poista kehitys…</button>
 </div>
 <div class="foot"><button class="ghost" id="bShopBack">Takaisin</button></div></section>
 
@@ -624,7 +627,8 @@ const SHOP = [
 ];
 
 // ---------- Persistence ----------
-let meta = { maine: 0, lv: {}, un: [], best: 0, bestRank: 0, seasons: 0, pb: {} };
+const newMeta = () => ({ maine: 0, lv: {}, un: [], best: 0, bestRank: 0, seasons: 0, pb: {} });
+let meta = newMeta();
 try { const m = JSON.parse(localStorage.getItem('makimatka-meta') || 'null'); if (m) meta = Object.assign(meta, m); } catch (e) {}
 function saveMeta() { try { localStorage.setItem('makimatka-meta', JSON.stringify(meta)); } catch (e) {} }
 
@@ -2100,6 +2104,17 @@ function renderShop() {
 }
 $('bShop').onclick = () => { shopFrom = 'sTitle'; renderShop(); show('sShop'); };
 $('bEShop').onclick = () => { shopFrom = 'sTitle'; renderShop(); show('sShop'); };
+// Wiping the progress: a separate dialog, and the red button opens only after a countdown so that a double tap cannot hit it
+let wipeTimer = 0;
+function closeWipe() { clearInterval(wipeTimer); $('wipe').classList.remove('on'); $('wiYes').disabled = true; }
+$('bWipe').onclick = () => {
+  const gear = Object.values(meta.lv).reduce((a, b) => a + b, 0), pbs = Object.keys(meta.pb || {}).length;
+  $('wiInfo').textContent = `Menetät pysyvästi: maine (${meta.maine}), päivitykset (${gear}), avatut kortit (${meta.un.length}), mäkiennätykset (${pbs}), mitalit ja parhaat sijoitukset${savedRun ? ' sekä kesken oleva kausi' : ''}. Tätä ei voi perua.`;
+  let n = 3; const b = $('wiYes'), tick = () => { b.disabled = n > 0; b.textContent = n > 0 ? `Poista kaikki (${n})` : 'Poista kaikki'; if (n-- <= 0) clearInterval(wipeTimer); };
+  clearInterval(wipeTimer); tick(); wipeTimer = setInterval(tick, 1000); $('wipe').classList.add('on'); $('wiNo').focus();
+};
+$('wiNo').onclick = closeWipe;
+$('wiYes').onclick = () => { if ($('wiYes').disabled) return; closeWipe(); clearRun(); run = null; comp = null; meta = newMeta(); saveMeta(); goHome(); };
 $('bShopBack').onclick = () => { titleStats(); show('sTitle'); };
 makeBackdrop(Math.floor(Math.random() * COMPS.length));
 titleStats();

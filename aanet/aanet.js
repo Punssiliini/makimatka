@@ -137,6 +137,7 @@ window.AANIDATA = {
     hurraa: [{ aalto: 'kohina', f: [700, 1150], kesto: 2.8, voima: 1, isku: .35, laatu: .8, huojunta: 9 }, { aalto: 'kohina', f: [1500, 2100], kesto: 2.4, voima: .5, isku: .5, laatu: 1.4, huojunta: 13 },
       { aalto: 'nelio50', f: [587], viive: .3, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [587], viive: .5, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [554], viive: .62, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [587], viive: .9, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [554], viive: 1.1, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [587], viive: 1.3, kesto: .06, voima: .05 }],
     voihkaisu: [{ aalto: 'kohina', f: [900, 380], kesto: 1.3, voima: .8, isku: .15, laatu: 1.2, huojunta: 7 }],
+    raketti: [{ aalto: 'kohina', f: [600, 2600], kesto: .5, voima: .12, isku: .3, laatu: 3 }, { aalto: 'kolmio', f: [120, 40], viive: .6, kesto: .25, voima: .6 }, { aalto: 'kohina', f: [2400, 500], viive: .6, kesto: .9, voima: .35, laatu: .6 }],
     // tuomarit, tähdet ja tulokset
     tuomari: [{ aalto: 'nelio12', f: [523], kesto: .07, voima: .24 }, { aalto: 'kohina', f: [3000], kesto: .04, voima: .25, laatu: 1 }],
     tahti: [{ aalto: 'nelio25', f: [1047], kesto: .05, voima: .2 }, { aalto: 'nelio25', f: [1568], viive: .05, kesto: .12, voima: .2 }],

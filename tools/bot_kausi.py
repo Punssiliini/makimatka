@@ -47,11 +47,12 @@ async def main():
                     await pg.wait_for_timeout(200); continue
                 if on=='sCere':
                     await pg.wait_for_timeout(3500); await pg.screenshot(path='cere.png'); await pg.click('#bCere'); await pg.wait_for_timeout(200); continue
+                if on=='sTrip': await pg.wait_for_timeout(1000); await pg.click('#bTrip'); await pg.wait_for_timeout(200); continue
                 if on=='sCards':
                     await pg.click('#cList .card'); await pg.wait_for_timeout(200); continue
                 # jump
                 jumps+=1
-                await pg.wait_for_function("__J()&&(__J().light==='green'||__state().phase!=='ready')",timeout=60000); await pg.keyboard.press('Space')
+                await pg.wait_for_function("__J()&&(__J().light==='green'||__state().phase!=='ready')",timeout=60000); await pg.keyboard.press('Space'); await pg.evaluate("d=>{const f=()=>{const J=__J();if(!J||J.q>=0||__state().phase==='flight')return;if(__state().phase==='inrun'&&__d()<=d){dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));return}requestAnimationFrame(f)};f()}", float(sys.argv[1])) # ponnistus sivun sisällä, ettei yhteysviive myöhästytä sitä
                 tapped=False; landed=False; took=False; last=0
                 for i in range(900):
                     await pg.wait_for_timeout(15)
@@ -62,7 +63,7 @@ async def main():
                         pass
                     if not tapped:
                         # ponnistus, kun matkaa nokalle on enintaan argv[1] metria
-                        if sp and await pg.evaluate('__d()')<=float(sys.argv[1]): await pg.keyboard.press('Space'); tapped=True
+                        if sp and await pg.evaluate('__J()&&__J().q>=0'): tapped=True
                         continue
                     if jumps==1 and not took and i>25: await pg.screenshot(path='takeoff.png'); took=True
                     if jumps==1 and i==60: await pg.screenshot(path='fly.png')

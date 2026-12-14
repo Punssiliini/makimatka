@@ -30,7 +30,7 @@ button{border:0;background:#e63946;box-shadow:inset -3px -4px 0 #a51f2b,inset 3p
 button:active{transform:translateY(3px);box-shadow:inset -3px -4px 0 #a51f2b,inset 3px 3px 0 #ff8a92,0 0 0 3px #1a0a10,0 3px 0 3px #1a0a10}
 button.ghost{background:#1f4370;box-shadow:inset -3px -4px 0 #0e2747,inset 3px 3px 0 #4f78b0,0 0 0 3px #061226,0 6px 0 3px #061226;text-shadow:2px 2px 0 #061226}
 .card{text-shadow:none;-webkit-font-smoothing:antialiased;border:0;box-shadow:inset -3px -4px 0 #b9cde6,0 0 0 3px #061226,0 6px 0 3px #061226}
-.card.r3{box-shadow:inset -3px -4px 0 #160a20,0 0 0 3px #061226,0 6px 0 3px #061226}
+.card.r3,.card.r4{box-shadow:inset -3px -4px 0 #160a20,0 0 0 3px #061226,0 6px 0 3px #061226}
 .card .ic{box-shadow:inset -2px -2px 0 rgba(0,0,0,.3),inset 2px 2px 0 rgba(255,255,255,.25)}
 .scr{background:linear-gradient(180deg,rgba(8,24,48,0),rgba(8,24,48,.35) 28%,rgba(8,24,48,.88) 60%)}
 #tTitle{text-shadow:4px 4px 0 #061226,8px 8px 0 rgba(6,18,38,.45)}
@@ -39,7 +39,9 @@ h2{text-shadow:3px 3px 0 #061226}
 #hint,#flash{text-shadow:2px 2px 0 #061226,4px 4px 0 rgba(0,0,0,.35)}
 .steps li b{box-shadow:inset -2px -2px 0 #b9cde6}
 .perks span{background:#1f4370;border:2px solid #3d6296}
-.perks span.c{background:#3a1e5a;border-color:#8a3ffc}
+.perks span.c{background:#3a1e5a;border-color:#8a3ffc}.perks span.l{background:#0f3a3a;border-color:#158a74}
+.perks span[role]{cursor:pointer;min-height:40px;display:inline-flex;align-items:center}.perks span[aria-expanded=true]{border-color:#ffc53d;color:#ffc53d}
+.perks p{flex-basis:100%;margin:2px 0;padding:9px 12px;background:rgba(14,39,71,.94);border:2px solid #ffc53d;font-size:15px;line-height:1.35}
 .cc{background:#3d6296}
 .pad{border-radius:50%;border-width:3px;box-shadow:0 0 0 2px #061226,inset 0 3px 0 rgba(255,255,255,.12)}
 .maine{text-shadow:3px 3px 0 #061226}
@@ -145,7 +147,7 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="stats" id="tStats"></div>
   <div class="chips snd"><button class="chip" data-snd="musiikki"></button><button class="chip" data-snd="tehosteet"></button></div>
   <details class="help" id="tHelp"><summary>Näin pelaat</summary><div>
-  <p class="muted">14 kisaa: Suomen kiertue, MM-kisat, Mäkiviikko, lentomäki ja huipennuksena olympialaiset. Jokaisessa kisassa on tähtitavoite: tähdet = (pisteet + bonukset) × kerroin, ja lisäksi saat tähtiä sijoituksesta (voitosta eniten). Tavoitteet kasvavat kisa kisalta, joten tarvitset kortteja, joiden kertoimet kasautuvat. Jos tavoite jää saavuttamatta, menetät sydämen. Sydämiä on kolme.</p>
+  <p class="muted">14 kisaa: Suomen kiertue, MM-kisat, Mäkiviikko, lentomäki ja huipennuksena olympialaiset. Jokaisessa kisassa on tähtitavoite: tähdet = (pisteet + bonukset) × kerroin (korttien kertoimet lasketaan yhteen), ja lisäksi saat tähtiä sijoituksesta (voitosta eniten). Tavoitteet kasvavat kisa kisalta, joten tarvitset kortteja, joiden kertoimet kasautuvat. Jos tavoite jää saavuttamatta, menetät sydämen. Sydämiä on kolme.</p>
   <p class="muted">Kisojen välissä valitset reitin: voit hypätä lisäkisan, käydä kaupassa tai harjoitusleirillä, levätä tai katsoa, mitä matkalla tapahtuu. Palkintorahoilla (mk) ostat kortteja ja reppuun kertakäyttöisiä esineitä. Esineet otat käyttöön itse ennen hyppyä. Kauden lopussa jokaisesta säästetystä 20 markasta tulee yksi maine.</p>
   <ul class="steps">
     <li><b>1</b><span>Odota <strong>vihreää valoa</strong> ja valmentajan lippua. <strong>Napauta</strong>, kun tuuli on hyvä, niin lähdet liikkeelle. Jos tuulee yli 2 m/s, lupaa pitää odottaa.</span></li>
@@ -215,9 +217,9 @@ h2{text-shadow:3px 3px 0 #061226}
 <div class="foot"><button id="bNext"></button><button class="ghost" id="bNext2" style="display:none"></button></div></section>
 
 <style>
-#mapCv,#ceCv{width:100%;image-rendering:pixelated;box-shadow:0 0 0 3px #3d6296,0 0 0 6px #061226;display:block}
+#mapCv,#ceCv,#trCv{width:100%;image-rendering:pixelated;box-shadow:0 0 0 3px #3d6296,0 0 0 6px #061226;display:block}
 #mapCv{aspect-ratio:200/140;max-height:50vh;object-fit:contain;background:#1e4a86;touch-action:manipulation}
-#ceCv{aspect-ratio:200/150}
+#ceCv,#trCv{aspect-ratio:200/150}
 #ceBoard div{grid-template-columns:62px minmax(0,1fr) auto auto}
 #jOv{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 12px calc(env(safe-area-inset-bottom) + 42px);background:linear-gradient(180deg,rgba(6,18,38,0) 35%,rgba(6,18,38,.8));z-index:5}
 #jDist{font:700 58px/1 "VT323","Pixelify Sans",monospace;text-shadow:4px 4px 0 #061226}
@@ -266,7 +268,7 @@ h2{text-shadow:3px 3px 0 #061226}
 .opts:empty,.bag:empty{display:none}
 .opt{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:8px 12px;min-height:58px;margin:0;background:rgba(14,39,71,.96);box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;text-shadow:none;letter-spacing:0;font-size:14px;font-weight:500;line-height:1.25}
 .opt svg{width:36px;height:36px;padding:4px;background:#1f4370}
-#mapCv{order:1}#mInfo{order:2}#mOpts{order:3}#mStrip{order:4}
+#mapCv{order:1}#mInfo{order:2}#mOpts{order:3}#mStrip{order:4}#mPerks{order:5}
 @media (max-height:700px){#mOpts{order:1}#mapCv{order:3}}
 .opt b{display:block;font-size:18px}
 .opt small{font-size:13px;color:#a9bdd4}
@@ -286,7 +288,9 @@ h2{text-shadow:3px 3px 0 #061226}
   <canvas id="mapCv" width="200" height="140"></canvas>
   <div class="strip" id="mStrip"></div>
   <div class="muted" id="mInfo" style="color:#f4f8fc"></div>
+  <div class="verdict" id="mNote" style="color:#ffc53d"></div>
   <div class="opts" id="mOpts"></div>
+  <div class="perks" id="mPerks"></div>
 </div>
 <div class="foot"><button id="bMapGo">Kisapaikalle</button></div></section>
 <section class="scr" id="sNode"><div class="wrap">
@@ -298,6 +302,12 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="bag" id="nBag"></div>
 </div>
 <div class="foot" id="nFoot"><button id="bNode">Jatka matkaa</button></div></section>
+<section class="scr" id="sTrip"><div class="wrap">
+  <div class="kick">Kauden huipennus</div>
+  <h2 id="trTitle" style="font-size:clamp(32px,9vw,46px)"></h2>
+  <canvas id="trCv" width="200" height="150"></canvas>
+</div>
+<div class="foot"><button id="bTrip">Ohita</button></div></section>
 <section class="scr" id="sCere"><div class="wrap">
   <div class="kick" id="ceKick"></div>
   <h2 id="ceTitle" style="font-size:clamp(36px,11vw,54px);color:#ffc53d"></h2>
@@ -322,12 +332,13 @@ h2{text-shadow:3px 3px 0 #061226}
 .card h3{font-size:21px}
 .card p{margin:2px 0 0;font-size:14px;line-height:1.35;color:#3a4d66}
 .card small{font:700 12px "VT323","Pixelify Sans",monospace;color:#7a8aa0}
-.card.r1 .ic{background:#2b6cb0}.card.r2 .ic{background:#d69e2e}.card.r3{background:#2a1838;color:#f4e9ff}.card.r3 p{color:#cdb6e6}.card.r3 small{color:#b28ad6}.card.r3 .ic{background:#8a3ffc}
+.card.r1 .ic{background:#2b6cb0}.card.r2 .ic{background:#d69e2e}.card.r3{background:#2a1838;color:#f4e9ff}.card.r3 p{color:#cdb6e6}.card.r3 small{color:#b28ad6}.card.r3 .ic{background:#8a3ffc}.card.r4{background:#0f3a3a;color:#e6fff8}.card.r4 p{color:#a9d8cc}.card.r4 small{color:#6fd0b8}.card.r4 .ic{background:#158a74}
 </style>
 <section class="scr" id="sCards"><div class="wrap">
   <div class="kick" id="kCards">Kisojen välissä</div>
   <h2 style="font-size:38px">Valitse kortti</h2>
   <div class="cards" id="cList"></div>
+  <div class="perks" id="kPerks" style="margin-top:14px"></div>
 </div></section>
 
 <style>
@@ -536,11 +547,11 @@ const ICONS = {
 };
 // lock: price in Maine to unlock in the shop (0 = available from start)
 const PERKS = [
-  { id: 'vaha', n: 'Fluorivaha', d: 'Vauhtia +1 %.', r: 1, ic: 'ski', f: s => s.speed += .01 },
-  { id: 'pon', n: 'Räjähtävä ponnistus', d: 'Ponnistusvoima +10 %.', r: 1, ic: 'spring', f: s => s.power += .1 },
-  { id: 'ajo', n: 'Tarkka silmä', d: 'Ponnistusikkuna 50 % leveämpi.', r: 1, ic: 'eye', f: s => s.window *= 1.5 },
-  { id: 'puku', n: 'Liitopuku', d: 'Kantovoima +2 %.', r: 1, ic: 'wing', f: s => s.lift += .02 },
-  { id: 'kyp', n: 'Virtaviivakypärä', d: 'Ilmanvastus −4 %.', r: 1, ic: 'helm', f: s => s.drag -= .04 },
+  { id: 'vaha', n: 'Fluorivaha', d: 'Vauhtia +1 %.', r: 1, ic: 'ski', max: 1, f: s => s.speed += .01 },
+  { id: 'pon', n: 'Räjähtävä ponnistus', d: 'Ponnistusvoima +10 %. Huono ponnistus hyötyy vain vähän.', r: 2, ic: 'spring', max: 1, f: s => s.power += .1 },
+  { id: 'ajo', n: 'Tarkka silmä', d: 'Ponnistusikkuna 35 % leveämpi.', r: 1, ic: 'eye', max: 1, f: s => s.window *= 1.35 },
+  { id: 'puku', n: 'Liitopuku', d: 'Kantovoima +2 %.', r: 1, ic: 'wing', max: 1, f: s => s.lift += .02 },
+  { id: 'kyp', n: 'Virtaviivakypärä', d: 'Ilmanvastus −4 %.', r: 1, ic: 'helm', max: 1, f: s => s.drag -= .04 },
   { id: 'her', n: 'Rautaiset hermot', d: 'Tasapaino horjuu 25 % hitaammin.', r: 1, ic: 'calm', f: s => s.instab *= .75 },
   { id: 'tel', n: 'Telemark-taituri', d: 'Telemarkin raja +6 % K, telemarkin tyyli +0,5.', r: 1, ic: 'land', f: s => { s.telTol += .06; s.telStyle += .5; } },
   { id: 'vai', n: 'Iskunvaimentimet', d: 'Kestät 20 % kovemman alastulon ja 4 % pidemmän hypyn.', r: 1, ic: 'shield', f: s => { s.crashThr *= 1.2; s.farTol += .04; } },
@@ -548,26 +559,41 @@ const PERKS = [
   { id: 'jaa', n: 'Jäätynyt hetki', d: 'Kun päästät irti, asento pysyy 1,0 s eikä 0,5 s.', r: 1, ic: 'clock', f: s => s.freeze = 1.0, max: 1 },
   { id: 'suo', n: 'Tuomarien suosikki', d: 'Jokainen tuomari antaa +1 pisteen.', r: 2, ic: 'star', f: s => s.style += 1, max: 2 },
   { id: 'tuu', n: 'Tuulensieppaaja', d: 'Vastatuuli kantaa 50 % enemmän, myötätuuli haittaa puolet vähemmän.', r: 2, ic: 'wind', f: s => s.windKeeper = true, max: 1 },
-  { id: 'kul', n: 'Kultainen kypärä', d: 'Kaikki pisteesi +6 %.', r: 2, ic: 'crown', f: s => s.pts += .06, lock: 60 },
+  { id: 'kul', n: 'Kultainen kypärä', d: 'Kaikki pisteesi +6 %.', r: 2, ic: 'crown', max: 1, f: s => s.pts += .06, lock: 60 },
   { id: 'pel', n: 'Suojelusenkeli', d: 'Seuraava kaatuminen muuttuu horjahdukseksi.', r: 2, ic: 'shield', f: s => s.saves++, max: 3 },
-  { id: 'vet', n: 'Ikuinen veteraani', d: 'Jokaisen kisan jälkeen kantovoima +1 % loppukauden ajan.', r: 2, ic: 'up', f: s => s.veteran++, lock: 70 },
-  { id: 'kot', n: 'Mäkikotkan siivet', d: 'Kantovoima +4 %.', r: 2, ic: 'wing', f: s => s.lift += .04, lock: 90 },
-  { id: 'las', n: 'Lasikanuuna', d: 'Kantovoima +7 %, mutta sydänten enimmäismäärä −1.', r: 3, ic: 'skull', f: s => { s.lift += .07; s.maxHearts = Math.max(1, s.maxHearts - 1); s.hearts = Math.min(s.hearts, s.maxHearts); } },
-  { id: 'kii', n: 'Hurja vauhti', d: 'Vauhtia +3 %, mutta tasapaino horjuu 35 % nopeammin.', r: 3, ic: 'skull', f: s => { s.speed += .03; s.instab *= 1.35; } },
-  { id: 'uhk', n: 'Pyhä uhkapeli', d: '×1,3 kerroin kaikkiin tähtiin, mutta tavoitteen alitus vie kaksi sydäntä.', r: 3, ic: 'skull', max: 1, f: s => { s.doubleCrash = true; }, sc: (c, a) => a.mult(1.3) },
+  { id: 'vet', n: 'Ikuinen veteraani', d: 'Jokaisen kisan jälkeen kantovoima +1 % loppukauden ajan.', r: 2, ic: 'up', max: 1, f: s => s.veteran++, lock: 70 },
+  { id: 'kot', n: 'Mäkikotkan siivet', d: 'Kantovoima +4 %.', r: 2, ic: 'wing', max: 1, f: s => s.lift += .04, lock: 90 },
+  { id: 'las', n: 'Lasikanuuna', d: 'Kantovoima +6 %, mutta sydänten enimmäismäärä −1.', r: 3, ic: 'skull', max: 1, f: s => { s.lift += .06; s.maxHearts = Math.max(1, s.maxHearts - 1); s.hearts = Math.min(s.hearts, s.maxHearts); } },
+  { id: 'kii', n: 'Hurja vauhti', d: 'Vauhtia +3 %, mutta tasapaino horjuu 35 % nopeammin.', r: 3, ic: 'skull', max: 1, f: s => { s.speed += .03; s.instab *= 1.35; } },
+  { id: 'uhk', n: 'Pyhä uhkapeli', d: '+0,4 kertoimeen joka hypystä, mutta tavoitteen alitus vie kaksi sydäntä.', r: 3, ic: 'skull', max: 1, f: s => { s.doubleCrash = true; }, sc: (c, a) => a.mult(.4) },
   { id: 'tel2', n: 'Telemark-pakko', d: 'Telemarkin tyyli +2, mutta tasajalka antaa −2.', r: 3, ic: 'skull', max: 1, f: s => { s.telStyle += 2; s.twoStyle -= 2; }, lock: 40 },
-  { id: 'tma', n: 'Telemark-taide', d: '+15 ★ jokaisesta telemarkista.', r: 1, ic: 'land', max: 3, sc: (c, a) => { if (c.tel) a.chips(15); } },
+  { id: 'tma', n: 'Telemark-taide', d: '+15 ★ jokaisesta telemarkista.', r: 1, ic: 'land', max: 2, sc: (c, a) => { if (c.tel) a.chips(15); } },
   { id: 'kmet', n: 'K-pisteen metsästäjä', d: '+2 ★ jokaisesta metristä yli K-pisteen.', r: 1, ic: 'target', max: 2, sc: (c, a) => { if (c.overK > 0) a.chips(Math.round(c.overK * 2)); } },
-  { id: 'sar', n: 'Sarjatyöläinen', d: '+25 ★ jokaiseen hyppyyn.', r: 1, ic: 'plus', max: 3, sc: (c, a) => a.chips(25) },
-  { id: 'myo', n: 'Myötätuulen sankari', d: '×1,4 kerroin, kun hyppäät myötätuulessa.', r: 1, ic: 'wind', max: 1, sc: (c, a) => { if (c.wind < -.2) a.mult(1.4); } },
-  { id: 'rau', n: 'Rauhallinen lento', d: '×1,3 kerroin, jos lentojälki pysyy vihreänä.', r: 1, ic: 'calm', max: 2, sc: (c, a) => { if (c.avgP < .15) a.mult(1.3); } },
-  { id: 'koti', n: 'Kotiyleisö', d: '×1,5 kerroin Suomen kisoissa.', r: 1, ic: 'flag', max: 1, sc: (c, a) => { if (c.home) a.mult(1.5); } },
-  { id: 'yo', n: 'Yöhaukka', d: '×1,4 kerroin iltakisoissa.', r: 1, ic: 'moon', max: 1, sc: (c, a) => { if (c.night) a.mult(1.4); } },
-  { id: 'perf', n: 'Täydellisyys', d: '×1,5 kerroin, jos ponnistus on täydellinen.', r: 2, ic: 'eye', max: 2, sc: (c, a) => { if (c.perfect) a.mult(1.5); } },
-  { id: 'lum', n: 'Lumipallo', d: 'Peräkkäiset telemarkit kasvattavat kerrointa +0,1× kukin. Muu alastulo nollaa.', r: 2, ic: 'snowball', max: 1, sc: (c, a, run) => { if (c.tel) { run.telStreak = (run.telStreak || 0) + 1; a.mult(1 + .1 * run.telStreak); } else run.telStreak = 0; } },
-  { id: 'arvo', n: 'Arvokisaguru', d: '×1,6 kerroin MM-kisoissa ja olympialaisissa.', r: 2, ic: 'trophy', max: 1, sc: (c, a) => { if (c.big) a.mult(1.6); } },
-  { id: 'kasv', n: 'Kasvava itseluottamus', d: '+0,05× kerroin jokaisesta jo hypätystä kisasta.', r: 2, ic: 'up', max: 1, sc: (c, a, run) => a.mult(1 + .05 * run.jumped) },
-  { id: 'hsk', n: 'Mäen kuningas', d: '×2 kerroin HS:n yli, mutta ×0,5 jos jäät alle K-pisteen.', r: 3, ic: 'crown', max: 1, sc: (c, a) => { if (c.dist >= c.HS) a.mult(2); else if (c.dist < c.K) a.mult(.5); } },
+  { id: 'sar', n: 'Sarjatyöläinen', d: '+25 ★ jokaiseen hyppyyn.', r: 1, ic: 'plus', max: 2, sc: (c, a) => a.chips(25) },
+  { id: 'myo', n: 'Myötätuulen sankari', d: '+0,4 kertoimeen, kun hyppäät myötätuulessa.', r: 1, ic: 'wind', max: 1, sc: (c, a) => { if (c.wind < -.2) a.mult(.4); } },
+  { id: 'rau', n: 'Rauhallinen lento', d: '+0,3 kertoimeen, jos lentojälki pysyy vihreänä.', r: 1, ic: 'calm', max: 1, sc: (c, a) => { if (c.avgP < .15) a.mult(.3); } },
+  { id: 'koti', n: 'Kotiyleisö', d: '+0,5 kertoimeen Suomen kisoissa.', r: 1, ic: 'flag', max: 1, sc: (c, a) => { if (c.home) a.mult(.5); } },
+  { id: 'yo', n: 'Yöhaukka', d: '+0,4 kertoimeen iltakisoissa.', r: 1, ic: 'moon', max: 1, sc: (c, a) => { if (c.night) a.mult(.4); } },
+  { id: 'perf', n: 'Täydellisyys', d: '+0,5 kertoimeen, jos ponnistus on täydellinen.', r: 2, ic: 'eye', max: 1, sc: (c, a) => { if (c.perfect) a.mult(.5); } },
+  { id: 'lum', n: 'Lumipallo', d: 'Jokainen peräkkäinen telemark tuo +0,1 kertoimeen (enintään +0,6). Muu alastulo nollaa.', r: 2, ic: 'snowball', max: 1, sc: (c, a, run) => { if (c.tel) { run.telStreak = (run.telStreak || 0) + 1; a.mult(Math.min(.6, .1 * run.telStreak)); } else run.telStreak = 0; } },
+  { id: 'arvo', n: 'Arvokisaguru', d: '+0,6 kertoimeen MM-kisoissa ja olympialaisissa.', r: 2, ic: 'trophy', max: 1, sc: (c, a) => { if (c.big) a.mult(.6); } },
+  { id: 'kasv', n: 'Kasvava itseluottamus', d: '+0,04 kertoimeen jokaisesta jo hypätystä kisasta.', r: 2, ic: 'up', max: 1, sc: (c, a, run) => a.mult(.04 * run.jumped) },
+  { id: 'hsk', n: 'Mäen kuningas', d: '+1 kertoimeen HS:n yli, mutta tähdet puolittuvat, jos jäät alle K-pisteen.', r: 3, ic: 'crown', max: 1, sc: (c, a) => { if (c.dist >= c.HS) a.mult(1); else if (c.dist < c.K) a.half(); } },
+  { id: 'tas', n: 'Tasajalkataituri', d: '+35 ★ jokaisesta tasajalka-alastulosta.', r: 1, ic: 'land', max: 1, sc: (c, a) => { if (c.two) a.chips(35); } },
+  { id: 'taka', n: 'Takaa-ajaja', d: '+0,6 kertoimeen 2. kierroksella, jos olet 1. kierroksen jälkeen sijalla 6 tai huonompi.', r: 1, ic: 'up', max: 1, sc: (c, a) => { if (c.chase) a.mult(.6); } },
+  { id: 'sisu', n: 'Selkä seinää vasten', d: '+0,35 kertoimeen jokaisesta menetetystä sydämestä.', r: 2, ic: 'heart', max: 1, sc: (c, a, run) => a.mult(.35 * Math.max(0, run.maxHearts - run.hearts)) },
+  // challenges: make the season harder, but pay well when you succeed
+  { id: 'neula', n: 'Neulansilmä', d: 'Ponnistusikkuna 30 % kapeampi, mutta täydellinen ponnistus tuo +0,9 kertoimeen.', r: 3, ic: 'target', max: 1, f: s => s.window *= .7, sc: (c, a) => { if (c.perfect) a.mult(.9); } },
+  { id: 'lyijy', n: 'Lyijymonot', d: 'Vauhtia −1,5 %, mutta +45 ★ jokaiseen hyppyyn.', r: 3, ic: 'skull', max: 1, f: s => s.speed -= .015, sc: (c, a) => a.chips(45) },
+  { id: 'vaat', n: 'Vaativa valmentaja', d: '+0,6 kertoimeen joka hypystä, mutta tähtitavoitteet nousevat 20 %.', r: 3, ic: 'bell', max: 1, f: s => s.tm = (s.tm || 1) * 1.2, sc: (c, a) => a.mult(.6) },
+  { id: 'velka', n: 'Velkakirja', d: 'Saat heti 130 mk, mutta tähtitavoitteet nousevat 10 % loppukaudeksi.', r: 3, ic: 'coin', max: 1, f: s => { s.money += 130; s.tm = (s.tm || 1) * 1.1; } },
+  { id: 'pitka', n: 'Kaikki tai ei mitään', d: '+5 ★ jokaisesta metristä yli K-pisteen, −5 ★ jokaisesta metristä sen alle.', r: 3, ic: 'target', max: 1, sc: (c, a) => a.chips(Math.round(c.overK * 5)) },
+  { id: 'kymp', n: 'Voittajan ylpeys', d: '+0,7 kertoimeen joka hypystä, mutta jos jäät palkintopallilta, maksat 25 mk.', r: 3, ic: 'crown', max: 1, sc: (c, a) => a.mult(.7) },
+  // luck
+  { id: 'noppa', n: 'Noppapeli', d: 'Jokainen hyppy heittää noppaa: −0,3…+1,2 kertoimeen.', r: 4, ic: 'quest', max: 1, sc: (c, a) => a.mult(Math.floor(Math.random() * 6) * .3 - .3) },
+  { id: 'kolik', n: 'Kolikonheitto', d: 'Jokainen hyppy: 50 % +70 ★, 50 % −25 ★.', r: 4, ic: 'coin', max: 1, sc: (c, a) => a.chips(Math.random() < .5 ? 70 : -25) },
+  { id: 'yllat', n: 'Yllätyspaketti', d: 'Saat heti kaksi satunnaista korttia. Mukana voi olla myös riskikortteja.', r: 4, ic: 'bag', max: 1, f: s => { const q = drawCards(2, 0, ['yllat']); q.forEach(addPerk); s.note = q.length ? `Yllätyspaketista tuli: ${q.map(p => p.n).join(' ja ')}.` : 'Yllätyspaketti oli tyhjä.'; } },
+  { id: 'panti', n: 'Vedonlyöntikuponki', d: 'Jokaisen kisan jälkeen: 50 % +60 mk, 50 % −25 mk.', r: 4, ic: 'quest', max: 1 },
   // ev: only from events, never in the card draws
   { id: 'kult', n: 'Kultaiset sukset', d: 'Vauhtia +2 % ja +20 ★ jokaiseen hyppyyn.', r: 2, ic: 'ski', ev: 1, f: s => s.speed += .02, sc: (c, a) => a.chips(20) }
 ];
@@ -580,7 +606,7 @@ const ITEMS = [
   { id: 'teippi', n: 'Vakaajateippi', d: 'Tasapaino horjuu 60 % vähemmän seuraavassa hypyssä.', ic: 'tape', c: 30 },
   { id: 'patja', n: 'Pehmustettu puku', d: 'Jos alastulo epäonnistuu seuraavassa hypyssä, selviät horjahduksella.', ic: 'shield', c: 35 },
   { id: 'kahvi', n: 'Tuomarikahvit', d: 'Jokainen tuomari antaa +1,5 pistettä seuraavasta hypystä.', ic: 'cup', c: 30 },
-  { id: 'tahti', n: 'Tähtisade', d: '×1,5 kerroin seuraavan hypyn tähtiin. Ei toimi karsinnassa.', ic: 'star', c: 50 },
+  { id: 'tahti', n: 'Tähtisade', d: '+0,5 kertoimeen seuraavassa hypyssä. Ei toimi karsinnassa.', ic: 'star', c: 50 },
   { id: 'saa', n: 'Sääennuste', d: 'Tämän kisan olosuhteet muuttuvat tasaisiksi heti.', ic: 'sun', c: 30 }
 ];
 const CAMPS = [
@@ -642,7 +668,7 @@ function newRun() {
 }
 // ---------- Season route ----------
 // Layers of stops: one stop = everybody goes there, several = the player picks one.
-// Lillehamari, Sappooro, Enkelinperä and Sakkopane are optional competitions.
+// Lillehamari, Enkelinperä and Sakkopane are optional competitions. There is always a competition after a choice: never two choices in a row.
 const KIND = {
   shop: { n: 'Varustekauppa', d: 'Osta kortteja ja esineitä.', ic: 'coin', go: 'Kauppaan' },
   camp: { n: 'Harjoitusleiri', d: 'Paranna yhtä ominaisuutta.', ic: 'bell', go: 'Leirille' },
@@ -653,8 +679,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 function makePath() {
   const K = ['shop', 'camp', 'event', 'rest'], some = (n, ...must) => shuffle([...must, ...shuffle(K.filter(k => !must.includes(k))).slice(0, n - must.length)]);
   const comp = i => [{ t: 'comp', i }], only = a => a.map(t => ({ t })), free = (i, a) => shuffle([...comp(i), ...only(a)]);
-  const early = Math.random() < .5; // always a shop between the World Championships and the Four Hills
-  const P = [comp(0), comp(1), only(shuffle(['shop', 'camp', 'event'])), comp(2), free(3, some(2)), comp(4), free(5, early ? some(2, 'shop') : some(2)), free(6, early ? some(2) : some(2, 'shop')), comp(7), comp(8), only(some(3, 'rest')), comp(9), comp(10), free(11, some(2)), comp(12), only(some(3, 'shop', 'rest')), comp(13)];
+  const P = [comp(0), comp(1), only(shuffle(['shop', 'camp', 'event'])), comp(2), free(3, some(2)), comp(4), comp(5), free(6, some(2, 'shop')), comp(7), comp(8), only(some(3, 'rest')), comp(9), comp(10), free(11, some(2)), comp(12), only(some(3, 'shop', 'rest')), comp(13)];
   // map coordinates of the stops: spread across the line between the fixed competitions around them
   P.forEach((lay, l) => {
     if (lay.length === 1) return;
@@ -789,7 +814,8 @@ function curWind(t) { let w = hill.windMean + hill.windVar * (Math.sin(t * .45 +
 function effWind(w) { let e = w * (hill.flying ? .35 : 1); if (run.windKeeper) e *= e > 0 ? 1.5 : .5; return e; }
 // Bonuses pile up with diminishing returns, so gear and cards cannot double the length of a jump. Half of the effect on the flying hill.
 const gain = (x, max) => x <= 0 ? x : max * (1 - Math.exp(-x / max)) * (hill.flying ? .5 : 1);
-const powerMul = () => 1 + gain(run.power - 1, .24), liftMul = () => 1 + gain(run.lift + run.vetLift - 1, .09);
+const merit = () => J && J.q >= 0 ? .25 + .75 * J.q : 1; // a failed takeoff gets only a quarter of the power and lift bonuses
+const powerMul = () => 1 + gain(run.power - 1, .2) * merit(), liftMul = () => 1 + gain(run.lift + run.vetLift - 1, .09) * merit();
 function speedMul() { return (1 + gain(run.speed - 1, .05)) * (fx('voide') ? 1.02 : 1) * (hill.mod === 'ice' ? 1.025 : hill.mod === 'snow' ? .98 : 1); }
 function inrunPos(s) {
   const i = clamp(s / .5, 0, hill.ix.length - 1.001), k = Math.floor(i), f = i - k;
@@ -1150,7 +1176,25 @@ const SCENES = {
   Pretassi: { moon: [.15, .08, 5], fireworks: 1, far: { amp: .34, rough: .62, snow: 12, sharp: 1.5 }, near: { amp: .1, rough: .5, snow: 5, f: 1 }, forest: .9, feats: ['torch', 'village'] },
   'Plänikkä': { far: { amp: .42, rough: .5, snow: 16, sharp: 1.3 }, near: { amp: .16, rough: .5, snow: 8 }, forest: .8, feats: ['twin'] }
 };
-const FLAGS = { FIN: ['#ffffff', '#1d4fa0', '#ffffff'], NOR: ['#c8102e', '#ffffff', '#1d3a8a'], SUI: ['#d52b1e', '#ffffff', '#d52b1e'], GER: ['#1a1a1a', '#dd0000', '#ffce00'], AUT: ['#c8102e', '#ffffff', '#c8102e'], POL: ['#ffffff', '#ffffff', '#dc143c'], SLO: ['#ffffff', '#1d4fa0', '#d0102e'], SWE: ['#006aa7', '#fecc02', '#006aa7'], ITA: ['#009246', '#ffffff', '#ce2b37'], JPN: ['#ffffff', '#bc002d', '#ffffff'] };
+const FLAGS = { FIN: ['#ffffff', '#1d4fa0', '#ffffff'], NOR: ['#c8102e', '#ffffff', '#1d3a8a'], SUI: ['#d52b1e', '#ffffff', '#d52b1e'], GER: ['#1a1a1a', '#dd0000', '#ffce00'], AUT: ['#c8102e', '#ffffff', '#c8102e'], POL: ['#ffffff', '#ffffff', '#dc143c'], SLO: ['#ffffff', '#1d4fa0', '#d0102e'], SWE: ['#006aa7', '#fecc02', '#006aa7'], ITA: ['#009246', '#ffffff', '#ce2b37'], JPN: ['#ffffff', '#bc002d', '#ffffff'], CZE: ['#ffffff', '#d7141a', '#11457e'], RUS: ['#ffffff', '#1c3578', '#d52b1e'], USA: ['#b22234', '#ffffff', '#3c3b6e'] };
+// colour of one flag pixel: u, v = column and row in a flag of w x h pixels
+function flagPx(c, u, v, w, h) {
+  const F = FLAGS[c] || FLAGS.FIN, third = Math.min(2, Math.floor((v + .5) * 3 / h));
+  const t = Math.max(1, Math.round(h * .24)), y0 = (h - t) >> 1, x0 = Math.round(w * .3), bar = k => v >= y0 - k && v < y0 + t + k || u >= x0 - k && u < x0 + t + k; // Nordic cross
+  if (c === 'FIN') return bar(0) ? '#1d4fa0' : '#ffffff';
+  if (c === 'SWE') return bar(0) ? '#fecc02' : '#1f6fb5';
+  if (c === 'NOR') return bar(0) ? '#1d3a8a' : bar(1) ? '#ffffff' : '#d0203a';
+  if (c === 'SUI') { const x = Math.abs(u + .5 - w / 2), y = Math.abs(v + .5 - h / 2), a = h * .34, b = t / 2 + .1; return x <= a + .5 && y <= b || x <= b && y <= a ? '#ffffff' : '#d52b1e'; }
+  if (c === 'JPN') return Math.hypot(u + .5 - w / 2, v + .5 - h / 2) < h * .3 ? '#c8102e' : '#ffffff';
+  if (c === 'POL') return v < h / 2 ? '#ffffff' : '#dc143c';
+  if (c === 'ITA') return F[Math.min(2, Math.floor((u + .5) * 3 / w))];
+  if (c === 'CZE') return u < Math.min(v + .5, h - v - .5) * w / h * .95 ? '#11457e' : v < h / 2 ? '#ffffff' : '#d7141a';
+  if (c === 'USA') return u < w * .45 && v < h * .55 ? (u + v) % 2 || u === 0 ? '#3c3b6e' : '#ffffff' : v % 2 ? '#ffffff' : '#c02840';
+  if (c === 'SLO' && Math.abs(u - Math.round(w * .28)) <= (h > 8 ? 1 : .5) && v >= Math.round(h * .15) && v < Math.round(h * .55)) return v === Math.round(h * .15) ? '#d0102e' : v % 2 ? '#1d4fa0' : '#8fb4e8'; // coat of arms
+  return F[third];
+}
+const FCV = {};
+function flagCv(c, w, h) { const k = c + w + 'x' + h; if (!FCV[k]) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) { g.fillStyle = flagPx(c, u, v, w, h); g.fillRect(u, v, 1, 1); } FCV[k] = cv; } return FCV[k]; }
 const PFONT = { 'Ä': '101010101111101', 'Ö': '101010101101010', A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100', G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111', M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', R: '110101110101101', S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', Y: '101101010010010', 0: '111101101101111', 1: '010110010010111', 2: '110001010100111', 3: '110001010001110', 4: '101101111001001', 5: '111100110001110', 6: '011100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001110', '.': '000000000000010', ' ': '000000000000000' };
 function ptext(g, x, y, s, c) { g.fillStyle = c; for (const ch of String(s).toUpperCase()) { const f = PFONT[ch] || PFONT[' ']; for (let i = 0; i < 15; i++) if (f[i] === '1') g.fillRect(x + i % 3, y + (i / 3 | 0), 1, 1); x += 4; } }
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -1339,7 +1383,6 @@ function buildLayers() {
     if (sc.moon) { const [mxr, myr, mr] = sc.moon, mx = bw * mxr | 0, my = bh * myr | 0; for (let y = -mr * 2; y <= mr * 2; y++) for (let x = -mr * 2; x <= mr * 2; x++) { const r = Math.hypot(x, y); if (r < mr) { const crater = speck(x + 40, y + 40, 7) && r < mr - 1; lput(S, mx + x, my + y, cu(crater ? '#c8d0e8' : (x > mr * .3 && y > 0 ? '#d8dff0' : p.sunC))); } else if (r < mr * 2) lblend(S, mx + x, my + y, p.glow[1], (mr * 2 - r) / mr * .2); } }
     if (sc.cityGlow) for (let y = bh * .4 | 0; y < bh * .62; y++) { const a = (y - bh * .4) / (bh * .22) * .45; for (let x = 0; x < bw; x++) if (a > thr(x, y)) lblend(S, x, y, '#ffb86a', .35); }
     if (sc.nightClouds) for (let k = 0; k < 5; k++) cloud(R() * bw, bh * (.08 + R() * .3), 26 + R() * 14, 8 + R() * 4, ['#2e3c62', '#243258', '#1a2648']);
-    if (sc.fireworks) { const fc = ['#ff6a8a', '#ffd27a', '#6ae0ff', '#a8ff7a', '#ffffff']; for (let k = 0; k < 5; k++) { const fx = bw * (.25 + R() * .6), fy = bh * (.1 + R() * .22), rr = 8 + R() * 8, c = fc[k % fc.length]; for (let a = 0; a < 20; a++) { const an = a / 20 * 6.283; for (let q = 3; q < rr; q += 2) if (q > rr * .4) lput(S, fx + Math.cos(an) * q, fy + Math.sin(an) * q * .9, cu(q > rr - 3 ? '#ffffff' : c)); } } }
   } else {
     const cfg = SKYC[pk] || SKYC.day;
     if (cfg.sun) { const sx = bw * cfg.sun[0], sy = bh * cfg.sun[1], rr = cfg.sun[2]; for (let y = -44; y <= 44; y++) for (let x = -44; x <= 44; x++) { const r = Math.hypot(x, y); if (r < rr) lput(S, sx + x, sy + y, cu(p.sunC)); else if (r < rr + 4) lput(S, sx + x, sy + y, cu(p.glow[0])); else if (r < 42) lblend(S, sx + x, sy + y, r < 24 ? p.glow[1] : p.glow[2], (42 - r) / 30 * .45); } }
@@ -1384,6 +1427,22 @@ function reindeer(L, x, y, p, left) {
   for (let i = 0; i < 6; i++) { lput(L, x + s * i, y - 3, br); lput(L, x + s * i, y - 2, i < 5 ? br : wh); }
   lput(L, x + s * 6, y - 4, br); lput(L, x + s * 7, y - 4, br); lput(L, x + s * 7, y - 5, an); lput(L, x + s * 6, y - 6, an); lput(L, x + s * 8, y - 6, an); lput(L, x + s * 7, y - 7, an);
   [0, 1, 4, 5].forEach(i => { lput(L, x + s * i, y - 1, dk); lput(L, x + s * i, y, dk); }); lput(L, x - s, y - 3, wh);
+}
+// rockets over the olympic hill: everything follows from the time t, nothing is stored. put(x, y, colour) paints one pixel.
+const FWC = [['#ff6a8a', '#ffc0cc'], ['#ffd27a', '#fff3cf'], ['#6ae0ff', '#d6f7ff'], ['#a8ff7a', '#e6ffd6'], ['#d9a0ff', '#f3e0ff'], ['#ffffff', '#ffe9a0']];
+function fireworks(put, w, h, t, n, floor) {
+  for (let k = 0; k < n; k++) {
+    const per = 2.7 + k * .43, tt = t + k * 1.37 + 50, cyc = Math.floor(tt / per), u = tt - cyc * per, r = j => hsh(cyc * 7 + j, k * 13 + 5), UP = .75;
+    const x = w * (.12 + .8 * r(1)), y = h * (.07 + .24 * r(2)), R = 9 + 11 * r(3), col = FWC[Math.floor(r(4) * FWC.length) % FWC.length], drift = (r(5) - .5) * 10;
+    if (u < UP) { const q = 1 - (1 - u / UP) ** 2, yy = h * floor + (y - h * floor) * q; for (let j = 0; j < 4; j++) put(Math.round(x - drift * (1 - q)), Math.round(yy + j * 2), j ? '#c98a4a' : '#fff1c8'); continue; }
+    const b = u - UP, life = 1.5; if (b > life) continue;
+    const e = 1 - Math.exp(-b * 4.2), fall = 7 * b * b, nS = 22, ring = r(6) > .6;
+    if (b < .07) for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) if (Math.abs(a) + Math.abs(c) < 4) put(Math.round(x) + a, Math.round(y) + c, '#ffffff');
+    for (let a = 0; a < nS; a++) {
+      const an = a / nS * 6.283 + r(7), len = ring ? 1 : .55 + .45 * hsh(a, cyc + k); if (b > life * (.6 + .4 * hsh(a + 31, cyc))) continue; // sparks go out one by one
+      for (let j = 0; j < 3; j++) { const d = R * len * Math.max(0, e - j * .11); if (b > .8 && (a + j + Math.floor(t * 14)) % 3 === 0) continue; put(Math.round(x + Math.cos(an) * d), Math.round(y + Math.sin(an) * d * .92 + fall), j ? col[0] : b < .5 ? '#ffffff' : col[1]); }
+    }
+  }
 }
 function crispJumper() {
   const id = jg.getImageData(0, 0, 96, 96), d = id.data, a = new Uint8Array(96 * 96);
@@ -1503,11 +1562,11 @@ function render() {
       // roof
       if (RS.hut === 'flat' || RS.hut === 'tower') { R1(xL - 3, yt - 3, w + 6, 3, stD); R1(xL - 3, yt - 3, w + 6, 1, stM); for (let i = -4; i < w + 4; i++) { const q = 1 + (hsh(i >> 1, 5) * 2.2 | 0); R1(xL + i, yt - 3 - q, 1, q, p.snow[0]); } R1(xL - 4, yt - 3, w + 8, 1, p.snow[2]); }
       else { const rh = Math.round(w * .3); for (let i = 0; i < rh; i++) { const o = Math.round((i / rh) * (w / 2 + 3)), cx = xL + w / 2; R1(cx - o, yt - rh + i, o * 2, 1, p.snow[i < 2 ? 0 : 0]); R1(cx + o * .35, yt - rh + i, o * .65, 1, p.snow[1]); } R1(xL - 3, yt, w + 6, 1, p.snow[2]); R1(xL - 2, yt + 1, w + 4, 1, bsd); for (let i = -2; i < w + 2; i += 2) { const q = hsh(i, 9) * 3 | 0; if (q) R1(xL + i, yt + 1, 1, q, '#dff0ff'); } R1(xL + 3, yt - rh + 1, 3, rh - 5, bsd); R1(xL + 2, yt - rh, 5, 1, p.snow[0]); }
-      const ry = yt - (RS.hut === 'flat' || RS.hut === 'tower' ? 4 : 0), fp = M1(3.4) + 6, fx = x1 - 2; R1(fx, ry - fp, 1, fp, stL); out.flag = [fx - 11, ry - fp - 1]; R1(fx, ry - fp - 1, 1, 1, '#ffc53d');
+      const ry = yt - (RS.hut === 'flat' || RS.hut === 'tower' ? 4 : 0), fp = M1(3.4) + 6, fx = x1 - 2; R1(fx, ry - fp, 1, fp, stL); out.flag = [fx - 13, ry - fp - 1]; R1(fx, ry - fp - 1, 1, 1, '#ffc53d');
     }
   }
   });
-  if (X(0) > -20) { const f = blitLayer(tw, s, hw + ox - cpx, hh + oy + cpy); if (tw.out.flag && f.k === 1) bg.drawImage(flagSprite(hill.def.c, t * 4), f.x + tw.out.flag[0], f.y + tw.out.flag[1]); }
+  if (X(0) > -20) { const f = blitLayer(tw, s, hw + ox - cpx, hh + oy + cpy); if (tw.out.flag && f.k === 1) { bg.save(); bg.translate(f.x + tw.out.flag[0] + 13, f.y + tw.out.flag[1]); bg.scale(-1, 1); bg.drawImage(flagSprite(hill.def.c, t * 4), 0, 0); bg.restore(); } } // the pole is on the right, so the flag is seen mirrored
   drawTerrain(s, hw + ox - cpx, hh + oy + cpy, ground, p);
   // floodlight posts (behind)
   if (pk === 'night') for (const fx of [hill.K * .25, hill.K * .7, hill.HS * 1.05]) { const sx = X(fx); if (sx < -20 || sx > bw + 20) continue; const base = TOP(sx) - 2, top = base - Math.max(18, Math.round(26 * s / 3)); bg.fillStyle = stD; bg.fillRect(sx, top, 1, base - top); bg.fillStyle = '#fff1c8'; bg.fillRect(sx - 2, top - 1, 5, 2); for (const [r, a] of [[7, .1], [4, .16]]) { bg.globalAlpha = a; bg.fillRect(sx - r, top - (r >> 1), r * 2 + 1, r + 1); bg.fillRect(sx - (r >> 1), top - r, r + 1, r * 2 + 1); } bg.globalAlpha = 1; }
@@ -1516,8 +1575,8 @@ function render() {
   // markers (anchored to the ground)
   const mark = (d, col, label, low, dash) => { const sx = X(hill.xAtS(d)); if (sx < -20 || sx > bw + 20) return; const sy = TOP(sx); bg.fillStyle = col; for (let k = -6; k < 10; k++) if (!dash || (k & 2)) bg.fillRect(sx, sy + k, 2, 1); if (label) ptext(bg, sx - label.length * 2 + 1, low ? sy + 12 : sy - 13, label, col); };
   for (let dm = 10; dm <= hill.HS * 1.15; dm += 10) { const sx = X(hill.xAtS(dm)); if (sx < -10 || sx > bw + 10) continue; const sy = TOP(sx); bg.fillStyle = p.tick; bg.fillRect(sx, sy + 1, 1, 2); if (dm % 20 === 0 && Math.abs(dm - hill.K) > 8) ptext(bg, sx - 4, sy + 5, dm, p.tick); }
-  const fl = FLAGS[hill.def.c] || FLAGS.FIN;
-  for (const dm of [hill.K * .28, hill.K * .66]) { const sx = X(hill.xAtS(dm)); if (sx < -30 || sx > bw + 10) continue; const sy = Math.min(TOP(sx), TOP(sx + 20)); fl.forEach((c, i) => { bg.fillStyle = c; bg.fillRect(sx, sy - 9 + i * 2, 20, 2); }); bg.fillStyle = stD; bg.fillRect(sx + 1, sy - 3, 1, TOP(sx + 1) - sy + 3); bg.fillRect(sx + 18, sy - 3, 1, TOP(sx + 18) - sy + 3); }
+  const fl = flagCv(hill.def.c, 18, 9);
+  for (const dm of [hill.K * .28, hill.K * .66]) { const sx = X(hill.xAtS(dm)); if (sx < -30 || sx > bw + 10) continue; const sy = Math.min(TOP(sx), TOP(sx + 20)); bg.drawImage(fl, sx + 1, sy - 12); bg.fillStyle = stD; bg.fillRect(sx, sy - 13, 1, TOP(sx) - sy + 13); bg.fillRect(sx + 19, sy - 13, 1, TOP(sx + 19) - sy + 13); }
   mark(hill.K, '#e63946', 'K' + hill.K);
   mark(hill.HS, '#8a3ffc', 'HS');
   if (J && run) { mark(telMax(), '#f08c2a', 'TM', true); if (J.need && J.need.d > hill.HS * .4 && J.need.d < hill.HS * 1.3) mark(J.need.d, comp.round === 'r2' ? '#d69e2e' : '#1fa65a', J.need.label.toUpperCase(), false, true); }
@@ -1534,6 +1593,7 @@ function render() {
   ctx.imageSmoothingEnabled = false;
   const fx = cam.x * s - cpx, fy = cam.y * s - cpy, bxo = -PX - fx * PX, byo = -PX + fy * PX;
   ctx.drawImage(LY.S, -PX, -PX, bw * PX, bh * PX);
+  if (LY.sc.fireworks) fireworks((x, y, c) => { ctx.fillStyle = c; ctx.fillRect((x - 1) * PX, (y - 1) * PX, PX, PX); }, bw, bh, T, 5, .62);
   ctx.drawImage(LY.F, (farX - 1) * PX, (vy - 1) * PX, LY.F.width * PX, LY.F.height * PX);
   ctx.drawImage(LY.M, (midX - 1) * PX, (vyM - 1) * PX, LY.M.width * PX, LY.M.height * PX);
   if (vyM < 0) { ctx.fillStyle = p.snow[1]; ctx.fillRect(0, (bh + vyM - 2) * PX, W, (-vyM + 2) * PX); }
@@ -1576,8 +1636,8 @@ function blitLayer(L, s, dx, dy) { const k = s / L.s, x = Math.round(L.cpx * k) 
 const FLG = {};
 function flagSprite(c, ph) {
   const n = ((Math.floor(ph * 8 / 6.2832) % 8) + 8) % 8, key = c + n; if (FLG[key]) return FLG[key];
-  const cv2 = document.createElement('canvas'); cv2.width = 11; cv2.height = 9; const g = cv2.getContext('2d');
-  (FLAGS[c] || FLAGS.FIN).forEach((col, i) => { g.fillStyle = col; for (let q = 0; q < 11; q++) g.fillRect(q, 1 + i * 2 + Math.round(Math.sin(q * .65 - n / 8 * 6.2832) * .9), 1, 2); });
+  const cv2 = document.createElement('canvas'); cv2.width = 13; cv2.height = 11; const g = cv2.getContext('2d');
+  const f = flagCv(c, 13, 8); for (let q = 0; q < 13; q++) g.drawImage(f, q, 0, 1, 8, q, 1 + Math.round(Math.sin(q * .55 - n / 8 * 6.2832) * .9), 1, 8);
   return (FLG[key] = cv2);
 }
 let crowdWarm = 0; // frames painted in advance while the jumper waits on the bar
@@ -1599,7 +1659,7 @@ function drawCrowd(X, TOP, s, dx, dy, t, p, pk, stL, stM, stD) {
     const h1 = hsh(i + 50, r * 7 + 3); if (h1 > dens) continue;
     const x = Math.round(xa + i * step + (r % 2) * step * .5 + (big ? (hsh(i, r) - .5) * 1.6 : (hsh(i, r) - .5) * 5)); if (x < -12 || x > bw + 12 || x < xa - 2 || x > xb) continue;
     const v = Math.floor(hsh(i * 3 + 1, r + 11) * 60), up = cheer ? (Math.sin(ph + h1 * 40) > -.5 ? 1 : 0) : (h1 < .06 ? 1 : 0), bob = cheer && Math.sin(ph + h1 * 60) > .2 ? 1 : 0, y = TOP(x) - base0 * .55 - r * (big ? rise : 5 * SC) - bob;
-    const f = hsh(i + 9, r + 31); if (f < .035 + CL * .014) { const ph = 12 * SC, px = x + 4, py = y - 13 * SC - ph; R1(px, py, 1, ph + 4, night ? '#8a94b4' : '#6b5a4a'); bg.drawImage(flagSprite(CL === 4 && f < .05 ? Object.keys(FLAGS)[f * 977 % 10 | 0] : hill.def.c, ph + i), px + 1, py - 1); }
+    const f = hsh(i + 9, r + 31); if (f < .035 + CL * .014) { const ph = 12 * SC, px = x + 4, py = y - 13 * SC - ph; R1(px, py, 1, ph + 4, night ? '#8a94b4' : '#6b5a4a'); bg.drawImage(flagSprite(CL === 4 && f < .05 ? Object.keys(FLAGS)[Math.floor(hsh(i + 3, r + 7) * 13) % 13] : hill.def.c, ph + i), px + 1, py - 1); }
     const sp = fan(v, up, pk); bg.drawImage(sp, Math.round(x - 6 * SC), Math.round(y - 16 * SC), Math.round(13 * SC), Math.round(18 * SC));
   }
   // advertising boards in front, snow bank at their foot
@@ -1802,7 +1862,19 @@ function titleStats() {
   $('tHelp').open = !meta.seasons && !savedRun; // first-timers see the instructions
   $('tStats').innerHTML = statBox(meta.maine, 'mainetta') + statBox(meta.bestRank ? meta.bestRank + '.' : '–', 'paras cup-sija') + statBox(meta.medals ? meta.medals.g + meta.medals.s + meta.medals.b : 0, 'arvokisamitalit');
 }
-function perkTags(el) { el.innerHTML = run.perks.length ? run.perks.map(p => `<span class="${p.r === 3 ? 'c' : ''}">${esc(p.n)}</span>`).join('') : '<span>Ei kortteja vielä</span>'; }
+function perkTags(el) {
+  const ps = run.perks.filter((p, i) => run.perks.indexOf(p) === i);
+  el.innerHTML = ps.length ? ps.map((p, i) => `<span role="button" tabindex="0" aria-expanded="false" data-p="${i}" class="${p.r === 3 ? 'c' : p.r === 4 ? 'l' : ''}">${esc(p.n)}${owned(p.id) > 1 ? ' ×' + owned(p.id) : ''}</span>`).join('') : '<span>Ei kortteja vielä</span>';
+  // a tap opens the description under the tags, another tap closes it
+  el.querySelectorAll('[data-p]').forEach(b => {
+    b.onclick = () => {
+      const open = b.getAttribute('aria-expanded') === 'true', old = el.querySelector('p'); if (old) old.remove();
+      el.querySelectorAll('[data-p]').forEach(q => q.setAttribute('aria-expanded', 'false')); if (open) return;
+      const p = ps[+b.dataset.p], d = document.createElement('p'); d.innerHTML = `<b>${esc(p.n)}</b> · ${esc(p.d)}`; b.setAttribute('aria-expanded', 'true'); el.appendChild(d); SND.soi('nappi'); d.scrollIntoView({ block: 'nearest' });
+    };
+    b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); b.onclick(); } };
+  });
+}
 function introComp() {
   J = null; newComp(); saveRun('round'); showIntro();
 }
@@ -1820,7 +1892,7 @@ function showIntro() {
   show('sIntro');
 }
 function startRound() {
-  prepRound(); newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); } cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
+  comp.wx = null; prepRound(); newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); } cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
 }
 $('bStart').onclick = () => { if (savedRun && !armed($('bStart'), 'Vanha kausi poistuu. Aloita?')) return; clearRun(); newRun(); showMap(); };
 $('bCont').onclick = resumeRun;
@@ -1924,6 +1996,9 @@ function compResults() {
     news += `<br><span style="color:${ok ? '#5ee08a' : '#ff6b6b'}">${esc(q.n)}: ${ok ? q.mk ? `voitit ${q.mk} mk!` : 'ne ovat sinun!' : fine ? `ei onnistunut, −${fine} mk` : 'ei onnistunut'}</span>`;
   }
   run.quests = [];
+  const bill = (n, v) => { v = v < 0 ? -Math.min(run.money, -v) : v; run.money += v; news += `<br><span style="color:${v > 0 ? '#5ee08a' : '#ff6b6b'}">${esc(n)}: ${v > 0 ? '+' : '−'}${Math.abs(v)} mk</span>`; };
+  if (owned('panti')) bill(perkOf('panti').n, Math.random() < .5 ? 60 : -25);
+  if (owned('kymp') && !(pos > 0 && pos <= 3)) bill(perkOf('kymp').n, -25);
   if (!hit) { comp.heartLost = true; run.hearts -= run.doubleCrash ? 2 : 1; comp.lossWhy = `tähtiä ${comp.stars} / ${comp.target}`; }
   $('cKick').textContent = `${hill.def.city} · ${hill.def.land}${evLabel(hill.def) ? ' · ' + evLabel(hill.def) : ''}`;
   $('cTitle').textContent = pos === 1 ? 'Voitto!' : pos > 0 && pos <= 3 ? `${pos}. sija: palkintopallilla!` : pos > 0 ? `${pos}. sija` : 'Ulos kisasta';
@@ -1940,6 +2015,7 @@ function compResults() {
     const tp = tl.findIndex(e => e[0] === ME) + 1;
     if (tp && tp <= 3) { run.bonus += [35, 20, 10][tp - 1]; cereData = ['tour', tp === 1 ? `Voitit ${EVENTS[ev].n}n!` : `${EVENTS[ev].n}: ${tp}. sija`, `${EVENTS[ev].n} · kokonaiskilpailu`, tl.slice(0, 3)]; }
   }
+  if (hill.def.final) cereData = ['medal', `Olympiakultaa: ${fin[0][0]}`, `${EVENTS[ev].n} · ${hill.def.city}${pos ? ` · sinä olit ${pos}.` : ''}`, fin.slice(0, 3)];
   if (ev && EVENTS[ev].big && pos > 0 && pos <= 3) {
     const med = ['Kultaa', 'Hopeaa', 'Pronssia'][pos - 1];
     run.medals.push({ ev, pos }); run.bonus += (ev === 'ol' ? [60, 40, 25] : [40, 25, 15])[pos - 1];
@@ -1956,11 +2032,11 @@ function compResults() {
 const afterComp = () => { if (run.hearts <= 0) endSeason(false); else if (hill.def.final) endSeason(true); else showCards(); };
 $('bComp').onclick = () => afterComp();
 function unlocked(p) { return !p.lock || meta.un.includes(p.id); }
-const RW = { 1: .55, 2: .33, 3: .12 }, RLBL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Kirottu' };
+const RW = { 1: .45, 2: .25, 3: .17, 4: .17 }, RLBL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Haaste', 4: 'Sattuma' };
 const owned = id => run.perks.filter(q => q.id === id).length;
-// random cards the player can still get; rare = only this rarity, skip = ids already on offer
+// random cards the player can still get; rare = only this rarity (or a list), skip = ids already on offer
 function drawCards(n, rare, skip = []) {
-  const pool = PERKS.filter(p => !p.ev && unlocked(p) && owned(p.id) < (p.max || 2) && !(p.id === 'syd' && run.maxHearts >= 5) && (!rare || p.r === rare) && !skip.includes(p.id)), pick = [];
+  const pool = PERKS.filter(p => !p.ev && unlocked(p) && owned(p.id) < (p.max || 2) && !(p.id === 'syd' && run.maxHearts >= 5) && (!rare || [].concat(rare).includes(p.r)) && !skip.includes(p.id)), pick = [];
   while (pick.length < n && pool.length) {
     const w = pool.map(p => RW[p.r] / (1 + owned(p.id) * 1.5)); let x = Math.random() * w.reduce((a, b) => a + b, 0), k = 0;
     while (x > w[k] && k < w.length - 1) { x -= w[k]; k++; }
@@ -1975,10 +2051,11 @@ function showCards() {
   const podium = comp.pos > 0 && comp.pos <= 3;
   let pick;
   if (comp.offer) pick = comp.offer.map(perkOf).filter(Boolean);
-  else { pick = podium ? drawCards(1, 2) : []; pick.push(...drawCards(3 - pick.length, 0, pick.map(p => p.id))); }
+  else if (run.jumped >= 3 && !run.dared && Math.random() < .3 && drawCards(3, [3, 4]).length === 3) { pick = drawCards(3, [3, 4]); comp.dare = run.dared = true; } // a hand of nothing but risks, never twice in a row
+  else { run.dared = false; pick = podium ? drawCards(1, 2) : []; pick.push(...drawCards(3 - pick.length, 0, pick.map(p => p.id))); }
   if (!pick.length) { advance(); return; }
   comp.offer = pick.map(q => q.id); saveRun('cards');
-  $('kCards').textContent = podium && pick[0].r === 2 ? 'Palkintopalli: yksi kortti on harvinainen' : 'Kisojen välissä';
+  perkTags($('kPerks')); $('kCards').textContent = comp.dare ? 'Haastekierros: jokaisessa kortissa on riski' : podium && pick[0].r === 2 ? 'Palkintopalli: yksi kortti on harvinainen' : 'Kisojen välissä';
   $('cList').innerHTML = pick.map((p, i) => cardHtml(p, i)).join('');
   $('cList').querySelectorAll('.card').forEach(b => b.onclick = () => { SND.soi('kortti'); addPerk(pick[+b.dataset.i]); advance(); });
   show('sCards');
@@ -1989,17 +2066,23 @@ const itemOf = id => ITEMS.find(x => x.id === id);
 function useItem(k) {
   SND.soi('esine');
   const id = run.bag[k];
-  if (id === 'saa') { hill.mod = 'calm'; hill.windMean = rnd(-.3, .4); hill.windVar = 1.1; } else run.fx.push(id);
+  if (id === 'saa') { comp.wx = [hill.mod, hill.windMean, hill.windVar]; hill.mod = 'calm'; hill.windMean = rnd(-.3, .4); hill.windVar = 1.1; } else run.fx.push(id);
   run.bag.splice(k, 1); saveRun('round');
+}
+// back to the bag: possible until the jump starts
+function undoItem(id) {
+  if (id === 'saa') { [hill.mod, hill.windMean, hill.windVar] = comp.wx; comp.wx = null; } else run.fx.splice(run.fx.indexOf(id), 1);
+  run.bag.push(id); saveRun('round');
 }
 function renderBag(el, redraw) {
   const e = $(el); let h = '';
-  run.fx.forEach(id => { const it = itemOf(id); h += `<div class="use">${pxIcon(it.ic)}<span><b>${it.n}</b><p style="color:#5ee08a">Käytössä seuraavassa hypyssä</p></span><span></span></div>`; });
+  [...run.fx, ...(comp.wx ? ['saa'] : [])].forEach(id => { const it = itemOf(id); h += `<div class="use">${pxIcon(it.ic)}<span><b>${it.n}</b><p style="color:#5ee08a">${id === 'saa' ? 'Olosuhteet ovat nyt tasaiset' : 'Käytössä seuraavassa hypyssä'}</p></span><button class="ghost" data-u="${id}">Peru</button></div>`; });
   run.bag.forEach((id, k) => {
     const it = itemOf(id), no = run.fx.includes(id) || id === 'saa' && hill.mod === 'calm' || id === 'tahti' && comp.round === 'qual';
     h += `<div>${pxIcon(it.ic)}<span><b>${it.n}</b><p>${esc(it.d)}</p></span><button class="ghost" data-k="${k}" ${no ? 'disabled' : ''}>Käytä</button></div>`;
   });
   e.innerHTML = h && '<h3>Reppu</h3>' + h;
+  e.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { undoItem(b.dataset.u); redraw(); });
   e.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { useItem(+b.dataset.k); redraw(); });
 }
 function wallet(el) {
@@ -2009,19 +2092,19 @@ function wallet(el) {
 
 // ---------- Stops between competitions ----------
 // prices go up 4 % for every competition held
-const PRICE = { 1: 65, 2: 120, 3: 80 }, HEAL = 90, cost = v => Math.round(v * (1 + .04 * run.cal) / 5) * 5;
+const PRICE = { 1: 65, 2: 120, 3: 70, 4: 70 }, HEAL = 90, cost = v => Math.round(v * (1 + .04 * run.cal) / 5) * 5;
 // a competition the player leaves out is still held: the rivals collect their points
 function simSkipped(upTo) {
   const won = [], i0 = run.i, c0 = comp;
   for (; run.cal < upTo; run.cal++) {
     run.i = run.cal; setupHill(run.i); comp = { round: 'r1', res: {}, out: true };
-    const fin = finishCompSim(); won.push(`${hill.def.city}: voittaja ${fin[0][0]}`);
+    const fin = finishCompSim(); won.push(`Jätit väliin kisan ${hill.def.city}. Sen voitti ${fin[0][0]}.`);
   }
   run.i = i0; comp = c0; return won;
 }
 function enterNode(col) {
   const n = run.path[run.L][col]; run.trail[run.L] = col;
-  if (n.t === 'comp') { simSkipped(n.i); run.i = n.i; introComp(); return; }
+  if (n.t === 'comp') { simSkipped(n.i); run.i = n.i; if (COMPS[n.i].final) showTrip(introComp); else introComp(); return; }
   const c = run.path[run.L].find(m => m.t === 'comp'), N = run.node = { t: n.t, news: c ? simSkipped(c.i + 1) : [], done: null };
   comp = null;
   if (n.t === 'shop') stockShop(N);
@@ -2045,7 +2128,9 @@ function showNode(keep) {
   if (N.t === 'event') { const e = EVTS.find(q => q.id === N.ev); title = e.n; if (!N.done) { text = e.d; choose(e.o, o => o.f(run)); } }
   if (N.t === 'shop') renderStore(N);
   $('nKick').textContent = kick; $('nTitle').textContent = title;
-  $('nText').innerHTML = esc(text) + (N.news.length ? `${text ? '<br>' : ''}<span style="color:#a9bdd4">${esc(N.news.join(' · '))}</span>` : '');
+  if (run.note) { N.note = run.note; run.note = null; }
+  if (N.note) text = (text ? text + ' ' : '') + N.note;
+  $('nText').innerHTML = esc(text) + (N.news.length ? `${text ? '<br>' : ''}<span style="color:#a9bdd4">${esc(N.news.join(' '))}</span>` : '');
   $('nText').style.display = $('nText').textContent ? '' : 'none';
   $('nFoot').style.display = N.done || N.t === 'shop' ? '' : 'none';
   show('sNode'); if (keep) w.scrollTop = y;
@@ -2081,7 +2166,7 @@ function endSeason(done, quit) {
   perkTags($('ePerks'));
   if (run.medals.length) $('ePerks').insertAdjacentHTML('afterbegin', run.medals.map(m => `<span style="background:#3a2a10;border-color:#ffc53d;color:#ffc53d">${['Kulta', 'Hopea', 'Pronssi'][m.pos - 1]} · ${EVENTS[m.ev].n}</span>`).join(''));
   makeBackdrop(run.i);
-  show('sEnd');
+  if (done) showCeremony('cup', pos === 1 ? 'Voitit maailmancupin!' : `Maailmancupin voitti ${wc[0][0]}`, `Maailmancup · kokonaistilanne${pos > 1 ? ` · sinä olit ${pos}.` : ''}`, wc.slice(0, 3), () => show('sEnd')); else show('sEnd');
 }
 $('bAgain').onclick = () => { titleStats(); show('sTitle'); };
 let shopFrom = 'sTitle';
@@ -2165,7 +2250,7 @@ function pxIcon(k) {
 // ---------- Star score: (FIS points + bonus) x multiplier ----------
 function compTarget(i, h) {
   const big = h.def.ev && EVENTS[h.def.ev].big;
-  return Math.round(2 * (h.base + 55) * .84 * Math.pow(1.06, i) * (big ? 1.15 : 1) / 5) * 5;
+  return Math.round(2 * (h.base + 55) * .84 * Math.pow(1.06, i) * (1 + .05 * Math.max(0, i - 4)) * (big ? 1.15 : 1) * (run && run.tm || 1) / 5) * 5; // steeper from the 6th competition on
 }
 // stars for the placing at the end of a competition: a share of the target
 function placeStars(pos) { return Math.round(comp.target * (pos === 1 ? .3 : pos === 2 ? .2 : pos === 3 ? .15 : pos > 3 && pos <= 6 ? .1 : 0)); }
@@ -2173,14 +2258,16 @@ function starCalc(r) {
   const lines = [];
   if (r.crashed) return { raw: 0, chips: 0, mult: 1, stars: 0, lines };
   const avgP = J.pAbs / Math.max(1, J.pN);
-  const c = { tel: J.landQ === 'tel', perfect: J.q >= 1, dist: J.dist, K: hill.K, HS: hill.HS, overK: J.dist - hill.K, wind: J.wind || 0, avgP, night: hill.def.sky === 'night', home: hill.def.c === 'FIN', big: !!(hill.def.ev && EVENTS[hill.def.ev].big) };
-  let chips = 0, mult = 1;
-  const a = { chips: (v, n) => { if (v) { chips += v; lines.push({ t: `+${v} ★`, n }); } }, mult: (v, n) => { if (v !== 1) { mult *= v; lines.push({ t: `×${String(+v.toFixed(2)).replace('.', ',')}`, n, m: 1 }); } } };
-  if (fx('tahti')) a.mult(1.5, 'Tähtisade');
-  for (const p of run.perks) if (p.sc) p.sc(c, { chips: v => a.chips(v, p.n), mult: v => a.mult(v, p.n) }, run);
+  const c = { tel: J.landQ === 'tel', perfect: J.q >= 1, dist: J.dist, K: hill.K, HS: hill.HS, overK: J.dist - hill.K, two: J.landQ.startsWith('two'), chase: comp.round === 'r2' && Object.values(comp.res.r1).filter(v => v.pts > comp.res.r1[ME].pts).length >= 5, wind: J.wind || 0, avgP, night: hill.def.sky === 'night', home: hill.def.c === 'FIN', big: !!(hill.def.ev && EVENTS[hill.def.ev].big) };
+  let chips = 0, mult = 1, half = 1; // multiplier bonuses are added together: stacking cards helps, but does not explode
+  const num = v => String(+Math.abs(v).toFixed(2)).replace('.', ',');
+  const a = { chips: (v, n) => { if (v) { chips += v; lines.push({ t: `${v < 0 ? '−' : '+'}${Math.abs(v)} ★`, n }); } }, mult: (v, n) => { v = +v.toFixed(2); if (v) { mult += v; lines.push({ t: `${v < 0 ? '−' : '+'}${num(v)} ×`, n, m: 1 }); } }, half: n => { half = .5; lines.push({ t: '÷2', n, m: 1 }); } };
+  if (fx('tahti')) a.mult(.5, 'Tähtisade');
+  for (const p of run.perks) if (p.sc) p.sc(c, { chips: v => a.chips(v, p.n), mult: v => a.mult(v, p.n), half: () => a.half(p.n) }, run);
   lines.sort((x, y) => (x.m ? 1 : 0) - (y.m ? 1 : 0));
-  const raw = Math.round(r.points);
-  return { raw, chips, mult, stars: Math.round((raw + chips) * mult), lines };
+  const raw = Math.round(r.points); mult = Math.max(.1, mult * half);
+  if (lines.some(l => l.m)) lines.push({ t: `×${num(mult)}`, n: 'kerroin yhteensä', m: 1 });
+  return { raw, chips, mult, stars: Math.max(0, Math.round((raw + chips) * mult)), lines };
 }
 
 // ---------- Season map ----------
@@ -2315,7 +2402,7 @@ function showMap() {
   const ys = [at[1], ...open.map(c => nodeXY(lay[c])[1])], ty = (Math.min(...ys) + Math.max(...ys)) / 2 - MH / 2 - 2, going = mapAnim && mapAnim.run;
   mapAnim = { from: at, to: at, t0: performance.now() - 900, sel: null, ty, cy: mapAnim && run.L ? mapAnim.cy : clamp(ty, 0, 300 - MH), run: true };
   $('mKick').textContent = `Kausi · kisa ${ni + 1}/${COMPS.length}${many ? ' edessä' : ''}`;
-  $('mTitle').textContent = 'Valitse reitti'; wallet('mWallet');
+  $('mTitle').textContent = 'Valitse reitti'; wallet('mWallet'); perkTags($('mPerks')); $('mNote').textContent = run.note || ''; $('mNote').style.display = run.note ? '' : 'none'; run.note = null;
   $('mOpts').innerHTML = many ? open.map(c => {
     const n = lay[c], d = n.t === 'comp' && COMPS[n.i];
     return optHtml(d ? { ic: 'ski', n: `Kisa: ${d.city}`, d: `K${d.K} · tavoite ${compTarget(n.i, { def: d, base: d.K >= 170 ? 120 : 60 })} ★ · kortti, rahaa ja cup-pisteitä` } : KIND[n.t], c);
@@ -2374,8 +2461,8 @@ function drawCere(now) {
   order.forEach((rank, k) => {
     const px = poleX[k], top = 22 + rank * 8; g.fillStyle = '#c8d0e0'; g.fillRect(px, top - 4, 1, 112 - top + 4);
     const rise = clamp((t - 2.2 - rank * .1) / 2, 0, 1), fy = Math.round(lerp(100, top, sm(rise)));
-    const n = cere.top[rank]; if (!n) return; const fl = n[0] === ME ? FLAGS.FIN : FLAGS[rival(n[0]).c] || FLAGS.FIN;
-    fl.forEach((c, i) => { g.fillStyle = c; g.fillRect(px + 1, fy + i * 3, 16, 3); });
+    const n = cere.top[rank]; if (!n) return; const fl = flagCv(cc(n[0]), 19, 11);
+    for (let q = 0; q < 19; q++) g.drawImage(fl, q, 0, 1, 11, px + 1 + q, fy + Math.round(Math.sin(q * .4 - t * 4) * .8 * Math.min(1, q / 5)), 1, 11);
   });
   // podium
   const blocks = [[80, 40, 36, '1'], [40, 40, 26, '2'], [120, 40, 18, '3']];
@@ -2398,12 +2485,62 @@ function drawCere(now) {
   if (t > 1.8) { for (const c of cere.conf) { const y = (c.y + (t - 1.8) * c.v) % 150, x = c.x + Math.sin(t * 3 + c.p) * 3; g.fillStyle = c.c; g.fillRect(x | 0, y | 0, 1, 2); } }
   if ($('sCere').classList.contains('on')) requestAnimationFrame(drawCere);
 }
+// ---------- The trip to the Olympics: flight over the Alps and the opening ceremony ----------
+const trCv = $('trCv'), trg = trCv.getContext('2d');
+let trip = null;
+const TRIP_AIR = 4.2, TRIP_LIT = 8.2, TRIP_END = 11;
+function tripSky(pk, stars) { const c = document.createElement('canvas'); c.width = 200; c.height = 150; const g = c.getContext('2d'), st = PAL[pk].sky; for (let y = 0; y < 150; y++) { const k = Math.min(1, y / 118) * (st.length - 1), i = Math.min(st.length - 2, k | 0); for (let x = 0; x < 200; x++) { g.fillStyle = k - i > thr(x, y) ? st[i + 1] : st[i]; g.fillRect(x, y, 1, 1); } } for (let i = 0; i < stars; i++) { g.fillStyle = i % 4 ? '#9ab0e0' : '#ffffff'; g.fillRect(hsh(i, 3) * 200 | 0, hsh(i, 9) * 80 | 0, 1, 1); } return c; }
+function drawTrip(now) {
+  if (!trip || !$('sTrip').classList.contains('on')) return;
+  const t = (now - trip.t0) / 1000, g = trg, B = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }; g.imageSmoothingEnabled = false;
+  if (t < TRIP_AIR) {
+    g.drawImage(trip.air, 0, 0);
+    // the Alps in two layers: the nearer one moves faster
+    for (const [v, base, amp, c, sn] of [[9, 112, 26, '#6a5c8c', '#e8dcea'], [24, 132, 30, '#3c3a66', '#f4f8fc']]) for (let x = 0; x < 200; x++) { const wx = x + t * v, n = Math.abs(((wx * .031) % 2) - 1) * .6 + Math.abs(((wx * .083 + 3) % 2) - 1) * .3 + hsh(wx >> 1, 5) * .08, y = Math.round(base - amp * n); B(x, y, 1, 150 - y, c); if (n > .42) B(x, y, 1, Math.round((n - .42) * 22), sn); }
+    const px = lerp(-46, 226, t / TRIP_AIR), py = 62 - Math.sin(t / TRIP_AIR * Math.PI) * 20 + Math.sin(t * 3);
+    for (let j = 0; j < 26; j++) if (j % 3) B(px - 6 - j * 3, py + 5, 2, 1, j < 12 ? '#ffffff' : '#e6d4dc'); // vapour trail
+    B(px, py, 34, 7, '#f4f8fc'); B(px + 34, py + 1, 4, 5, '#f4f8fc'); B(px + 38, py + 3, 2, 2, '#c8d0e0'); B(px, py + 5, 36, 2, '#b9c6da'); B(px + 33, py + 1, 3, 2, '#1b2a44');
+    for (let k = 0; k < 7; k++) B(px + 6 + k * 4, py + 2, 2, 1, '#2b4a78'); // windows
+    g.drawImage(flagCv('FIN', 11, 8), Math.round(px - 2), Math.round(py - 8)); B(px - 2, py - 1, 12, 2, '#f4f8fc');
+    for (let k = 0; k < 6; k++) B(px + 11 + k * 1.5 - 6, py + 5 + k, 10, 1, k < 2 ? '#c8d0e0' : '#8a98b4'); B(px + 12, py + 9, 5, 2, '#56688a');
+    for (let k = 0; k < 4; k++) { const cx = ((k * 67 + 220 - t * (40 + k * 9)) % 260 + 260) % 260 - 40, cy = 30 + k * 23; B(cx, cy, 30, 4, '#fff4ea'); B(cx + 5, cy - 3, 16, 3, '#ffffff'); B(cx + 3, cy + 4, 22, 1, '#dcc2cc'); }
+    ptext(g, 6, 6, 'MATKALLA PRETASSIIN', '#ffffff');
+  } else {
+    const u = t - TRIP_AIR, lit = t > TRIP_LIT; g.drawImage(trip.night, 0, 0);
+    if (lit) fireworks((x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); }, 200, 150, t, 6, .6);
+    for (let x = 0; x < 200; x++) { const n = Math.abs(((x * .024 + .4) % 2) - 1) * .7 + hsh(x >> 1, 8) * .08, y = Math.round(96 - 30 * n); B(x, y, 1, 60, '#1c2a52'); if (n > .45) B(x, y, 1, Math.round((n - .45) * 16), '#9ab0e0'); }
+    // stands full of people, some with flashing cameras
+    B(0, 88, 200, 32, '#182440'); for (let r = 0; r < 6; r++) for (let x = (r % 2) * 2; x < 200; x += 4) { const q = hsh(x, r), hop = lit && Math.sin(t * 9 + q * 40) > 0 ? 1 : 0, fl = hsh(x + r * 50, t * 5 | 0) > .992; B(x, 90 + r * 5 - hop, 2, 1, '#f0c8a0'); B(x, 91 + r * 5 - hop, 2, 2, ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a'][q * 5 | 0]); if (fl) B(x - 1, 89 + r * 5, 4, 3, '#ffffff'); }
+    B(0, 119, 200, 2, '#c8303c'); B(0, 121, 200, 29, PAL.night.snow[1]); for (let x = 0; x < 200; x += 3) B(x, 122 + hsh(x, 1) * 26, 2, 1, PAL.night.snow[0]);
+    // the cauldron
+    B(163, 70, 7, 54, '#8a94b4'); B(168, 70, 2, 54, '#56648c'); B(157, 65, 19, 5, '#d8a848'); B(159, 70, 15, 1, '#8a6a20');
+    if (lit) { const f = Math.min(1, (t - TRIP_LIT) * 2); for (let k = 0; k < 13; k++) { const hh = Math.round((6 + 9 * hsh(k, t * 9 | 0)) * (1 - Math.abs(k - 6) / 8) * f), X0 = 160 + k; B(X0, 65 - hh, 1, hh, '#ff9a3a'); B(X0, 65 - (hh * .6 | 0), 1, hh * .6 | 0, '#ffd27a'); B(X0, 65 - (hh * .25 | 0), 1, hh * .25 | 0, '#ffffff'); } }
+    // parade: you carry the flag of Finland
+    const team = [['FIN', '#e63946', 0], ['NOR', '#c8102e', 1], ['GER', '#1a1a1a', 2], ['JPN', '#f4f8fc', 3], ['ITA', '#2b6cb0', 4]];
+    for (const [c, suit, k] of [...team].reverse()) {
+      const stop = 136 - k * 28, x = Math.min(stop, -14 - k * 28 + u * 38), walk = x < stop, st = walk ? Math.floor(t * 8 + k) % 2 : 0, y = 138 - (walk && st ? 1 : 0) - (!walk && lit ? Math.round(Math.abs(Math.sin(t * 6 + k)) * 2) : 0); if (x < -20) continue;
+      B(x - 2, 139, 8, 1, '#8ea4cc'); B(x, y - 3, 2, 4, '#1b1f2a'); B(x + (walk ? 3 - st : 3), y - 3, 2, 4, '#1b1f2a'); B(x, y - 12, 5, 9, suit); B(x, y - 8, 5, 1, '#ffffff'); B(x + 1, y - 16, 3, 4, '#f0c8a0'); B(x, y - 18, 5, 2, k ? '#f4f8fc' : '#1d4fa0'); B(x + 5, y - 11, 2, 2, suit);
+      B(x + 6, y - 34, 1, 30, '#c8a070'); const f = flagCv(c, 16, 10); for (let q = 0; q < 16; q++) g.drawImage(f, q, 0, 1, 10, Math.round(x) + 7 + q, Math.round(y) - 34 + Math.round(Math.sin(q * .45 - t * 5) * .9 * Math.min(1, q / 4)), 1, 10);
+    }
+    ptext(g, 6, 6, lit ? 'KISAT VOIVAT ALKAA' : 'AVAJAISET', '#ffffff');
+  }
+  if (t > TRIP_AIR && trip.step < 1) { trip.step = 1; $('trTitle').textContent = 'Kannat Suomen lippua'; }
+  if (t > TRIP_LIT && trip.step < 2) { trip.step = 2; $('trTitle').textContent = 'Olympiatuli syttyy!'; SND.soi('raketti'); SND.soi('hurraa'); }
+  if (t > TRIP_END && trip.step < 3) { trip.step = 3; $('bTrip').textContent = 'Kisapaikalle'; }
+  if (trip.step >= 2 && Math.floor(t / 1.9) !== trip.pop && t < 20) { trip.pop = Math.floor(t / 1.9); SND.soi('raketti'); }
+  requestAnimationFrame(drawTrip);
+}
+function showTrip(done) {
+  trip = { t0: performance.now(), done, step: 0, air: tripSky('dusk', 0), night: tripSky('night', 60) };
+  $('trTitle').textContent = 'Olympialaiset kutsuvat'; $('bTrip').textContent = 'Ohita'; show('sTrip'); requestAnimationFrame(drawTrip);
+}
+$('bTrip').onclick = () => { const f = trip && trip.done; trip = null; if (f) f(); };
 function showCeremony(kind, title, kick, top, done) {
   const R = rng(5);
   cere = { t0: performance.now(), top, sky: hill.def.sky, conf: Array.from({ length: 70 }, () => ({ x: R() * 200, y: R() * 150, v: 20 + R() * 30, p: R() * 6, c: ['#ffc53d', '#e63946', '#5ee08a', '#9fd3ff', '#ffffff'][R() * 5 | 0] })) };
   $('ceKick').textContent = kick; $('ceTitle').textContent = title;
   const med = ['Kulta', 'Hopea', 'Pronssi'];
-  $('ceBoard').innerHTML = top.map((e, i) => `<div class="${e[0] === ME ? 'me' : ''}"><i style="text-align:left">${kind === 'medal' ? med[i] : (i + 1) + '.'}</i><span>${esc(e[0])}<span class="cc">${cc(e[0])}</span></span><em></em><i>${f1(e[1])}</i></div>`).join('');
+  $('ceBoard').innerHTML = top.map((e, i) => `<div class="${e[0] === ME ? 'me' : ''}"><i style="text-align:left">${kind === 'medal' ? med[i] : (i + 1) + '.'}</i><span>${esc(e[0])}<span class="cc">${cc(e[0])}</span></span><em></em><i>${kind === 'cup' ? e[1] : f1(e[1])}</i></div>`).join('');
   cere.done = done; show('sCere'); requestAnimationFrame(drawCere);
   // the winner's national anthem starts when the flags go up
   const me = cere, land = cc(top[0][0]); setTimeout(() => { if (cere !== me || !$('sCere').classList.contains('on')) return; const n = SND.laulu(land); if (n) $('ceKick').textContent = `${kick} · ♪ ${n}`; }, 1800);
@@ -2418,7 +2555,7 @@ function loopSounds() {
   SND.jatkuva('tuuli', on && phase === 'flight' ? clamp((Math.hypot(J.vx, J.vy) - 18) / 16, .1, 1) : null);
   const c = on ? crowdLevel() : 0; SND.jatkuva('yleiso', c ? c / 4 * clamp(.35 + J.x / hill.HS * .65, .3, 1) : null);
 }
-const MUSIC = { sTitle: 'valikko', sPrac: 'valikko', sShop: 'valikko', sEnd: 'valikko', sMap: 'matka', sNode: 'matka', sCards: 'matka', sComp: 'matka', sIntro: 'matka' }; // others are silent
+const MUSIC = { sTitle: 'valikko', sPrac: 'valikko', sShop: 'valikko', sEnd: 'valikko', sMap: 'matka', sNode: 'matka', sCards: 'matka', sComp: 'matka', sIntro: 'matka', sTrip: 'matka' }; // others are silent
 function soundButtons() { document.querySelectorAll('[data-snd]').forEach(b => { const k = b.dataset.snd, on = SND.asetukset[k]; b.classList.toggle('on', !!on); b.textContent = `${k === 'musiikki' ? 'Musiikki' : 'Tehosteet'}: ${on ? 'päällä' : 'pois'}`; }); }
 document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { SND.vaihda(b.dataset.snd); soundButtons(); });
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled) SND.soi('nappi'); }, true);
@@ -2442,6 +2579,7 @@ if (/[?&]debug/.test(location.search)) {
   window.__map = l => { newRun(); run.money = 150; while (run.L < l) { const c = run.trail[run.L] = openCols()[0], n = run.path[run.L][c]; if (n.t === 'comp') { run.i = n.i; run.cal = n.i + 1; run.jumped++; } run.L++; } showMap(); }; // route at layer l
   window.__node = (t, ev) => { newRun(); run.money = 150; run.L = 2; run.trail = [0, 0]; run.path[2][0] = { t, x: 100, y: 80 }; enterNode(0); if (ev) { run.node.ev = ev; showNode(); } }; // 'shop' | 'camp' | 'event' | 'rest'
   window.__finish = (d, kind = 'tel') => { Object.assign(J, { dist: d, landQ: kind, q: 1, pN: 1, pAbs: .1, vnLand: 6, crashWhy: 'Testi.', res: kind === 'crash' ? 'crash' : 'landed' }); phase = 'done'; jumpDone(); }; // skip the jump
+  window.__eval = s => eval(s); // tests: read and change anything inside the game
   window.__p = () => J ? J.p : 0; window.__perk = id => run.perks.push(PERKS.find(p => p.id === id)); window.__state = () => ({ phase, run, comp }); window.__hill = () => hill; window.__d = () => L() - J.s; window.__J = () => J; window.__cam = () => cam; }
 }
 </script>

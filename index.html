@@ -1729,13 +1729,17 @@ function show(id) { SND.musiikki(MUSIC[id] || null); document.querySelectorAll('
 // ---------- Pause, main menu and saved season ----------
 let paused = false, savedRun = null;
 try { savedRun = localStorage.getItem('makimatka-run'); } catch (e) {}
+try { const d = JSON.parse(savedRun); if (d && d.run.path && !d.run.L && (d.at === 'map' || d.at === 'round' && !d.comp.res.qual)) clearRun(); } catch (e) {} // older versions saved a season before its first jump
 // at: 'map' | 'node' (shop, camp, event, rest) | 'round' (round not jumped yet) | 'results' (competition over) | 'cards' (results counted)
 function saveRun(at) {
   const between = at === 'map' || at === 'node'; // no competition going on
   if (!run || !between && (!comp || comp.practice)) return;
+  if (!run.L && (at === 'map' || at === 'round' && !comp.res.qual)) return; // nothing to continue before the first jump of the season
   savedRun = JSON.stringify({ at, run: { ...run, perks: run.perks.map(q => q.id) }, comp: between ? null : comp, mod: hill.mod });
   try { localStorage.setItem('makimatka-run', savedRun); } catch (e) {}
 }
+// the season is over, but its final screen (and the maine it gives) has not been seen yet
+function runOver() { try { const d = JSON.parse(savedRun); return d.at === 'cards' && (d.run.hearts <= 0 || !!COMPS[d.run.i].final); } catch (e) { return false; } }
 function clearRun() { savedRun = null; try { localStorage.removeItem('makimatka-run'); } catch (e) {} }
 function loadRun() {
   const d = JSON.parse(savedRun); run = { ...d.run, perks: d.run.perks.map(id => PERKS.find(q => q.id === id)).filter(Boolean) };
@@ -1756,7 +1760,7 @@ function armed(b, txt) { if (b.dataset.arm) { delete b.dataset.arm; return true;
 function openPause() {
   if (paused || $('jOv').style.display === 'flex') return;
   paused = true; releaseStick(); const pr = comp && comp.practice && !$('sMap').classList.contains('on') && !$('sNode').classList.contains('on'), mid = !document.querySelector('.scr.on');
-  $('puInfo').textContent = pr ? 'Harjoittelu' : 'Kausi tallentuu, ja voit jatkaa sitä päävalikosta.' + (mid ? ' Kesken jäänyt hyppy hypätään uudelleen.' : '');
+  $('puInfo').textContent = pr ? 'Harjoittelu' : !savedRun ? 'Kausi tallentuu ensimmäisestä hypystä alkaen.' : 'Kausi tallentuu, ja voit jatkaa sitä päävalikosta.' + (mid && savedRun ? ' Kesken jäänyt hyppy hypätään uudelleen.' : '');
   $('puPrac').textContent = pr ? 'Vaihda mäki tai olosuhteet' : 'Harjoittelemaan';
   $('puQuit').style.display = pr ? 'none' : ''; delete $('puQuit').dataset.arm; $('puQuit').textContent = 'Lopeta kausi';
   $('pause').classList.add('on');
@@ -1790,7 +1794,7 @@ function boardRows(list, fmt, cutAt) {
   return out;
 }
 function titleStats() {
-  delete $('bStart').dataset.arm; $('bCont').style.display = savedRun ? '' : 'none'; $('bStart').className = savedRun ? 'wide ghost' : 'wide'; $('bStart').textContent = savedRun ? 'Uusi kausi' : 'Ura: uusi kausi';
+  delete $('bStart').dataset.arm; $('bCont').style.display = savedRun ? '' : 'none'; $('bCont').textContent = savedRun && runOver() ? 'Kauden tulokset' : 'Jatka kautta'; $('bStart').className = savedRun ? 'wide ghost' : 'wide'; $('bStart').textContent = savedRun ? 'Uusi kausi' : 'Ura: uusi kausi';
   $('tHelp').open = !meta.seasons && !savedRun; // first-timers see the instructions
   $('tStats').innerHTML = statBox(meta.maine, 'mainetta') + statBox(meta.bestRank ? meta.bestRank + '.' : '–', 'paras cup-sija') + statBox(meta.medals ? meta.medals.g + meta.medals.s + meta.medals.b : 0, 'arvokisamitalit');
 }
@@ -1814,7 +1818,7 @@ function showIntro() {
 function startRound() {
   prepRound(); newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); } cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
 }
-$('bStart').onclick = () => { if (savedRun && !armed($('bStart'), 'Vanha kausi poistuu. Aloita?')) return; newRun(); showMap(); };
+$('bStart').onclick = () => { if (savedRun && !armed($('bStart'), 'Vanha kausi poistuu. Aloita?')) return; clearRun(); newRun(); showMap(); };
 $('bCont').onclick = resumeRun;
 $('bJump').onclick = startRound;
 

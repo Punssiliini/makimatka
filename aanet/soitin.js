@@ -3,7 +3,7 @@ window.AANET = (() => {
   const D = window.AANIDATA, AC = window.AudioContext || window.webkitAudioContext, KEY = 'makimatka-aani';
   const base = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
   const set = Object.assign({ musiikki: true, tehosteet: true }, (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) {} })());
-  let ctx, mus, sfx, echo, noise, waves, want = null, cur = null, timer = 0;
+  let ctx, mus, sfx, echo, noise, waves, want = null, cur = null, timer = 0, stale = false;
   const files = {}, loops = {};
 
   // ----- notes and songs -----
@@ -60,14 +60,14 @@ window.AANET = (() => {
 
   // ----- sound generation -----
   function init() {
-    ctx = new AC();
+    const c = ctx = new AC(); c.onstatechange = () => { if (c === ctx && c.state === 'interrupted') stale = true; };
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 6; lim.connect(ctx.destination);
     mus = ctx.createGain(); sfx = ctx.createGain(); mus.connect(lim); sfx.connect(lim);
     echo = ctx.createDelay(1); echo.delayTime.value = .2; const fb = ctx.createGain(), wet = ctx.createGain(); fb.gain.value = .3; wet.gain.value = .28; echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(mus);
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     waves = {}; for (const [n, duty] of [['nelio12', .125], ['nelio25', .25], ['nelio50', .5]]) { const N = 40, re = new Float32Array(N), im = new Float32Array(N); for (let k = 1; k < N; k++) { re[k] = 2 * Math.sin(2 * Math.PI * k * duty) / (k * Math.PI); im[k] = 2 * (1 - Math.cos(2 * Math.PI * k * duty)) / (k * Math.PI); } waves[n] = ctx.createPeriodicWave(re, im, { disableNormalization: true }); }
     volumes();
-    for (const [k, f] of Object.entries(D.tiedostot)) fetch(base + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => { files[k] = b; if (cur && cur.key === k) stopSong(0); const j = k.replace('jatkuva/', ''); if (loops[j] && j !== k) { loops[j].g.disconnect(); delete loops[j]; } }).catch(e => console.warn('Äänitiedosto ei auennut:', k, f, e));
+    for (const [k, f] of Object.entries(D.tiedostot)) if (!files[k]) fetch(base + f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => { files[k] = b; if (cur && cur.key === k) stopSong(0); const j = k.replace('jatkuva/', ''); if (loops[j] && j !== k) { loops[j].g.disconnect(); delete loops[j]; } }).catch(e => console.warn('Äänitiedosto ei auennut:', k, f, e));
   }
   function volumes() { if (!ctx) return; mus.gain.setTargetAtTime(set.musiikki ? D.voima.musiikki : 0, ctx.currentTime, .03); sfx.gain.setTargetAtTime(set.tehosteet ? D.voima.tehoste : 0, ctx.currentTime, .03); }
   function osc(w, f) { const o = ctx.createOscillator(); if (w === 'kolmio') o.type = 'triangle'; else o.setPeriodicWave(waves[w] || waves.nelio50); o.frequency.value = f; return o; }
@@ -135,9 +135,11 @@ window.AANET = (() => {
   }
 
   // iPhone allows sound only after a touch, and may interrupt it later (call, lock screen)
-  function unlock() { if (!AC) return; if (!ctx) { init(); timer = setInterval(tick, 80); } if (ctx.state !== 'running') ctx.resume().then(tick, () => {}); }
+  // After the screen has been off, iPhone may claim that the sound runs although nothing is heard: start over with a new context on the next touch.
+  function rebuild() { const old = ctx; stale = false; cur = null; for (const k in loops) delete loops[k]; init(); old.close().catch(() => {}); }
+  function unlock() { if (!AC || document.hidden) return; if (ctx && stale && (navigator.maxTouchPoints > 0 || ctx.state !== 'running')) rebuild(); if (!ctx) { init(); timer = setInterval(tick, 80); } if (ctx.state !== 'running') ctx.resume().then(tick, () => {}); }
   for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, unlock, { passive: true, capture: true });
-  document.addEventListener('visibilitychange', () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stale = true; if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
 
   return {
     data: D, asetukset: set, compile,

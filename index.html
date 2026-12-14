@@ -341,7 +341,7 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="kick">Pysyvät päivitykset</div>
   <h2 style="font-size:40px">Valmennuskeskus</h2>
   <div class="maine" id="shMaine"></div>
-  <p class="muted">Mainetta kertyy kauden lopussa maailmancupin pisteistä, voitoista ja palkintopalleista. Päivitykset ovat voimassa jokaisella kaudella, ja avatut kortit tulevat mukaan korttivalintoihin.</p>
+  <p class="muted">Mainetta kertyy kauden lopussa maailmancupin pisteistä, voitoista ja palkintopalleista. Mitä enemmän sinulla on jo vauhtia, kantoa ja ponnistusta, sitä vähemmän seuraava lisä tuo. Päivitykset ovat voimassa jokaisella kaudella, ja avatut kortit tulevat mukaan korttivalintoihin.</p>
   <div class="shop" id="shList"></div>
 </div>
 <div class="foot"><button class="ghost" id="bShopBack">Takaisin</button></div></section>
@@ -447,7 +447,7 @@ function calibrate(h) {
   for (let k = 0; k < 40; k++) {
     h.liftScale = (lo + hi) / 2;
     const r = simulate(h, 1, () => 0, { lift: 1, drag: 1, wind: 0 });
-    if (r.d < h.HS) lo = h.liftScale; else hi = h.liftScale;
+    if (r.d < h.HS * .95) lo = h.liftScale; else hi = h.liftScale;
   }
   return h;
 }
@@ -613,11 +613,11 @@ const EVTS = [
     { n: 'Nukkumaan', d: 'Saat satunnaisen esineen.', ic: 'bed', f: () => 'Aamulla huoltomies palkitsee järkevän hyppääjän. ' + giveItem() }] }
 ];
 const SHOP = [
-  { id: 'ski', cat: 'gear', n: 'Sukset', d: 'Vauhtia +1 % per taso.', max: 5, cost: [15, 30, 50, 80, 120], f: (s, l) => s.speed += .01 * l },
-  { id: 'suit', cat: 'gear', n: 'Hyppypuku', d: 'Kantovoima +1,2 % per taso.', max: 5, cost: [20, 40, 65, 100, 150], f: (s, l) => s.lift += .012 * l },
-  { id: 'boot', cat: 'gear', n: 'Monot', d: 'Tasapaino 7 % vakaampi ja ponnistus +2 % per taso.', max: 5, cost: [15, 30, 50, 80, 120], f: (s, l) => { s.instab *= Math.pow(.93, l); s.power += .02 * l; } },
-  { id: 'gym', n: 'Voimasali', d: 'Ponnistusvoima +5 % per taso.', max: 3, cost: [20, 45, 80], f: (s, l) => s.power += .05 * l },
-  { id: 'tun', n: 'Tuulitunneli', d: 'Kantovoima +1,5 % per taso.', max: 3, cost: [30, 60, 100], f: (s, l) => s.lift += .015 * l },
+  { id: 'ski', cat: 'gear', n: 'Sukset', d: 'Vauhtia +0,5 % per taso.', max: 5, cost: [15, 30, 50, 80, 120], f: (s, l) => s.speed += .005 * l },
+  { id: 'suit', cat: 'gear', n: 'Hyppypuku', d: 'Kantovoima +0,6 % per taso.', max: 5, cost: [20, 40, 65, 100, 150], f: (s, l) => s.lift += .006 * l },
+  { id: 'boot', cat: 'gear', n: 'Monot', d: 'Tasapaino 7 % vakaampi ja ponnistus +1 % per taso.', max: 5, cost: [15, 30, 50, 80, 120], f: (s, l) => { s.instab *= Math.pow(.93, l); s.power += .01 * l; } },
+  { id: 'gym', n: 'Voimasali', d: 'Ponnistusvoima +3 % per taso.', max: 3, cost: [20, 45, 80], f: (s, l) => s.power += .03 * l },
+  { id: 'tun', n: 'Tuulitunneli', d: 'Kantovoima +0,8 % per taso.', max: 3, cost: [30, 60, 100], f: (s, l) => s.lift += .008 * l },
   { id: 'bal', n: 'Tasapainolauta', d: 'Tasapaino horjuu 8 % hitaammin per taso.', max: 3, cost: [20, 40, 70], f: (s, l) => s.instab *= Math.pow(.92, l) },
   { id: 'tim', n: 'Ajoitusvalmentaja', d: 'Ponnistusikkuna +20 % per taso.', max: 2, cost: [25, 55], f: (s, l) => s.window *= 1 + .2 * l },
   { id: 'hrt', n: 'Sisu', d: 'Kausi alkaa neljällä sydämellä.', max: 1, cost: [150], f: (s, l) => { s.hearts += l; s.maxHearts += l; } }
@@ -782,7 +782,10 @@ function newJump() {
 const WIND_MAX = 2; // m/s: no permission to start above this
 function curWind(t) { let w = hill.windMean + hill.windVar * (Math.sin(t * .45 + hill.K) * .6 + Math.sin(t * 1.13 + 2) * .4); if (phase !== 'ready') w = clamp(w, -WIND_MAX - .4, WIND_MAX + .4); return fx('takki') ? Math.abs(w) : w; }
 function effWind(w) { let e = w * (hill.flying ? .35 : 1); if (run.windKeeper) e *= e > 0 ? 1.5 : .5; return e; }
-function speedMul() { return run.speed * (fx('voide') ? 1.02 : 1) * (hill.mod === 'ice' ? 1.025 : hill.mod === 'snow' ? .98 : 1); }
+// Bonuses pile up with diminishing returns, so gear and cards cannot double the length of a jump. Half of the effect on the flying hill.
+const gain = (x, max) => x <= 0 ? x : max * (1 - Math.exp(-x / max)) * (hill.flying ? .5 : 1);
+const powerMul = () => 1 + gain(run.power - 1, .2), liftMul = () => 1 + gain(run.lift + run.vetLift - 1, .06);
+function speedMul() { return (1 + gain(run.speed - 1, .035)) * (fx('voide') ? 1.02 : 1) * (hill.mod === 'ice' ? 1.025 : hill.mod === 'snow' ? .98 : 1); }
 function inrunPos(s) {
   const i = clamp(s / .5, 0, hill.ix.length - 1.001), k = Math.floor(i), f = i - k;
   return { x: lerp(hill.ix[k], hill.ix[k + 1], f), y: lerp(hill.iy[k], hill.iy[k + 1], f), ang: Math.atan2(hill.iy[k + 1] - hill.iy[k], hill.ix[k + 1] - hill.ix[k]) };
@@ -793,6 +796,8 @@ const groundY = x => x < 0 ? trackY(x) : hillY(hill, x);
 const trackAng = x => Math.atan2(trackY(x - .5) - trackY(x + .5), 1);
 const L = () => (hill.ix.length - 1) * .5;
 let T = 0;
+const RUSH = 1.4; // the inrun is shown this much faster than real time, easing back to normal right after the edge
+const tempo = () => !J ? 1 : phase === 'inrun' ? RUSH : phase === 'flight' ? 1 + (RUSH - 1) * (1 - sm(J.t / .7)) : 1;
 // red until the wind has been within the limit for a moment; a gust turns the light back to red and stops the clock
 function startLight(dt) {
   J.lightT += dt;
@@ -838,7 +843,7 @@ function tapTakeoff(auto) {
   if (J.q >= 0 || J.startT < .5) return; // the first half second ignores an accidental double tap
   const d = L() - J.s;
   const iceM = hill.mod === 'ice' ? .75 : 1;
-  const win = 8 * run.window * iceM, perf = 2.4 * run.window * iceM;
+  const win = 8 * RUSH * run.window * iceM, perf = 2.4 * RUSH * run.window * iceM;
   if (d <= perf) { J.q = 1; flash('Täydellinen ponnistus!', '#5ee08a'); }
   else if (d <= win) { J.q = clamp(1 - (d - perf) / (win - perf), .15, .97); flash(J.q > .6 ? 'Hyvä ponnistus' : 'Vähän aikaisin', J.q > .6 ? '#f4f8fc' : '#ffc53d'); }
   else { J.q = .05; J.doomed = true; flash('Aivan liian aikaisin!', '#ff6b6b'); }
@@ -848,8 +853,8 @@ function tapTakeoff(auto) {
 const penOf = q => 1 - .4 * (1 - q) * (1 - q); // a poor takeoff costs lift for the whole flight
 function launch() {
   J.late = J.q < 0; if (J.late) { J.q = 0; J.extT = 0; }
-  if (J.jumpS) { const v = hill.v0 * speedMul() * Math.pow(clamp((J.s - 3.2) / (L() - 3.2), .001, 1), .35) * (.985 + .015 * J.q), I = 3 * run.power, a = -J.ang; Object.assign(J, { y: J.y + .05, vx: v * Math.cos(a) + I * Math.sin(a), vy: -v * Math.sin(a) + I * Math.cos(a) }); }
-  else Object.assign(J, takeoff(hill, J.q, speedMul(), run.power));
+  if (J.jumpS) { const v = hill.v0 * speedMul() * Math.pow(clamp((J.s - 3.2) / (L() - 3.2), .001, 1), .35) * (.985 + .015 * J.q), I = 3 * powerMul(), a = -J.ang; Object.assign(J, { y: J.y + .05, vx: v * Math.cos(a) + I * Math.sin(a), vy: -v * Math.sin(a) + I * Math.cos(a) }); }
+  else Object.assign(J, takeoff(hill, J.q, speedMul(), powerMul()));
   J.t = 0; J.pen = J.doomed ? .35 : penOf(J.q);
   J.p = (1 - J.q) * .25 * (Math.random() < .5 ? -1 : 1) + rnd(-.05, .05);
   phase = 'flight';
@@ -861,11 +866,11 @@ function launch() {
 const ctrl = { id: null, y: 0 };
 
 // a tap just after the edge still gives a weak, late takeoff
-const LATE = .13;
+const LATE = .13 * 1.37; // 0.13 s on the clock
 function lateTakeoff() {
   if (phase !== 'flight' || !J.late || J.t >= LATE) return false;
-  J.late = false; J.q = clamp(.7 - J.t * 3.5, .25, .7); J.pen = penOf(J.q); J.extT = 0;
-  const I = 2.25 * J.q * run.power; J.vx += I * Math.sin(hill.tableAng); J.vy += I * Math.cos(hill.tableAng);
+  J.late = false; J.q = clamp(.7 - J.t * 2.55, .25, .7); J.pen = penOf(J.q); J.extT = 0;
+  const I = 2.25 * J.q * powerMul(); J.vx += I * Math.sin(hill.tableAng); J.vy += I * Math.cos(hill.tableAng);
   flash('Myöhässä!', '#ffc53d'); SND.soi('ponnistus', .5); SND.soi('huono'); return true;
 }
 function updateFlight(dt) {
@@ -881,7 +886,7 @@ function updateFlight(dt) {
   J.pAbs += Math.abs(J.p); J.pN++;
   J.vOpen = sm((J.t - .12) / .7);
   const w = curWind(T); J.wind = w;
-  const mods = { lift: (run.lift + run.vetLift) * J.pen, drag: run.drag * (1 + (1 - J.pen) * .6), wind: effWind(w), landing: J.landKind ? .93 : 0 };
+  const mods = { lift: liftMul() * J.pen, drag: run.drag * (1 + (1 - J.pen) * .6), wind: effWind(w), landing: J.landKind ? .93 : 0 };
   stepFlight(hill, J, J.p, mods, dt);
   J.p = clamp(J.p, -1, 1); if (Math.abs(J.p) >= 1) J.pv = 0;
   const gy = groundY(J.x), h = J.y - gy;
@@ -2404,7 +2409,7 @@ function frame(now) {
   { const r = real * 120, k = Math.round(r); if (k >= 1 && Math.abs(r - k) < .3) real = k / 120; } // even out timer noise
   if (paused) real = 0;
   FDT = real;
-  const n = Math.max(1, Math.ceil(real / DT - 1e-6)), h = real / n;
+  const sim = real * tempo(), n = Math.max(1, Math.ceil(sim / DT - 1e-6)), h = sim / n;
   if (!paused) for (let i = 0; i < n; i++) update(h);
   render(); try { loopSounds(); } catch (e) { console.error(e); } // a sound problem must never stop the game
   if (window.__log && J) window.__log.push([now, cam.x, cam.s, J.x, phase]);

@@ -1,0 +1,155 @@
+// MÄKIMATKAN ÄÄNET: kaikki musiikki ja tehosteet. Vain tätä tiedostoa tarvitsee muuttaa, kun ääniä vaihtaa.
+// Ohjeet: aanet/LUEMINUT.md. Kuuntele kaikki: avaa selaimessa aanet/index.html.
+window.AANIDATA = {
+
+  // ---------- 1. OMAT ÄÄNITIEDOSTOT ----------
+  // Jos äänelle on tässä tiedosto, se soi alla olevan 8-bittisen version sijasta.
+  // Nimi on ryhmä/ääni, esimerkiksi:
+  //   'musiikki/valikko': 'valikko.mp3',
+  //   'tehoste/ponnistus': 'ponnistus.wav',
+  //   'laulu/FIN': 'maamme.mp3',
+  // Tiedostot laitetaan tähän samaan aanet-kansioon.
+  tiedostot: {
+  },
+
+  // ---------- 2. ÄÄNENVOIMAKKUUDET (0–1) ----------
+  voima: { musiikki: .5, tehoste: .8 },
+
+  // ---------- 3. MUSIIKKI ----------
+  // Nuotti = sävel + oktaavi : pituus kuudestoistaosina. C5:4 on neljäsosa, R:4 on tauko. Ylennys F#4, alennus Bb4.
+  // B on suomalainen H ja Bb suomalainen B. Pystyviiva erottaa tahdit.
+  // laulu = melodia, soinnut = yksi tai useampi sointu tahtia kohti (niistä syntyvät basso ja säestys).
+  // rummut: 16 merkkiä = tahti. x = basso, s = virveli, h = hi-hat, - = tauko.
+  musiikki: {
+    valikko: { // oma sävellys: vauhdikas pelihallihenkinen tunnari
+      nimi: 'Mäkimatka', tempo: 150, aani: 'nelio25', kaiku: true, toisto: true,
+      laulu: `
+        A4:2 A4:2 C5:2 A4:2 D5:2 A4:2 E5:2 D5:2 | G4:2 G4:2 B4:2 G4:2 D5:2 G4:2 B4:2 D5:2 |
+        F4:2 F4:2 A4:2 F4:2 C5:2 F4:2 A4:2 C5:2 | E4:2 G#4:2 B4:2 E5:2 G#5:2 B5:2 E6:4 |
+        E5:4 A5:6 G5:2 E5:4 | D5:2 E5:2 C5:4 A4:8 | F5:4 A5:6 G5:2 F5:4 | G5:2 D5:2 G5:4 B5:8 |
+        C6:4 B5:2 A5:6 E5:4 | D5:2 E5:2 G5:4 E5:8 | F5:3 E5:3 D5:2 G5:3 F5:3 D5:2 | A4:2 E5:2 A5:4 R:8 |
+        G5:6 E5:2 C5:4 E5:4 | D5:6 G5:2 B4:4 D5:4 | C5:2 D5:2 E5:4 A5:8 | G5:2 F#5:2 E5:4 B4:8 |
+        A5:6 F5:2 C5:4 F5:4 | G5:6 E5:2 C5:4 G4:4 | F5:2 G5:2 A5:4 C6:4 A5:4 | B5:4 G5:4 D6:8 |
+        E5:4 A5:6 G5:2 E5:4 | D5:2 E5:2 C5:4 A4:8 | F5:4 A5:6 G5:2 F5:4 | G5:2 D5:2 G5:4 B5:8 |
+        C6:4 B5:2 A5:6 E5:4 | D5:2 E5:2 G5:4 E5:8 | F5:3 E5:3 D5:2 G5:3 F5:3 D5:2 | A5:2 A5:2 C6:2 A5:2 E6:4 R:4`,
+      soinnut: 'Am | G | F | E | Am | Am | F | G | Am | Am | F G | Am | C | G | Am | Em | F | C | F | G | Am | Am | F | G | Am | Am | F G | Am',
+      basso: 'juoksu', saestys: 'arpeggio',
+      rummut: 'x-h-s-h-x-x-s-h- | x-h-s-h-x-x-s-ss'
+    },
+    matka: { // oma sävellys: rauhallisempi kartalle, kauppaan ja tuloksiin
+      nimi: 'Matkalla', tempo: 112, aani: 'nelio50', kaiku: true, toisto: true,
+      laulu: `
+        A4:4 C5:4 F5:6 E5:2 | G5:4 E5:4 C5:8 | D5:4 F5:4 A5:6 G5:2 | F5:4 D5:4 Bb4:8 |
+        A4:4 C5:4 F5:4 G5:4 | E5:6 D5:2 C5:8 | D5:4 F5:4 G5:4 F5:4 | E5:8 C5:8 |
+        D5:6 E5:2 F5:4 D5:4 | C5:6 D5:2 E5:8 | D5:4 Bb4:4 F5:8 | C5:4 A4:4 C5:8 |
+        Bb4:4 D5:4 G5:6 F5:2 | F5:4 D5:4 A4:8 | Bb4:4 D5:4 F5:4 D5:4 | E5:4 G5:4 C6:8`,
+      soinnut: 'F | C | Dm | Bb | F | C | Bb | C | Dm | Am | Bb | F | Gm | Dm | Bb | C',
+      basso: 'kulku', saestys: 'arpeggio',
+      rummut: 'x-h-h-h-s-h-h-h- | x-h-h-x-s-h-h-h-'
+    }
+  },
+
+  // ---------- 4. KANSALLISLAULUT (voittajan maan mukaan) ----------
+  // Vain melodia; soitin keksii basson ja soinnut itse sävellajin mukaan (savel). saestys 'ei' = pelkkä melodia ja oktaavi.
+  laulut: {
+    FIN: { nimi: 'Maamme', tempo: 96, iskut: 12, savel: 'A', laulu: `
+      E4:2 C#4:2 D4:2 | E4:6 A4:2 B4:3 E4:1 | C#5:8 A4:4 | F#4:3 B4:1 A4:4 G#4:4 | A4:8 E4:4 |
+      B4:3 A4:1 G#4:2 F#4:2 E4:2 D4:2 | C#4:2 F#4:2 E4:4 E4:4 | B4:3 A4:1 G#4:2 F#4:2 E4:2 D4:2 | C#4:2 F#4:2 E4:6 E4:2 |
+      A4:3 E4:1 C#4:2 E4:2 A4:2 B4:2 | C#5:8 A4:4 | F#4:3 B4:1 A4:4 G#4:4 | A4:12` },
+    JPN: { nimi: 'Kimi ga yo', tempo: 76, iskut: 16, savel: 'D', saestys: 'ei', laulu: `
+      D4:4 C4:4 D4:4 E4:4 | G4:4 E4:4 D4:8 | E4:4 G4:4 A4:4 G4:2 A4:2 | D5:4 B4:4 A4:4 G4:4 | E4:4 G4:4 A4:8 | D5:4 C5:4 D5:4 R:4 |
+      E4:4 G4:4 A4:4 G4:4 | E4:6 G4:2 D4:4 R:4 | A4:4 C5:4 D5:8 | C5:4 D5:4 A4:4 G4:4 | A4:4 G4:2 E4:2 D4:8` },
+    POL: { nimi: 'Mazurek Dąbrowskiego', tempo: 126, iskut: 12, savel: 'F', laulu: `
+      A4:3 Bb4:1 C5:4 C5:4 | C5:3 A4:1 D5:2 C5:2 Bb4:2 A4:2 | G4:3 G4:1 C5:6 Bb4:2 | Bb4:4 A4:4 R:4 |
+      A4:3 Bb4:1 C5:4 C5:4 | C5:3 A4:1 D5:2 C5:2 Bb4:2 A4:2 | G4:3 G4:1 C5:6 E4:2 | G4:4 F4:4 R:4 |
+      G4:4 G4:6 Bb4:2 | Bb4:2 A4:2 A4:8 | Bb4:3 Bb4:1 Bb4:4 Bb4:2 D5:2 | D5:4 C5:8 |
+      A4:2 C5:2 F5:6 E5:2 | E5:2 D5:2 D5:8 | C5:2 C5:2 Bb4:6 E4:2 | G4:4 F4:4 R:4` },
+    GER: { nimi: 'Das Lied der Deutschen', tempo: 100, iskut: 16, savel: 'Eb', laulu: `
+      Eb4:6 F4:2 | G4:4 F4:4 Ab4:4 G4:4 | F4:2 D4:2 Eb4:4 C5:4 Bb4:4 | Ab4:4 G4:4 F4:4 G4:2 Eb4:2 | Bb4:8 Eb4:6 F4:2 |
+      G4:4 F4:4 Ab4:4 G4:4 | F4:2 D4:2 Eb4:4 C5:4 Bb4:4 | Ab4:4 G4:4 F4:4 G4:2 Eb4:2 | Bb4:8 F4:4 G4:4 |
+      F4:2 D4:2 Bb3:4 Ab4:4 G4:4 | F4:2 D4:2 Bb3:4 Bb4:4 Ab4:4 | G4:6 G4:2 A4:4 A4:2 Bb4:2 | Bb4:8 Eb5:6 D5:2 |
+      D5:2 C5:2 Bb4:4 C5:6 Bb4:2 | Bb4:2 Ab4:2 G4:4 F4:6 G4:1 Ab4:1 | Bb4:2 C5:2 Ab4:2 F4:2 Eb4:4 G4:2 F4:2 | Eb4:12 R:4` },
+    AUT: { nimi: 'Land der Berge', tempo: 112, iskut: 12, savel: 'F', laulu: `
+      C5:8 Bb4:4 | A4:8 Bb4:2 C5:2 | D5:8 C5:4 | C5:2 Bb4:2 Bb4:4 R:4 | Bb4:8 A4:4 | G4:8 A4:2 Bb4:2 | C5:8 Bb4:4 | Bb4:2 A4:2 A4:4 R:4 |
+      B4:8 C5:4 | D5:8 E5:4 | F5:4 D5:4 B4:4 | C5:8 R:4 | G4:8 A4:4 | C5:4 Bb4:4 G4:4 | A4:8 D5:2 Bb4:2 | A4:4 G4:4 R:4 |
+      G4:8 A4:4 | C5:4 Bb4:4 G4:4 | A4:8 D5:2 Bb4:2 | A4:4 G4:4 R:4 | Bb4:8 A4:4 | D5:8 C5:4 | C5:2 Bb4:2 A4:4 G4:4 | A4:8 R:4 |
+      D5:8 C5:4 | E5:8 F5:2 C5:2 | C5:2 Bb4:2 A4:4 G4:4 | F4:8 R:4` },
+    SLO: { nimi: 'Zdravljica', tempo: 116, iskut: 16, savel: 'Bb', laulu: `
+      F4:4 | Bb4:3 Bb4:1 A4:2 A4:2 G4:4 A4:2 A4:2 | F4:3 F4:1 G4:2 G4:2 D4:4 Eb4:4 | F4:12 F4:4 | Bb4:6 Bb4:2 C5:4 D5:4 |
+      D5:4 C5:4 Bb4:4 A4:4 | A4:2 G4:2 F#4:2 G4:2 C5:4 Bb4:2 G4:2 | F4:12 R:4 | F4:4 G4:4 Eb4:8 | D4:4 F4:4 Bb4:6 Bb4:2 |
+      A4:6 A4:2 G4:4 G4:4 | F4:4 E4:4 F4:8 | F4:4 G4:4 Eb4:8 | D4:4 F4:4 Bb4:6 Bb4:2 | Bb4:4 Bb4:4 Bb4:4 Bb4:4 |
+      Bb4:8 A4:4 G4:4 | F4:2 Eb5:2 D5:2 C5:2 F5:4 A4:4 | Bb4:12 R:4` },
+    SUI: { nimi: 'Schweizerpsalm', tempo: 92, iskut: 12, savel: 'Eb', laulu: `
+      Bb4:3 Bb4:1 Bb4:4 Eb5:4 | Eb5:3 D5:1 D5:4 R:4 | Bb4:3 Bb4:1 Bb4:4 F5:4 | F5:3 Eb5:1 Eb5:4 R:4 | G5:6 G5:2 F5:2 F5:2 |
+      F5:6 Eb5:2 D5:4 | C5:8 A4:4 | Bb4:8 R:4 | D5:3 D5:1 D5:4 D5:4 | Eb5:6 D5:2 C5:2 Bb4:2 | Bb4:12 | Bb4:8 R:4 |
+      D5:3 D5:1 D5:4 D5:4 | Eb5:6 F5:2 G5:4 | F5:8 Eb5:4 | D5:8 R:4 | Bb4:3 Bb4:1 Bb4:4 Eb5:4 | Db5:3 C5:1 C5:4 R:4 |
+      C5:3 C5:1 C5:4 F5:4 | Eb5:3 D5:1 D5:4 R:4 | G5:6 G5:2 Ab5:2 F5:2 | Eb5:8 D5:4 | Eb5:8 R:4 |
+      G5:6 G5:2 Ab5:2 F5:2 | Eb5:8 Eb5:4 | Eb5:4 D5:2 C5:2 D5:4 | Eb5:8 R:4` },
+    NOR: { nimi: 'Ja, vi elsker', tempo: 112, iskut: 16, savel: 'E', laulu: `
+      B4:6 A4:2 G#4:4 F#4:4 | E4:4 F#4:4 G#4:4 A4:4 | B4:6 C#5:2 B4:4 A4:4 | G#4:8 R:8 | C#5:6 B4:2 A4:4 G#4:4 | F#4:4 G#4:4 A4:4 B4:4 |
+      B4:6 C#5:2 C#5:4 D#5:4 | E5:8 R:8 | E5:6 E5:2 D#5:3 D#5:1 C#5:3 C#5:1 | B4:8 G#4:8 | C#5:6 C#5:2 B4:4 B4:4 | A4:8 R:4 B4:3 B4:1 |
+      B4:4 C#5:4 C#5:4 D#5:4 | D#5:8 E5:8 | E5:6 E5:2 D#5:4 E5:4 | F#5:8 R:4 F#5:3 F#5:1 | F#5:4 G#5:4 A5:4 G#5:4 | F#5:8 E5:4 D#5:3 C#5:1 |
+      B4:7 C#5:1 C#5:4 D#5:4 | E5:8 R:8` },
+    CZE: { nimi: 'Kde domov můj', tempo: 88, iskut: 16, savel: 'E', laulu: `
+      R:4 B4:8 C#5:2 B4:2 | F#4:4 A4:8 G#4:2 F#4:2 | E4:8 R:4 E4:2 E4:2 | E4:3 A4:1 A4:8 B4:2 C#5:2 | B4:2 G#4:2 E4:4 R:4 E4:2 E4:2 |
+      E4:2 A4:2 A4:2 C#5:2 E5:4 D#5:2 C#5:2 | C#5:4 B4:4 R:4 B4:2 B4:2 | B4:10 C#5:2 B4:2 A4:2 | G#4:8 R:4 B4:2 B4:2 | D#5:10 C#5:2 B4:2 A4:2 |
+      G#4:8 R:4 G#4:2 G#4:2 | G#4:6 G#4:2 G#4:4 A#4:2 C5:2 | C5:2 C#5:2 C#5:4 R:4 C#5:2 C#5:2 | C#5:2 B4:2 B4:8 A4:2 B4:2 |
+      G#4:4 E5:8 D#5:2 C#5:2 | C#5:4 B4:8 F#4:2 G#4:2 | E4:8 R:8` },
+    RUS: { nimi: 'Venäjän hymni', tempo: 84, iskut: 16, savel: 'C', laulu: `
+      G4:2 | C5:4 G4:3 A4:1 B4:4 E4:2 E4:2 | A4:4 G4:3 F4:1 G4:4 C4:2 C4:2 | D4:4 D4:3 E4:1 F4:4 F4:3 G4:1 | A4:4 B4:2 C5:2 D5:6 G4:2 |
+      E5:4 D5:3 C5:1 D5:4 B4:2 G4:2 | C5:4 B4:3 A4:1 B4:4 E4:2 E4:2 | A4:4 G4:3 F4:1 G4:4 C4:3 C4:1 | C5:4 B4:3 A4:1 G4:8 |
+      E5:8 D5:2 C5:2 B4:2 C5:2 | D5:6 G4:2 G4:8 | C5:8 B4:2 A4:2 G4:2 A4:2 | B4:6 E4:2 E4:8 | C5:4 A4:3 B4:1 C5:4 A4:3 B4:1 |
+      C5:4 A4:2 C5:2 F5:8 | F5:8 E5:2 D5:2 C5:2 D5:2 | E5:6 C5:2 C5:8 | D5:8 C5:2 B4:2 A4:2 B4:2 | C5:6 A4:2 A4:8 |
+      C5:4 B4:3 A4:1 G4:4 C4:3 C4:1 | G4:8 A4:4 B4:4 | C5:12 R:4` },
+    USA: { nimi: 'The Star-Spangled Banner', tempo: 104, iskut: 12, savel: 'C', laulu: `
+      G4:3 E4:1 | C4:4 E4:4 G4:4 | C5:8 E5:3 D5:1 | C5:4 E4:4 F#4:4 | G4:8 G4:2 G4:2 | E5:6 D5:2 C5:4 | B4:8 A4:3 B4:1 | C5:4 C5:4 G4:4 |
+      E4:4 C4:4 G4:3 E4:1 | C4:4 E4:4 G4:4 | C5:8 E5:3 D5:1 | C5:4 E4:4 F#4:4 | G4:8 G4:2 G4:2 | E5:6 D5:2 C5:4 | B4:8 A4:3 B4:1 | C5:4 C5:4 G4:4 |
+      E4:4 C4:4 E5:2 E5:2 | E5:4 F5:4 G5:4 | G5:8 F5:2 E5:2 | D5:4 E5:4 F5:4 | F5:8 F5:4 | E5:6 D5:2 C5:4 | B4:8 A4:3 B4:1 | C5:4 E4:4 F#4:4 |
+      G4:8 G4:4 | C5:4 C5:4 C5:2 B4:2 | A4:4 A4:4 A4:4 | D5:4 F5:2 E5:2 D5:2 C5:2 | C5:4 B4:4 G4:2 G4:2 | C5:6 D5:2 E5:2 F5:2 | G5:8 C5:2 D5:2 |
+      E5:6 F5:2 D5:4 | C5:12` }
+  },
+
+  // ---------- 5. TEHOSTEET ----------
+  // Tehoste on lista kerroksia, jotka soivat yhtä aikaa tai peräkkäin:
+  // aalto: nelio12 | nelio25 | nelio50 | kolmio | kohina, f: [alku, loppu] taajuus hertseinä (kohinalla suotimen taajuus),
+  // kesto ja viive sekunteina, voima 0–1, isku = syttymisaika, laatu = kohinan suotimen terävyys
+  tehosteet: {
+    nappi: [{ aalto: 'nelio25', f: [660, 880], kesto: .05, voima: .16 }],
+    kortti: [{ aalto: 'nelio25', f: [523], kesto: .07, voima: .2 }, { aalto: 'nelio25', f: [784], viive: .07, kesto: .07, voima: .2 }, { aalto: 'nelio25', f: [1047], viive: .14, kesto: .16, voima: .2 }],
+    raha: [{ aalto: 'nelio50', f: [988], kesto: .07, voima: .2 }, { aalto: 'nelio50', f: [1319], viive: .07, kesto: .28, voima: .2 }],
+    esine: [{ aalto: 'nelio12', f: [440, 1320], kesto: .25, voima: .22 }, { aalto: 'kolmio', f: [220, 660], kesto: .25, voima: .3 }],
+    // lähtö
+    valo_punainen: [{ aalto: 'nelio50', f: [196], kesto: .14, voima: .22 }, { aalto: 'nelio50', f: [147], viive: .16, kesto: .28, voima: .22 }],
+    valo_vihrea: [{ aalto: 'nelio50', f: [784], kesto: .1, voima: .26 }, { aalto: 'nelio50', f: [1175], viive: .11, kesto: .32, voima: .26 }],
+    ei_lupaa: [{ aalto: 'nelio50', f: [130], kesto: .2, voima: .24 }],
+    lippu: [{ aalto: 'kohina', f: [500, 2400], kesto: .16, voima: .3, isku: .06, laatu: 1.5 }, { aalto: 'kohina', f: [2200, 500], viive: .2, kesto: .18, voima: .3, isku: .05, laatu: 1.5 }],
+    aika: [{ aalto: 'nelio50', f: [1047], kesto: .06, voima: .2 }],
+    lahto: [{ aalto: 'kolmio', f: [150, 60], kesto: .12, voima: .7 }, { aalto: 'kohina', f: [900, 3000], kesto: .35, voima: .4, isku: .03, laatu: .8 }],
+    // hyppy
+    ponnistus: [{ aalto: 'kohina', f: [700, 5200], kesto: .3, voima: .6, laatu: .9 }, { aalto: 'nelio25', f: [170, 620], kesto: .2, voima: .3 }, { aalto: 'kolmio', f: [110, 50], kesto: .14, voima: .8 }],
+    taydellinen: [{ aalto: 'nelio25', f: [659], viive: .05, kesto: .07, voima: .22 }, { aalto: 'nelio25', f: [880], viive: .12, kesto: .07, voima: .22 }, { aalto: 'nelio25', f: [1319], viive: .19, kesto: .26, voima: .22 }],
+    huono: [{ aalto: 'nelio50', f: [330, 160], viive: .05, kesto: .3, voima: .2 }],
+    nojaus: [{ aalto: 'kohina', f: [1400, 800], kesto: .07, voima: .16, laatu: 1 }],
+    alastulo: [{ aalto: 'kolmio', f: [140, 42], kesto: .2, voima: 1 }, { aalto: 'kohina', f: [2600, 500], kesto: .4, voima: .7, laatu: .6 }],
+    telemark: [{ aalto: 'nelio25', f: [784], viive: .12, kesto: .08, voima: .2 }, { aalto: 'nelio25', f: [1047], viive: .2, kesto: .08, voima: .2 }, { aalto: 'nelio25', f: [1568], viive: .28, kesto: .24, voima: .2 }],
+    kaatuminen: [{ aalto: 'kolmio', f: [160, 35], kesto: .3, voima: 1 }, { aalto: 'kohina', f: [1800, 250], kesto: .9, voima: .8, laatu: .5 }, { aalto: 'nelio50', f: [520, 90], viive: .05, kesto: .7, voima: .22 }, { aalto: 'kolmio', f: [120, 35], viive: .4, kesto: .2, voima: .8 }, { aalto: 'kolmio', f: [100, 30], viive: .7, kesto: .2, voima: .6 }],
+    // yleisö: huojuva kohina ja muutama lehmänkello
+    hurraa: [{ aalto: 'kohina', f: [700, 1150], kesto: 2.8, voima: 1, isku: .35, laatu: .8, huojunta: 9 }, { aalto: 'kohina', f: [1500, 2100], kesto: 2.4, voima: .5, isku: .5, laatu: 1.4, huojunta: 13 },
+      { aalto: 'nelio50', f: [587], viive: .3, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [587], viive: .5, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [554], viive: .62, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [587], viive: .9, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [554], viive: 1.1, kesto: .06, voima: .05 }, { aalto: 'nelio50', f: [587], viive: 1.3, kesto: .06, voima: .05 }],
+    voihkaisu: [{ aalto: 'kohina', f: [900, 380], kesto: 1.3, voima: .8, isku: .15, laatu: 1.2, huojunta: 7 }],
+    // tuomarit, tähdet ja tulokset
+    tuomari: [{ aalto: 'nelio12', f: [523], kesto: .07, voima: .24 }, { aalto: 'kohina', f: [3000], kesto: .04, voima: .25, laatu: 1 }],
+    tahti: [{ aalto: 'nelio25', f: [1047], kesto: .05, voima: .2 }, { aalto: 'nelio25', f: [1568], viive: .05, kesto: .12, voima: .2 }],
+    tahtisumma: [{ aalto: 'nelio25', f: [784], kesto: .09, voima: .24 }, { aalto: 'nelio25', f: [988], viive: .09, kesto: .09, voima: .24 }, { aalto: 'nelio25', f: [1175], viive: .18, kesto: .09, voima: .24 }, { aalto: 'nelio25', f: [1568], viive: .27, kesto: .4, voima: .24 }, { aalto: 'kolmio', f: [392], viive: .27, kesto: .4, voima: .4 }],
+    voitto: [{ aalto: 'nelio25', f: [523], kesto: .12, voima: .24 }, { aalto: 'nelio25', f: [523], viive: .14, kesto: .06, voima: .24 }, { aalto: 'nelio25', f: [523], viive: .21, kesto: .06, voima: .24 }, { aalto: 'nelio25', f: [698], viive: .28, kesto: .2, voima: .24 }, { aalto: 'nelio25', f: [880], viive: .5, kesto: .2, voima: .24 }, { aalto: 'nelio25', f: [1047], viive: .72, kesto: .7, voima: .24 }, { aalto: 'kolmio', f: [175], viive: .28, kesto: .4, voima: .6 }, { aalto: 'kolmio', f: [262], viive: .72, kesto: .7, voima: .6 }],
+    tavoite: [{ aalto: 'nelio25', f: [587], kesto: .1, voima: .22 }, { aalto: 'nelio25', f: [740], viive: .11, kesto: .1, voima: .22 }, { aalto: 'nelio25', f: [880], viive: .22, kesto: .35, voima: .22 }],
+    sydan_pois: [{ aalto: 'nelio50', f: [392], kesto: .16, voima: .22 }, { aalto: 'nelio50', f: [370], viive: .18, kesto: .16, voima: .22 }, { aalto: 'nelio50', f: [349], viive: .36, kesto: .16, voima: .22 }, { aalto: 'nelio50', f: [330, 250], viive: .54, kesto: .6, voima: .22 }]
+  },
+
+  // Jatkuvat äänet: suodatettu kohina, jonka korkeus ja voima seuraavat vauhtia (f ja voima: [hitaana, lujaa])
+  jatkuvat: {
+    liuku: { f: [320, 2300], voima: [.1, .62], laatu: .9, humina: [45, 95] }, // sukset ladulla
+    tuuli: { f: [420, 1250], voima: [.05, .4], laatu: 1.6 },                  // ilmalento
+    yleiso: { f: [520, 760], voima: [0, .16], laatu: .7 }                     // katsomon puheensorina
+  }
+};

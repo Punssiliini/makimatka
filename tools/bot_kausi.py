@@ -3,7 +3,8 @@ PAGE = pathlib.Path(__file__).resolve().parent.parent.joinpath('index.html').as_
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch()
+        try: b=await p.chromium.launch()
+        except Exception: b=await p.chromium.launch(channel='msedge') # Windows voi estää Playwrightin oman selaimen
         pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(PAGE); await pg.wait_for_timeout(300)
@@ -50,11 +51,11 @@ async def main():
                     await pg.click('#cList .card'); await pg.wait_for_timeout(200); continue
                 # jump
                 jumps+=1
-                await pg.wait_for_timeout(300); await pg.keyboard.press('Space')
+                await pg.wait_for_function("__J()&&(__J().light==='green'||__state().phase!=='ready')",timeout=60000); await pg.keyboard.press('Space')
                 tapped=False; landed=False; took=False; last=0
                 for i in range(900):
                     await pg.wait_for_timeout(15)
-                    st=await pg.evaluate("[document.getElementById('hint').textContent, document.getElementById('speed').textContent, document.querySelector('#gauge i').style.top, (document.querySelector('.scr.on')||{}).id||'']")
+                    st=await pg.evaluate("[document.getElementById('hint').textContent, __state().phase==='inrun', document.querySelector('#gauge i').style.top, (document.querySelector('.scr.on')||{}).id||'']")
                     hint,sp,top,scr=st
                     if scr: break
                     if not tapped:

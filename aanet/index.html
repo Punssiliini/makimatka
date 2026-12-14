@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mäkimatkan äänet</title>
+<style>
+body{margin:0 auto;max-width:620px;padding:20px 16px 60px;background:#0b2342;color:#f4f8fc;font:16px/1.4 system-ui,sans-serif}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;color:#9fd3ff;margin:24px 0 8px}
+div{display:flex;flex-wrap:wrap;gap:8px}
+button{min-height:44px;padding:8px 14px;border:2px solid #3d6296;background:#1f4370;color:#fff;font:inherit;border-radius:0}
+button.on{border-color:#ffc53d;color:#ffc53d}
+p{color:#a9bdd4;margin:0}
+</style>
+<h1>Mäkimatkan äänet</h1>
+<p>Napauta, niin ääni soi. Sama musiikkinappi uudelleen pysäyttää. Suluissa on nimi, jota käytetään tiedostossa aanet.js.</p>
+<h2>Musiikki</h2><div id="m"></div>
+<h2>Kansallislaulut</h2><div id="l"></div>
+<h2>Tehosteet</h2><div id="t"></div>
+<h2>Jatkuvat äänet</h2><div id="j"></div>
+<script src="aanet.js"></script><script src="soitin.js"></script>
+<script>
+const $ = id => document.getElementById(id), A = AANET, D = AANIDATA;
+let on = null;
+function btn(box, txt, f) { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => f(b); $(box).append(b); }
+function song(b, f) { const same = on === b; if (on) on.classList.remove('on'); on = same ? null : b; if (same) A.musiikki(null); else { b.classList.add('on'); f(); } }
+for (const [k, s] of Object.entries(D.musiikki)) btn('m', `${s.nimi} (musiikki/${k})`, b => song(b, () => A.musiikki(k)));
+for (const [k, s] of Object.entries(D.laulut)) btn('l', `${s.nimi} (laulu/${k})`, b => song(b, () => A.laulu(k)));
+for (const k of Object.keys(D.tehosteet)) btn('t', k, () => A.soi(k));
+for (const k of Object.keys(D.jatkuvat)) btn('j', k + ': kiihtyy', () => { const t0 = performance.now(), h = setInterval(() => { const x = (performance.now() - t0) / 5000; A.jatkuva(k, x < 1 ? x : null); if (x >= 1) clearInterval(h); }, 40); });
+</script>
+</html>

@@ -1,6 +1,6 @@
 # Mäkimatka
 
-Roguelike-mäkihyppypeli kännykälle. Koko peli on tiedostossa `index.html`: avaa se selaimessa ja pelaa.
+Roguelike-mäkihyppypeli kännykälle. Peli on tiedostossa `index.html` ja sen äänet kansiossa `aanet`. Avaa `index.html` selaimessa ja pelaa.
 
 ## Näin jatkat kehitystä Claude Codessa
 
@@ -9,6 +9,10 @@ Roguelike-mäkihyppypeli kännykälle. Koko peli on tiedostossa `index.html`: av
 3. Kirjoita ensimmäiseksi viestiksi esimerkiksi:
    > Lue CLAUDE.md. Porras 2 on valmis. Aloitetaan porras 3: kokemustasot ja haasteet. Tee ensin suunnitelma ja kysy, jos jokin on epäselvää.
 4. Claude lukee `CLAUDE.md`:n, jossa on pelin kuvaus, koodin rakenne ja seuraavat portaat.
+
+## Äänet
+
+Musiikki ja tehosteet ovat kansiossa `aanet`. Ohje niiden vaihtamiseen on tiedostossa `aanet/LUEMINUT.md`.
 
 ## Pelin testaaminen
 

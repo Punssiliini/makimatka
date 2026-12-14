@@ -7,7 +7,7 @@ Lue tämä ensin. Tämä tiedosto kertoo, mikä peli on, miten koodi on rakennet
 Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski Jump 2:n hengessä, pikselitaidetyylillä (Sword of Convallaria -tyyppinen valaistus ja syvyys). Kieli: **suomi** (kaikki käyttöliittymätekstit). Kehitetty alun perin Claude.ai-keskustelussa; peli on siellä julkaistu artifactina. Tämä kansio on nyt pelin "virallinen" lähde.
 
 - **Uramoodi:** maailmancupin kausi, 14 kisaa (Suomen kiertue 3, Lillehamari, MM-kisat Faaluni, Sappooro, Enkelinperä, Mäkiviikko 4, Sakkopane, lentomäki Plänikkä, olympialaiset Pretassi). Kisassa karsinta (top 30) → 1. kierros (top 20) → 2. kierros. 40 humoristisesti nimettyä AI-kilpailijaa (esim. Takanoku Funaki, Kazuyosi Okabe, Janne Ahopää) oikeista maista. Kisapaikkojen nimet ovat satiiriversioita (Hollola = Lahti, Karmis-Parttenkinker jne.).
-- **Roguelike:** 3 sydäntä. Jokaisella kisalla on **tähtitavoite** (★). Tähdet = (hypyn FIS-pisteet + bonukset) × kerroin, vain kierroksilta (ei karsinnasta). Jos kisan tähtisumma jää alle tavoitteen → −1 sydän. Kisojen välissä valitaan 1/3 korteista (tavallinen/harvinainen/kirottu; fysiikkakortit ja tähtikortit).
+- **Roguelike:** 3 sydäntä. Jokaisella kisalla on **tähtitavoite** (★). Tähdet = (hypyn FIS-pisteet + bonukset) × kerroin, vain kierroksilta (ei karsinnasta), ja lisäksi sijoituksesta osuus tavoitteesta: voitto 30 %, 2. 20 %, 3. 15 %, 4.–6. 10 % (`placeStars`). Jos kisan tähtisumma jää alle tavoitteen → −1 sydän. Kisojen välissä valitaan 1/3 korteista (tavallinen/harvinainen/kirottu; fysiikkakortit ja tähtikortit).
 - **Reitti ja raha (porras 2):** kisojen välissä valitaan reitti 2–3 pysähdyspaikasta: lisäkisa, varustekauppa, harjoitusleiri, tapahtuma tai lepo. Palkintorahat ovat markkoja (mk). Repussa on 3 paikkaa kertakäyttöesineille, jotka pelaaja ottaa itse käyttöön kisan esittelyssä tai kierrosten välissä.
 - **Meta:** Maine (valuutta kauden lopussa) (myös 1 maine / 20 säästettyä markkaa) → Valmennuskeskus: varusteet (sukset, puku, monot), harjoitukset ja korttien avaaminen. Tallennus localStorageen avaimella `makimatka-meta`.
 - **Harjoittelu:** vapaa mäen ja olosuhteiden valinta, mäkikohtaiset ennätykset.
@@ -15,7 +15,7 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 
 ## Ohjaus (tärkeä, pitkään hiottu – älä muuta ilman pyyntöä)
 
-1. Napauta → lähtö (hyppääjä istuu lähtöpuomilla, ponnistaa liikkeelle).
+1. Odota vihreää valoa, napauta → lähtö (hyppääjä istuu lähtöpuomilla, ponnistaa liikkeelle). Punaisella napautus ei tee mitään (summeri). Ks. Lähtövalot.
 2. Napauta juuri ennen nokkaa → ponnistus (ajoitus → `J.q` 0..1). Hyppääjä irtoaa radalta heti (~0,1 s napautuksesta, `J.jumpS`), ei vasta nokalta. Huono `q` vie kantovoimaa koko lennolta (`penOf`). Yli 8 m liian aikaisin → `J.doomed`: kaatuu kummulle tai jo vauhtimäkeen ja kierii reunan yli. Alle 0,13 s nokan jälkeen napautus on vielä heikko ponnistus (`lateTakeoff`). (Pyydetty 2026-12-13.)
 3. Lennossa: **oikea alakulman pyöreä nappi = nojaa eteen, vasen = taakse**. Naputtelu (impulssi `J.pv ±1.45`, vaimenee exp(−8·dt); horjunnan vastainen napautus vaimentaa myös ajelehtimista `J.n *= 0,5`). Hyppääjän piirtokulma = lentorata + 0,58 rad + p·0,32 (säädetty 2026-12-12, jotta ihanneasento ei näytä nokalleen kallistuneelta). Asento luetaan hyppääjästä ja värillisestä lentojäljestä (vihreä/keltainen/punainen). Ei mittaria.
 4. **Molemmat napit yhtä aikaa** (toinen sormi vielä painettuna, alle 150 ms) → alastulo. Ajoissa = telemark, myöhään (alle 0,18 s ennen maata) tai yli TM-rajan (1,2 × K) = tasajalka.
@@ -23,7 +23,8 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 
 ## Tiedostot
 
-- `index.html` – **koko peli yhdessä tiedostossa** (~1 800 riviä, HTML + CSS + JS). Ei riippuvuuksia, ei build-vaihetta. Avaa selaimessa sellaisenaan. Fontti Pixelify Sans Google Fontsista.
+- `aanet/` – äänet omana lisänään: `aanet.js` (kaikki musiikki, kansallislaulut ja tehosteet datana; **vain tätä muutetaan**, omat äänitiedostot kohtaan `tiedostot`), `soitin.js` (Web Audio -soitin), `index.html` (kuuntelusivu), `LUEMINUT.md` (ohje käyttäjälle). Peli toimii äänettömänä, jos kansio puuttuu.
+- `index.html` – **koko peli yhdessä tiedostossa** (~2 400 riviä, HTML + CSS + JS). Ei riippuvuuksia, ei build-vaihetta. Avaa selaimessa sellaisenaan. Fontti Pixelify Sans Google Fontsista.
 - `tools/bot_kausi.py` – Playwright-botti, joka pelaa kautta läpi ja tulostaa tulokset (vaatii `pip install playwright` ja `playwright install chromium`). Käyttö: `python tools/bot_kausi.py 2.2 60` (1. luku = metriä ennen nokkaa, jolloin botti ponnistaa; 2. = montako näkymävaihetta ajetaan).
 - `index.html?debug` avaa debug-koukut: `__goto(i)` (hyppää kisaan i), `__p()` (asento), `__perk(id)` (lisää kortti), `__state()`.
 
@@ -34,7 +35,7 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 3. **Tila:** `meta` (pysyvä), `run` (kausi: stats, hearts, perks, wc-pisteet, tour, medals, bonus), `comp` (kisa: round, res, target, stars, out), `hill`, `J` (hyppääjä).
 4. **AI ja kisat:** `aiJump(r)` (taito + kauden kunto `run.i*0,005` + arvokisoissa +0,015), `newComp`, `prepRound`, `needLine`, `leader`.
 5. **Hyppy:** `newJump`, `startInrun`, `tapTakeoff`, `launch`, `updateFlight` (asentodynamiikka: lam 0,05, OU-kohina sig 0,38, vaimennus 0,67), `landInput`, `nudge`, `touchdown`, `land`, `crash`.
-6. **Pisteytys:** `judge()` (5 tuomaria, FIS-pisteet), `starCalc(r)` ja `compTarget(i, hill)` = 2·(base+55)·0,84·1,12^i (·1,25 arvokisoissa). AI:n kauden kunto `run.i*0,006`.
+6. **Pisteytys:** `judge()` (5 tuomaria, FIS-pisteet), `starCalc(r)` ja `compTarget(i, hill)` = 2·(base+55)·0,84·1,08^i (·1,25 arvokisoissa). AI:n kauden kunto `run.i*0,006`.
 7. **Syöte, HUD, `update(dt)`** (muuttuva dt, tasajakoiset alaaskeleet).
 8. **Pikselirenderöijä:** `PAL` (day, dusk, night, dawn, overcast, clear, golden), `SKYC`, `RAMPS` (steel, wood, concrete, modern, ground), `SCENES` (paikkakohtaiset vuoret ja maamerkit), `FEATS` (maamerkkien piirtofunktiot: puijo, lahti, kota, fuji, torii, mine, torch…), `buildLayers()` (taivas/kaukovuoret/lähivuoret valmiiksi), `render()` (maasto pikseleittäin ImageDatana, puut spriteinä, hyppyrirakenne, merkit, katsomo; hyppääjä piirretään suoraan ruudulle subpikselitarkasti, etupuut omalle puskurilleen).
    - Pikselimittakaava `PX` ≈ ruutu / 215. Kamera lukittuu pikseliruudukkoon ja koko puskuri siirretään subpikselisiirrolla → sulava liike. **Älä riko tätä** (aiempi mikronykiminen korjattiin näin).
@@ -52,7 +53,7 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 
 ## Missä mennään
 
-**Porras 2 on valmis (2026-12-13):** haarautuva reitti, palkintorahat, kauppa, reppu, leiri, tapahtumat ja lepo. Käyttäjä ei ole vielä testannut sitä iPhonella.
+**Porras 2 on valmis (2026-12-13):** haarautuva reitti, palkintorahat, kauppa, reppu, leiri, tapahtumat ja lepo. Käyttäjä on testannut sen iPhonella: "vaikuttaa ihan hyvältä". Sen jälkeen lisättiin äänet, lähtövalot ja valmentaja, loivemmat tähtitavoitteet ja kiihtyvä vauhtimäki (2026-12-14); näitä ei ole vielä testattu puhelimella.
 
 **Porras 1 on valmis:** tähtitavoitteet ja kertoimet, 12 uutta tähtikorttia, korttien painotettu arvonta ja enimmäismäärät, 12×12 pikselikuvakkeet (`PXI`).
 
@@ -79,7 +80,7 @@ Tehdään portaittain ja testataan välissä.
 
 - Git otettu käyttöön 2026-12-12 (haara `main`). Tee commit jokaisen toimivan välivaiheen jälkeen, suomeksi kirjoitetuin viestein.
 - `.claude/launch.json`: paikallinen palvelin portissa 8000 (`--bind 0.0.0.0`, jotta iPhone samassa Wi-Fi-verkossa pääsee siihen).
-- Botti: Playwright asennettu käyttäjäkohtaisesti (`python -m pip install --user playwright`). Aja botti scratch-kansiossa, koska se tallentaa kuvakaappaukset nykyiseen kansioon.
+- Botti: Playwright asennettu käyttäjäkohtaisesti (`python -m pip install --user playwright`). Windowsin sovellusten hallinta voi estää Playwrightin oman Chromiumin; käytä silloin Edgeä (`channel='msedge'`), botti vaihtaa siihen itse. Aja botti scratch-kansiossa, koska se tallentaa kuvakaappaukset nykyiseen kansioon.
 
 ## Avoimia huomioita
 
@@ -91,7 +92,10 @@ Tehdään portaittain ja testataan välissä.
 - **Maasto:** lumi piirretään 128 px laattoina (`drawTerrain`, `TILE`) puiden ja tornin PÄÄLLE, joten rakenteiden jalat ulotetaan lumen alle. Maan korkeus haetaan aina `ground(x)`/`TOP(sx)`-funktiolla, ei ruudun reunaan rajattuna (muuten puut liukuvat paikoilleen reunalla).
 - **Tauko ja tallennus:** `#bMenu` (kisanäkymissä ja hypyssä) avaa tauon. Kausi tallentuu avaimella `makimatka-run` (`saveRun('map'|'round'|'results'|'cards')`, `resumeRun`); kesken jäänyt hyppy hypätään uudelleen. Uudet `run`/`comp`-kentät pitää olla JSON-kelpoisia.
 - Reitin debug-koukut: `__map(kerros)`, `__node('shop'|'camp'|'event'|'rest', tapahtuman id)`, `__finish(metrit, 'tel'|'two'|'crash')` (ohittaa hypyn, kun hyppynäkymä on auki).
-- **Vauhtimäki** (2026-12-13): nopeus `vT·(matka)^0,35`, jotta lasku on reipas (Hollola noin 4,9 s). Nopeus nokalla ei muuttunut, joten hypyn pituudet ja ajoitus pysyivät samoina.
+- **Vauhtimäki** (2026-12-14): nopeus `vT·(0,46 + 0,54·u^1,5)` (u = kuljettu osuus) ja alussa 0,6 s:n kiihdytys. Vauhti kasvaa selvästi nokalle asti, ja vauhtiviivat ja lumipöly kasvavat sen mukana. Hollola noin 5,2 s. Nopeus nokalla on yhä `vT`, joten pituudet ja ajoitus pysyivät samoina. Nopeusmittari poistettiin pyynnöstä.
+- **Lähtövalot** (`startLight`, `WIND_MAX` = 2 m/s): alussa punainen, vihreä kun tuuli on pysynyt rajan alla 0,9 s. Puuska vaihtaa valon punaiseksi ja pysäyttää lähtöajan. Lähdön jälkeen tuuli rajataan ±2,4 m/s:iin. Valmentaja ja valo piirretään `#coach`-kankaalle (`drawCoach`), joka näkyy vain ennen lähtöä. Olosuhde `storm` (Myrskytuuli): valo punaisella noin puolet ajasta, odotus enintään muutaman sekunnin.
+- **Tähtitavoite** (2026-12-14): pelkkä voitto ilman tähtikortteja riittää suunnilleen kauden 9. kisaan asti, sen jälkeen tarvitaan kortteja. Aiemmin (1,12^i, ei sijoitustähtiä) voitto antoi keskikaudella vain kaksi kolmasosaa tavoitteesta.
+- **Äänet:** peli kutsuu `SND.soi(id)`, `SND.musiikki(id)`, `SND.laulu(maa)` ja `SND.jatkuva(id, 0–1)`. Musiikki valitaan näkymän mukaan (`MUSIC`, `show`), hypyissä ei ole musiikkia. Jatkuvat äänet päivittää `loopSounds`. Asetukset avaimella `makimatka-aani`, napit `[data-snd]` päävalikossa ja tauolla. iPhone sallii äänen vasta ensimmäisen kosketuksen jälkeen.
 - Muut debug-koukut: `__d()` (metriä nokalle), `__J()` (hyppääjä), `__cam()`.
 - `?debug`-koukku `__hill()` palauttaa mäen (esim. `__hill().mod="snow"`).
 - Numerot: Google Fontsin VT323 ladataan vain numeroille (`text=0123456789`) ja on fonttipinossa ennen Pixelify Sansia, koska Pixelifyn 2/5/8/9 sekoittuvat.

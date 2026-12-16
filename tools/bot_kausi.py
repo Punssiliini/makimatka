@@ -39,9 +39,10 @@ async def main():
                 if on=='sNode':
                     if await pg.locator('#bNode').is_visible():
                         for q in range(5):
-                            x=pg.locator('#nCards .card:not([disabled]), #nBag [data-b]:not([disabled])')
+                            x=pg.locator('#nCards .card:not([disabled]), #nBag [data-s^=b]')
                             if not await x.count(): break
-                            await x.first.click()
+                            await x.first.click(); await pg.click('#bBuy'); await pg.wait_for_timeout(100)
+                            if await pg.locator('#sGift.on').count(): await pg.click('#bGift')
                         print('SOLMU',(await pg.inner_text('#nTitle')),await pg.evaluate("[__state().run.money,__state().run.bag.join()]")); await pg.click('#bNode')
                     else: await pg.locator('#nCards .opt:not([disabled])').first.click()
                     await pg.wait_for_timeout(200); continue

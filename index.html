@@ -286,6 +286,8 @@ h2{text-shadow:3px 3px 0 #061226}
 .bag b{display:block;font-size:16px}.bag p{margin:0;font-size:13px;line-height:1.25;color:var(--mute)}
 .bag button{min-height:44px;padding:6px 12px;font-size:15px;min-width:74px}
 .bag .use{border-color:#5ee08a}
+.bag [data-s]{cursor:pointer}.bag .sel{border-color:var(--gold);background:#3a3a2c}.bag .sel button{background:#ffc53d;color:#0b2342;text-shadow:none;box-shadow:inset -3px -4px 0 #b9831a,inset 3px 3px 0 #ffe7a3,0 0 0 3px #061226,0 6px 0 3px #061226}
+.card.sel{outline:4px solid var(--gold);outline-offset:2px}.card .got{background:var(--gold);color:#0b2342;padding:0 6px}
 </style>
 <section class="scr" id="sMap"><div class="wrap">
   <div class="mhead"><h2 id="mTitle"></h2><div class="kick" id="mKick"></div></div>
@@ -306,7 +308,7 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="cards" id="nCards"></div>
   <div class="bag" id="nBag"></div>
 </div>
-<div class="foot" id="nFoot"><button id="bNode">Jatka matkaa</button></div></section>
+<div class="foot" id="nFoot"><button id="bNode">Jatka matkaa</button><button id="bBuy">Osta</button></div></section>
 <section class="scr" id="sTrip"><div class="wrap">
   <div class="kick">Kauden huipennus</div>
   <h2 id="trTitle" style="font-size:clamp(32px,9vw,46px)"></h2>
@@ -2217,7 +2219,8 @@ function showNode(keep) {
   };
   if (N.t === 'camp' && !N.done) { text = 'Aikaa on yhteen kunnon harjoitusjaksoon. Mitä parannat?'; choose(N.opts.map(id => CAMPS.find(c => c.id === id)), c => { c.f(run); return `${c.n} on tehty. ${c.d}`; }); }
   if (N.t === 'event') { const e = EVTS.find(q => q.id === N.ev); title = e.n; if (!N.done) { text = e.d; choose(e.o, o => o.f(run)); } }
-  if (N.t === 'shop') renderStore(N);
+  const shop = N.t === 'shop'; $('nFoot').className = shop ? 'foot duo' : 'foot'; $('bNode').className = shop ? 'ghost' : ''; $('bBuy').style.display = shop ? '' : 'none';
+  if (shop) renderStore(N);
   $('nKick').textContent = kick; $('nTitle').textContent = title;
   if (run.note) { N.note = run.note; run.note = null; }
   if (N.note) text = (text ? text + ' ' : '') + N.note;
@@ -2226,19 +2229,28 @@ function showNode(keep) {
   $('nFoot').style.display = N.done || N.t === 'shop' ? '' : 'none';
   show('sNode'); if (keep) w.scrollTop = y;
 }
+// A tap only selects (N.sel), the red button in the bottom bar buys. Selling is for what is already in the bag.
 function renderStore(N) {
   const again = () => showNode(true), m = run.money, full = run.bag.length >= BAG, rr = 15 + 10 * (N.rr || 0);
-  $('nCards').innerHTML = N.cards.map((c, i) => { const p = perkOf(c.id), pr = cost(PRICE[p.r]); return cardHtml(p, i, c.sold ? ' · ostettu' : ` · <span class="price">${pr} mk</span>`, c.sold || m < pr); }).join('') || '<p class="muted">Kortit on loppuunmyyty.</p>';
-  $('nCards').querySelectorAll('.card').forEach(b => b.onclick = () => { const c = N.cards[+b.dataset.i], p = perkOf(c.id); SND.soi('raha'); run.money -= cost(PRICE[p.r]); addPerk(p); c.sold = 1; openGift(again); });
-  const row = (ic, n, d, btn) => `<div>${pxIcon(ic)}<span><b>${n}</b><p>${esc(d)}</p></span>${btn}</div>`;
-  let h = '<h3>Esineet</h3>' + N.items.map((c, i) => { const it = itemOf(c.id); return row(it.ic, it.n, it.d, `<button data-b="${i}" ${c.sold || full || m < cost(it.c) ? 'disabled' : ''}>${c.sold ? 'Ostettu' : full ? 'Täynnä' : cost(it.c) + ' mk'}</button>`); }).join('');
-  h += '<h3>Palvelut</h3>' + row('heart', 'Hieroja', run.hearts < run.maxHearts ? '+1 sydän.' : 'Sydämesi ovat täynnä.', `<button id="nHeal" ${N.healed || run.hearts >= run.maxHearts || m < cost(HEAL) ? 'disabled' : ''}>${N.healed ? 'Käytetty' : cost(HEAL) + ' mk'}</button>`) + row('mult', 'Uusi valikoima', 'Vaihda myynnissä olevat kortit ja esineet.', `<button id="nRoll" class="ghost" ${m < rr ? 'disabled' : ''}>${rr} mk</button>`);
+  const buys = {}; // what can be bought right now: key -> price and effect
+  N.cards.forEach((c, i) => { const p = perkOf(c.id), pr = cost(PRICE[p.r]); if (!c.sold && m >= pr) buys['c' + i] = { pr, f() { addPerk(p); c.sold = 1; openGift(again); } }; });
+  N.items.forEach((c, i) => { const pr = cost(itemOf(c.id).c); if (!c.sold && !full && m >= pr) buys['b' + i] = { pr, f() { run.bag.push(c.id); c.sold = 1; again(); } }; });
+  if (!N.healed && run.hearts < run.maxHearts && m >= cost(HEAL)) buys.heal = { pr: cost(HEAL), f() { heal(); N.healed = 1; again(); } };
+  if (m >= rr) buys.roll = { pr: rr, f() { N.rr = (N.rr || 0) + 1; stockShop(N); again(); } };
+  if (!buys[N.sel]) N.sel = null;
+  const pick = k => { N.sel = N.sel === k ? null : k; again(); }, buy = buys[N.sel];
+  $('bBuy').disabled = !buy; $('bBuy').textContent = buy ? `Osta · ${buy.pr} mk` : 'Osta';
+  $('bBuy').onclick = () => { if (!buy || N.sel === null) return; N.sel = null; SND.soi('raha'); run.money -= buy.pr; buy.f(); };
+  $('nCards').innerHTML = N.cards.map((c, i) => { const p = perkOf(c.id), pr = cost(PRICE[p.r]), on = N.sel === 'c' + i; return cardHtml(p, i, c.sold ? ' · ostettu' : ` · <span class="price">${pr} mk</span>${on ? ' <span class="got">Valittu</span>' : ''}`, !buys['c' + i]).replace('class="card', on ? 'aria-pressed="true" class="card sel' : 'class="card'); }).join('') || '<p class="muted">Kortit on loppuunmyyty.</p>';
+  $('nCards').querySelectorAll('.card').forEach(b => b.onclick = () => pick('c' + b.dataset.i));
+  const row = (ic, n, d, btn, at = '') => `<div ${at}>${pxIcon(ic)}<span><b>${n}</b><p>${esc(d)}</p></span>${btn}</div>`;
+  const ware = (k, ic, n, d, label) => row(ic, n, d, `<button class="ghost" aria-pressed="${N.sel === k}" ${buys[k] ? '' : 'disabled'}>${N.sel === k ? 'Valittu' : label}</button>`, buys[k] ? `data-s="${k}"${N.sel === k ? ' class="sel"' : ''}` : '');
+  let h = '<h3>Esineet</h3>' + N.items.map((c, i) => { const it = itemOf(c.id); return ware('b' + i, it.ic, it.n, it.d, c.sold ? 'Ostettu' : full ? 'Täynnä' : cost(it.c) + ' mk'); }).join('');
+  h += '<h3>Palvelut</h3>' + ware('heal', 'heart', 'Hieroja', run.hearts < run.maxHearts ? '+1 sydän.' : 'Sydämesi ovat täynnä.', N.healed ? 'Käytetty' : cost(HEAL) + ' mk') + ware('roll', 'mult', 'Uusi valikoima', 'Vaihda myynnissä olevat kortit ja esineet.', rr + ' mk');
   if (run.bag.length) h += `<h3>Reppusi ${run.bag.length}/${BAG}</h3>` + run.bag.map((id, k) => { const it = itemOf(id); return row(it.ic, it.n, it.d, `<button class="ghost" data-v="${k}">Myy ${Math.floor(it.c / 2)}</button>`); }).join('');
   const e = $('nBag'); e.innerHTML = h;
-  e.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { const c = N.items[+b.dataset.b]; SND.soi('raha'); run.money -= cost(itemOf(c.id).c); run.bag.push(c.id); c.sold = 1; again(); });
+  e.querySelectorAll('[data-s]').forEach(b => b.onclick = () => pick(b.dataset.s));
   e.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (!armed(b, 'Varma?')) return; pay(Math.floor(itemOf(run.bag[+b.dataset.v]).c / 2)); run.bag.splice(+b.dataset.v, 1); again(); });
-  $('nHeal').onclick = () => { SND.soi('raha'); run.money -= cost(HEAL); heal(); N.healed = 1; again(); };
-  $('nRoll').onclick = () => { run.money -= rr; N.rr = (N.rr || 0) + 1; stockShop(N); again(); };
 }
 $('bNode').onclick = advance;
 function endSeason(done, quit) {

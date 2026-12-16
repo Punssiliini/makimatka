@@ -66,6 +66,7 @@ Tehdään portaittain ja testataan välissä.
 - `run.i` on yhä `COMPS`-indeksi (kisakalenterin paikka), joten tavoite ja AI:n kunto kasvavat kalenterin mukaan, vaikka kisoja jäisi väliin. Hypättyjen kisojen määrä on `run.jumped`. Väliin jätetty kisa simuloidaan (`simSkipped`), ja muut saavat siitä cup-pisteet; `run.cal` = montako kalenterin kisaa on pidetty.
 - Näkymät: `showMap` (karttaikkuna 300×176 px, `drawStrip` = koko kauden reittinauha, vaihtoehdot), `enterNode`, `showNode` (kaikki muut pysähdykset samassa `#sNode`-näkymässä), `renderStore`.
 - Esineet `ITEMS`: käyttö `useItem` → `run.fx` (voimassa seuraavan hypyn, tyhjenee `jumpDoneAfter`issa), kysytään `fx('id')`-funktiolla. `CAMPS` = leirin vaihtoehdot, `EVTS` = tapahtumat, `run.quests` = seuraavassa kisassa ratkeavat lupaukset. Kortti, jolla on `ev:1`, tulee vain tapahtumasta.
+- Kauppa: napautus vain valitsee (`N.sel`, "Valittu"), ja alapalkin punainen `#bBuy` ostaa. Myydä voi vain repussa olevia esineitä (käyttäjän toive).
 - Raha: sijoitus 10–80 mk + tähtibonus enintään 30 mk. Kaupan hinnat (`PRICE`, `cost`) nousevat 4 % jokaisesta pidetystä kisasta.
 
 **Porras 3: kokemustasot + haasteet**

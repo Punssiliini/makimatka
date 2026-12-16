@@ -48,6 +48,7 @@ async def main():
                 if on=='sCere':
                     await pg.wait_for_timeout(3500); await pg.screenshot(path='cere.png'); await pg.click('#bCere'); await pg.wait_for_timeout(200); continue
                 if on=='sTrip': await pg.wait_for_timeout(1000); await pg.click('#bTrip'); await pg.wait_for_timeout(200); continue
+                if on=='sGift': await pg.click('#bGift'); await pg.wait_for_timeout(200); continue
                 if on=='sCards':
                     await pg.click('#cList .card'); await pg.wait_for_timeout(200); continue
                 # jump

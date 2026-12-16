@@ -64,7 +64,7 @@ Tehdään portaittain ja testataan välissä.
 **Porras 2: haarautuva kartta + palkintorahat ja kauppa – tehty.** Rakenne:
 - `makePath()` arpoo kauden 17 kerrosta (`run.path[kerros] = [{t:'comp',i}|{t:'shop'|'camp'|'event'|'rest',x,y}]`). Kiinteät kisat ovat yksin kerroksessaan. Lillehamari, Enkelinperä ja Sakkopane ovat valinnaisia, joten kaudessa on 11–14 kisaa. Kahta valintaa ei saa tulla peräkkäin: valinnan jälkeen on aina kisa (käyttäjän toive 2026-12-14). `run.L` = seuraava kerros, `run.trail` = valitut sarakkeet, `openCols()`/`linked()` = mihin pääsee.
 - `run.i` on yhä `COMPS`-indeksi (kisakalenterin paikka), joten tavoite ja AI:n kunto kasvavat kalenterin mukaan, vaikka kisoja jäisi väliin. Hypättyjen kisojen määrä on `run.jumped`. Väliin jätetty kisa simuloidaan (`simSkipped`), ja muut saavat siitä cup-pisteet; `run.cal` = montako kalenterin kisaa on pidetty.
-- Näkymät: `showMap` (karttaikkuna 200×140 px, `drawStrip` = koko kauden reittinauha, vaihtoehdot), `enterNode`, `showNode` (kaikki muut pysähdykset samassa `#sNode`-näkymässä), `renderStore`.
+- Näkymät: `showMap` (karttaikkuna 300×176 px, `drawStrip` = koko kauden reittinauha, vaihtoehdot), `enterNode`, `showNode` (kaikki muut pysähdykset samassa `#sNode`-näkymässä), `renderStore`.
 - Esineet `ITEMS`: käyttö `useItem` → `run.fx` (voimassa seuraavan hypyn, tyhjenee `jumpDoneAfter`issa), kysytään `fx('id')`-funktiolla. `CAMPS` = leirin vaihtoehdot, `EVTS` = tapahtumat, `run.quests` = seuraavassa kisassa ratkeavat lupaukset. Kortti, jolla on `ev:1`, tulee vain tapahtumasta.
 - Raha: sijoitus 10–80 mk + tähtibonus enintään 30 mk. Kaupan hinnat (`PRICE`, `cost`) nousevat 4 % jokaisesta pidetystä kisasta.
 
@@ -107,6 +107,10 @@ Tehdään portaittain ja testataan välissä.
 - `?debug`-koukku `__hill()` palauttaa mäen (esim. `__hill().mod="snow"`).
 - Numerot: Google Fontsin VT323 ladataan vain numeroille (`text=0123456789`) ja on fonttipinossa ennen Pixelify Sansia, koska Pixelifyn 2/5/8/9 sekoittuvat.
 
-- Kartan maa-alueet ovat tyyliteltyjä; Japani omassa ruudussaan.
+- **Kartta** (2026-12-16): kolme aluetta, `GEO` (p = Pohjola, j = Japani, a = Keski-Eurooppa). Rannikot ja rajat ovat oikeita koordinaatteja (`ARCS`, `LANDS`), vuoristot `RANGES`. Maiden nimiä ei näytetä, ja kaupungeista näkyvät vain jo käydyt ja seuraavat (käyttäjän toive). `regionMap(r)` piirtää alueen kerran ja tallettaa sen; kartat piirretään valmiiksi valikon aikana, joten uusi kausi alkaa heti (vanha kartta vei puhelimella sekunteja). Kisan paikka = `g`, `mx`, `my`. Alueelta toiselle lennetään (`travel`, `GATE`, `mapPos`). Pysähdykset sijoittaa `placeStops`. Karttanäkymän pitää mahtua ruutuun ilman vieritystä myös 390×664-koossa (Safarin palkit); kortit saavat jäädä alle.
+- **Tähtien katto** (2026-12-16): `soft(x, vapaa, tila)` tasaa kertoimet (yli +0,8 hidastuu, enintään noin ×2,6) ja lisätähdet (yli 60 hidastuu, enintään 110). Syy: yhdeksän kerroinkorttia antoi noin kuusinkertaiset tähdet.
+- **Valmentaja** (2026-12-16): vihreä valo antaa luvan, mutta valmentaja nostaa lipun vasta hyvässä tuuliraossa (`coachPlan`, `J.go`, `J.goAt`). Pelaaja saa lähteä jo vihreällä. `run.coach` 0–3 (Valmennuskeskus, `val`) parantaa hetken valintaa. `windAhead(s)` = tuuli lennon aikana, jos lähtee s sekunnin päästä.
+- **Kisan esittely:** laatikossa näkyvät vain erikoisolosuhteet. Tähtitavoitetta painamalla aukeaa `showTarget` (sijojen lisätähdet ja riittävä pituus). Yllätyspaketin kortit näytetään `#sGift`-näkymässä (`openGift`). Sattumakortti (r 4) tarjotaan vain kerran kaudessa (`run.luck`, `offer`).
+- **Musiikki:** `musicFor(näkymä)`: `arvokisa` (MM, Mäkiviikko, lentomäki) ja `olympia` (olympiamatka ja olympialaiset) soivat esittelyssä ja tulosnäkymissä, eivät hypyn aikana.
 - Pelaaja ei voi vielä valita hahmoa (tulossa portaassa 3).
 - iPhone-testaus: aja kansiossa paikallinen palvelin (esim. `npx serve` tai `python -m http.server 8000`) ja avaa puhelimella `http://<tietokoneen IP>:8000` samassa Wi-Fi-verkossa.

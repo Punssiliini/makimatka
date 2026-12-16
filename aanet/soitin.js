@@ -48,6 +48,8 @@ window.AANET = (() => {
             if (S.basso === 'juoksu') ev.push({ t: t0 + k, l: 1.7, m: low(c[0], 33) + (k % 4 === 2 ? 12 : 0), v: 'kolmio', g: .62 });
             else if (k % 4 === 0) ev.push({ t: t0 + k, l: 3.4, m: low(k % 8 ? c[2] : c[0], 33), v: 'kolmio', g: .62 });
           }
+          if (S.saestys === 'iskut') for (let k = 2; k < l; k += 4) for (const pc of c) ev.push({ t: t0 + k, l: 1.2, m: low(pc, 59), v: 'nelio25', g: .06 });
+          if (S.stemma) for (const e of ev.filter(e => e.mel && e.t >= t0 && e.t < t0 + l)) { let m = e.m - 3; while (!c.includes(m % 12)) m--; ev.push({ ...e, m, mel: 0, g: e.g * .5 }); } // second voice: the next chord note below
           if (S.saestys === 'arpeggio') for (let k = 0; k < l; k++) ev.push({ t: t0 + k, l: .9, m: low(c[k % c.length], 60), v: 'nelio12', g: .075 });
         });
       });

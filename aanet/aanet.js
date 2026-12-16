@@ -19,6 +19,7 @@ window.AANIDATA = {
   // Nuotti = sävel + oktaavi : pituus kuudestoistaosina. C5:4 on neljäsosa, R:4 on tauko. Ylennys F#4, alennus Bb4.
   // B on suomalainen H ja Bb suomalainen B. Pystyviiva erottaa tahdit.
   // laulu = melodia, soinnut = yksi tai useampi sointu tahtia kohti (niistä syntyvät basso ja säestys).
+  // saestys: arpeggio (juokseva) tai iskut (sointuiskut takapotkulle). stemma: true = melodialle toinen ääni alle.
   // rummut: 16 merkkiä = tahti. x = basso, s = virveli, h = hi-hat, - = tauko.
   musiikki: {
     valikko: { // oma sävellys: vauhdikas pelihallihenkinen tunnari
@@ -46,6 +47,28 @@ window.AANIDATA = {
       soinnut: 'F | C | Dm | Bb | F | C | Bb | C | Dm | Am | Bb | F | Gm | Dm | Bb | C',
       basso: 'kulku', saestys: 'arpeggio',
       rummut: 'x-h-h-h-s-h-h-h- | x-h-h-x-s-h-h-h-'
+    },
+    arvokisa: { // oma sävellys: MM-kisat, Mäkiviikko ja lentomäki
+      nimi: 'Arvokisa', tempo: 166, aani: 'nelio25', kaiku: true, toisto: true, stemma: true,
+      laulu: `
+        D5:3 D5:1 F5:2 A5:4 G5:2 F5:4 | E5:3 E5:1 G5:2 C6:4 Bb5:2 A5:4 | Bb5:3 A5:3 G5:2 D5:4 G5:4 | A5:6 E5:2 A5:4 C#6:4 |
+        D6:6 C6:2 A5:4 F5:4 | C6:6 Bb5:2 G5:4 E5:4 | Bb5:4 D6:4 F6:4 D6:4 | E6:4 C#6:4 A5:8 |
+        F5:2 G5:2 A5:4 D5:2 F5:2 A5:4 | G5:2 A5:2 Bb5:4 D5:2 G5:2 Bb5:4 | E5:2 F5:2 G5:4 C5:2 E5:2 G5:4 | A5:3 G5:3 F5:2 C5:8 |
+        Bb4:4 D5:4 F5:4 Bb5:4 | G5:4 Bb5:4 C#6:4 E6:4 | D6:3 C6:3 A5:2 F5:3 G5:3 A5:2 | D6:2 D6:2 D6:4 A5:4 D6:4`,
+      soinnut: 'Dm | C | Gm | A | Dm | C | Bb | A | Dm | Gm | C | F | Bb | Gm A | Dm | Dm',
+      basso: 'juoksu', saestys: 'iskut',
+      rummut: 'x-hxs-hhx-xhs-hs | x-hxs-hhx-xhs-hs | x-hxs-hhx-xhs-hs | xxh-s-hxx-x-ssss'
+    },
+    olympia: { // oma sävellys: juhlava marssi olympiamatkalle ja olympialaisiin
+      nimi: 'Olympiamarssi', tempo: 116, aani: 'nelio50', kaiku: true, toisto: true, stemma: true,
+      laulu: `
+        D5:4 A5:6 G5:2 F#5:4 | G5:4 D5:4 B4:8 | E5:4 B5:6 A5:2 G5:4 | A5:10 A4:2 A4:2 A4:2 |
+        D5:4 F#5:4 A5:4 D6:4 | B5:6 A5:2 G5:8 | F#5:4 D6:4 E5:4 C#6:4 | D6:12 R:4 |
+        B5:6 C#6:2 D6:4 B5:4 | A5:6 F#5:2 D5:8 | G5:4 B5:4 D6:4 B5:4 | A5:6 B5:2 C#6:8 |
+        D6:6 C#6:2 B5:4 F#5:4 | G5:6 A5:2 B5:4 D6:4 | A5:4 D6:4 E6:4 C#6:4 | D6:8 A5:2 A5:2 D6:4`,
+      soinnut: 'D | G | Em | A | D | G | D A | D | Bm | D | G | A | Bm | G | D A | D',
+      basso: 'kulku', saestys: 'arpeggio',
+      rummut: 'x---s-ssx---s-s- | x---s-ssx-x-ssss'
     }
   },
 

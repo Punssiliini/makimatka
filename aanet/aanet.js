@@ -81,16 +81,20 @@ window.AANIDATA = {
       basso: 'juoksu', saestys: 'iskut',
       rummut: 'x-h-s-hxx-h-s-h- | x-h-s-hxx-xhs-ss'
     },
-    japani: { // oma sävellys: pentatoninen kappale Japanin matkalle
-      nimi: 'Sappooron lumi', tempo: 96, aani: 'nelio12', kaiku: true, toisto: true,
+    japani: { // oma sävellys: lempeä 8-bittinen valssi Japanin matkalle, soittorasian tapaan
+      nimi: 'Lumilaakson valssi', tempo: 144, aani: 'nelio50', kaiku: true, toisto: true, iskut: 12,
       laulu: `
-        E5:4 F5:4 A5:4 B5:4 | C6:6 B5:2 A5:8 | F5:4 A5:4 D5:8 | E5:12 R:4 |
-        A5:4 B5:4 C6:4 E6:4 | D6:6 C6:2 A5:8 | B5:4 A5:4 F5:4 E5:4 | E5:4 A4:4 A4:8 |
-        C6:4 B5:2 A5:2 F5:8 | E5:4 F5:4 A5:8 | D5:4 F5:4 A5:4 C6:4 | B5:8 E5:8 |
-        A5:4 C6:4 B5:4 A5:4 | F5:6 E5:2 D5:8 | E5:4 F5:4 B5:4 A5:4 | A5:12 R:4`,
-      soinnut: 'Am | F | Dm | Am | Am | F | E | Am | F | Am | Dm | E | F | Dm | E | Am',
+        D5:4 G5:4 B5:4 | A5:4 G5:4 D5:4 | E5:4 G5:4 C6:4 | B5:8 G5:4 |
+        E5:4 G5:2 A5:2 B5:4 | C6:4 B5:4 A5:4 | F#5:4 A5:4 D6:4 | C6:8 A5:4 |
+        B5:4 D6:4 B5:4 | A5:2 B5:2 G5:4 D5:4 | E5:4 G5:4 E6:4 | D6:4 C6:4 G5:4 |
+        B5:4 G5:4 D5:4 | E5:4 G5:4 B5:4 | A5:4 C6:2 B5:2 F#5:4 | G5:12 |
+        E5:2 F5:2 G5:4 C6:4 | E6:4 D6:4 C6:4 | B5:2 C6:2 D6:4 G5:4 | B5:8 D5:4 |
+        C6:4 E6:4 C6:4 | A5:4 F#5:4 D5:4 | G5:4 B5:4 D6:4 | D6:8 B5:4 |
+        C6:4 E6:4 G6:4 | E6:4 D6:2 C6:2 G5:4 | B5:4 D6:4 G6:4 | E6:4 D6:4 B5:4 |
+        C6:4 B5:4 A5:4 | F#5:4 A5:4 C6:4 | B5:6 A5:2 G5:4 | G5:8 D5:4`,
+      soinnut: 'G | G | C | G | Em | Am | D | D7 | G | G | C | C | G | Em | Am D7 | G | C | C | G | G | Am | D | G | G | C | C | G | Em | Am | D7 | G | G',
       basso: 'kulku', saestys: 'arpeggio',
-      rummut: 'x-------s-------'
+      rummut: 'x---h---h--- | x---h---h-h-'
     },
     olympia: { // oma sävellys: juhlava marssi olympiamatkalle ja olympialaisiin
       nimi: 'Olympiamarssi', tempo: 116, aani: 'nelio50', kaiku: true, toisto: true, stemma: true,

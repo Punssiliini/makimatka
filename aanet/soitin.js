@@ -4,7 +4,7 @@ window.AANET = (() => {
   const base = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
   const set = Object.assign({ musiikki: true, tehosteet: true }, (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) {} })());
   let ctx, mus, sfx, echo, noise, waves, want = null, cur = null, timer = 0, stale = false;
-  const files = {}, loops = {};
+  const files = {}, loops = {}, clocks = {}; // clocks: when each looping song started, so that it goes on in the background while it is not heard
 
   // ----- notes and songs -----
   const ST = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -100,14 +100,19 @@ window.AANET = (() => {
 
   // ----- music -----
   const find = key => { const [g, n] = key.split('/'); return (g === 'laulu' ? D.laulut : D.musiikki)[n]; };
-  function stopSong(fade = .2) { if (!cur) return; const c = cur, t = ctx.currentTime; cur = null; c.out.gain.setValueAtTime(1, t); c.out.gain.linearRampToValueAtTime(0, t + fade + .01); if (c.src) c.src.stop(t + fade + .05); setTimeout(() => c.out.disconnect(), fade * 1000 + 100); }
+  function stopSong(fade = .2) { if (!cur) return; const c = cur, t = ctx.currentTime; cur = null; if (c.S && c.S.toisto) clocks[c.key] = c.t0; c.out.gain.setValueAtTime(1, t); c.out.gain.linearRampToValueAtTime(0, t + fade + .01); if (c.src) c.src.stop(t + fade + .05); setTimeout(() => c.out.disconnect(), fade * 1000 + 100); }
   function tick() {
     if (!live()) return;
     if ((cur && cur.key) !== want) {
       stopSong(); if (!want) return;
       const S = find(want); if (!S && !files[want]) return;
-      const out = ctx.createGain(); out.connect(mus); cur = { key: want, out, i: 0, n: 0, t0: ctx.currentTime + .25 };
+      const out = ctx.createGain(), now = ctx.currentTime; out.connect(mus); cur = { key: want, out, i: 0, n: 0, t0: now + .25 };
       if (files[want]) { cur.src = ctx.createBufferSource(); cur.src.buffer = files[want]; cur.src.loop = true; cur.src.connect(out); cur.src.start(); } else { cur.S = S; cur.c = compile(S); }
+      if (cur.c && S.toisto && clocks[want] !== undefined) { // the song has been going on in the background: fade in where it is now
+        const { c } = cur, dur = c.total * c.sec, el = now + .05 - clocks[want], n = Math.floor(el / dur), at = (el - n * dur) / c.sec, i = c.ev.findIndex(e => e.t >= at);
+        Object.assign(cur, { t0: clocks[want], n: i < 0 ? n + 1 : n, i: i < 0 ? 0 : i });
+        out.gain.setValueAtTime(0, now); out.gain.linearRampToValueAtTime(1, now + .8);
+      }
     }
     if (!cur || cur.src) return;
     const { c, S } = cur, now = ctx.currentTime, dur = c.total * c.sec + (S.toisto ? 0 : 1.5);
@@ -144,7 +149,7 @@ window.AANET = (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) stale = true; if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
 
   return {
-    data: D, asetukset: set, compile,
+    data: D, asetukset: set, compile, kohta: () => cur && { key: cur.key, i: cur.i, n: cur.n }, // kohta: where the song is (tests)
     soi: (id, k = 1) => { if (!live() || !set.tehosteet) return; const b = files['tehoste/' + id]; if (b) { const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = k; s.buffer = b; s.connect(g); g.connect(sfx); s.start(); return; } for (const l of D.tehosteet[id] || []) layer(l, ctx.currentTime + .005, k); },
     musiikki: id => { want = id ? 'musiikki/' + id : null; tick(); },
     laulu: maa => { want = 'laulu/' + maa; tick(); return (D.laulut[maa] || {}).nimi || ''; },

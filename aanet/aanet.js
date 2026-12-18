@@ -59,6 +59,39 @@ window.AANIDATA = {
       basso: 'juoksu', saestys: 'iskut',
       rummut: 'x-hxs-hhx-xhs-hs | x-hxs-hhx-xhs-hs | x-hxs-hhx-xhs-hs | xxh-s-hxx-x-ssss'
     },
+    kontinental: { // oma sävellys: tirolilaispolkka Kontinental cupin matkoille
+      nimi: 'Kontinental-polkka', tempo: 138, aani: 'nelio50', kaiku: true, toisto: true,
+      laulu: `
+        C5:2 A4:2 C5:2 F5:2 A5:4 F5:4 | G5:2 E5:2 C5:2 E5:2 G5:4 R:4 | Bb5:2 G5:2 E5:2 G5:2 Bb5:4 G5:4 | A5:4 F5:4 C5:8 |
+        C5:2 A4:2 C5:2 F5:2 A5:4 C6:4 | D6:2 C6:2 Bb5:2 A5:2 G5:4 F5:4 | E5:2 F5:2 G5:2 A5:2 Bb5:4 E5:4 | F5:4 A5:4 F5:8 |
+        D5:2 F5:2 Bb5:4 D6:4 Bb5:4 | C6:2 A5:2 F5:4 A5:4 C6:4 | Bb5:2 A5:2 G5:2 F5:2 E5:4 G5:4 | F5:4 C5:4 A4:8 |
+        D5:2 F5:2 Bb5:4 D6:6 C6:2 | A5:2 C6:2 F6:4 C6:4 A5:4 | G5:2 A5:2 Bb5:2 G5:2 E5:4 C5:4 | F5:4 C6:4 F5:4 R:4`,
+      soinnut: 'F | C | C | F | F | Bb | C | F | Bb | F | C | F | Bb | F | C | F',
+      basso: 'kulku', saestys: 'iskut',
+      rummut: 'x---s---x---s--- | x---s---x---s-ss'
+    },
+    maailmancup: { // oma sävellys: vauhdikas maailmancupin teema
+      nimi: 'Maailmancup', tempo: 158, aani: 'nelio25', kaiku: true, toisto: true, stemma: true,
+      laulu: `
+        E5:2 G5:2 B5:4 E6:4 B5:4 | C6:4 B5:2 G5:2 E5:4 G5:4 | D6:4 B5:2 G5:2 D5:4 B5:4 | A5:6 F#5:2 D5:8 |
+        E5:2 G5:2 B5:4 E6:4 G6:4 | E6:4 C6:2 G5:2 E6:8 | C6:4 A5:2 E5:2 A5:4 C6:4 | B5:6 D#6:2 F#6:8 |
+        E6:3 D6:3 C6:2 G5:4 C6:4 | D6:3 C6:3 A5:2 F#5:4 A5:4 | B5:4 D6:4 G6:8 | G6:2 F#6:2 E6:4 B5:8 |
+        C6:4 E6:4 G6:4 E6:4 | D6:4 F#6:4 A6:4 F#6:4 | D#6:4 F#6:4 B6:4 A6:4 | G6:4 F#6:4 E6:8`,
+      soinnut: 'Em | C | G | D | Em | C | Am | B | C | D | G | Em | C | D | B | Em',
+      basso: 'juoksu', saestys: 'iskut',
+      rummut: 'x-h-s-hxx-h-s-h- | x-h-s-hxx-xhs-ss'
+    },
+    japani: { // oma sävellys: pentatoninen kappale Japanin matkalle
+      nimi: 'Sappooron lumi', tempo: 96, aani: 'nelio12', kaiku: true, toisto: true,
+      laulu: `
+        E5:4 F5:4 A5:4 B5:4 | C6:6 B5:2 A5:8 | F5:4 A5:4 D5:8 | E5:12 R:4 |
+        A5:4 B5:4 C6:4 E6:4 | D6:6 C6:2 A5:8 | B5:4 A5:4 F5:4 E5:4 | E5:4 A4:4 A4:8 |
+        C6:4 B5:2 A5:2 F5:8 | E5:4 F5:4 A5:8 | D5:4 F5:4 A5:4 C6:4 | B5:8 E5:8 |
+        A5:4 C6:4 B5:4 A5:4 | F5:6 E5:2 D5:8 | E5:4 F5:4 B5:4 A5:4 | A5:12 R:4`,
+      soinnut: 'Am | F | Dm | Am | Am | F | E | Am | F | Am | Dm | E | F | Dm | E | Am',
+      basso: 'kulku', saestys: 'arpeggio',
+      rummut: 'x-------s-------'
+    },
     olympia: { // oma sävellys: juhlava marssi olympiamatkalle ja olympialaisiin
       nimi: 'Olympiamarssi', tempo: 116, aani: 'nelio50', kaiku: true, toisto: true, stemma: true,
       laulu: `

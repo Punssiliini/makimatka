@@ -25,7 +25,8 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 
 - `aanet/` – äänet omana lisänään: `aanet.js` (kaikki musiikki, kansallislaulut ja tehosteet datana; **vain tätä muutetaan**, omat äänitiedostot kohtaan `tiedostot`), `soitin.js` (Web Audio -soitin), `index.html` (kuuntelusivu), `LUEMINUT.md` (ohje käyttäjälle). Peli toimii äänettömänä, jos kansio puuttuu.
 - `index.html` – **koko peli yhdessä tiedostossa** (~2 400 riviä, HTML + CSS + JS). Ei riippuvuuksia, ei build-vaihetta. Avaa selaimessa sellaisenaan. Fontti Pixelify Sans Google Fontsista.
-- `tools/bot_kausi.py` – Playwright-botti, joka pelaa kautta läpi ja tulostaa tulokset (vaatii `pip install playwright` ja `playwright install chromium`). Käyttö: `python tools/bot_kausi.py 2.2 60` (1. luku = metriä ennen nokkaa, jolloin botti ponnistaa; 2. = montako näkymävaihetta ajetaan).
+- `tools/bot_kausi.py` – Playwright-botti, joka pelaa kokonaisia kausia ja tulostaa tulokset sarjoittain. Hypyt hoitaa pelin oma autopilotti (`__auto(ponnistus, hajonta)`), ja aika kulkee nopeutettuna (`__fast(k)`; tuomarianimaatio ohitetaan). Usea kausi yhtä aikaa omissa selainkonteksteissaan: `python tools/bot_kausi.py --rinn 4 --kaudet 8 --hajonta 1.5` (neljä kautta noin 2 min). `--nopeus 1 --nakyva --kuvat` = oikea aika, näkyvä ikkuna ja kuvakaappaukset. Vaatii `pip install playwright`.
+- `tools/palvelin.py` – paikallinen palvelin (portti 8000, kaikki osoitteet) ilman välimuistia, jotta puhelin saa aina uusimmat tiedostot. `.claude/launch.json` käyttää sitä.
 - `index.html?debug` avaa debug-koukut: `__goto(i)` (hyppää kisaan i), `__p()` (asento), `__perk(id)` (lisää kortti), `__state()`.
 
 ## Koodin rakenne (`index.html` <script>, ylhäältä alas)
@@ -80,10 +81,12 @@ Tehdään portaittain ja testataan välissä.
 ## Versiohallinta ja testaus
 
 - Git otettu käyttöön 2026-12-12 (haara `main`). Tee commit jokaisen toimivan välivaiheen jälkeen, suomeksi kirjoitetuin viestein.
-- `.claude/launch.json`: paikallinen palvelin portissa 8000 (`--bind 0.0.0.0`, jotta iPhone samassa Wi-Fi-verkossa pääsee siihen).
+- `.claude/launch.json`: paikallinen palvelin `tools/palvelin.py` portissa 8000 (kaikki osoitteet, jotta iPhone samassa Wi-Fi-verkossa pääsee siihen; ei välimuistia).
 - Botti: Playwright asennettu käyttäjäkohtaisesti (`python -m pip install --user playwright`). Windowsin sovellusten hallinta voi estää Playwrightin oman Chromiumin; käytä silloin Edgeä (`channel='msedge'`), botti vaihtaa siihen itse. Aja botti scratch-kansiossa, koska se tallentaa kuvakaappaukset nykyiseen kansioon.
 
 ## Avoimia huomioita
+
+- **Vaikeuden lopullinen säätö tehdään vasta, kun portaat ovat valmiit** (sovittu 2026-12-18). Käyttäjän mukaan peli on yhä hieman liian helppo aloittelevalla hahmolla; botin mukaan Suomen cupin mediaanisija on noin 1–2. Kirjaa havainnot, mutta älä viritä keskeneräistä.
 
 - Tasapaino: botti näkee asennon tarkasti (`__p()`), joten se ohjaa ihmistä paremmin eikä kuvaa ihmisen vaikeutta. Käytä bottia virheiden etsimiseen ja suuntaa-antavasti.
 - Lumisade piirretään kameraan sidottuna kerroksena (`drawSnowfall`), ei partikkeleina. Hypyn jälkeen hyppääjä liukuu katsomon eteen (`glideV`), yleisön määrä `crowdLevel()` 0–4 kisan arvon mukaan.
@@ -113,6 +116,6 @@ Tehdään portaittain ja testataan välissä.
 - **Tähtien katto** (2026-12-16): `soft(x, vapaa, tila)` tasaa kertoimet (yli +0,8 hidastuu, enintään noin ×2,6) ja lisätähdet (yli 60 hidastuu, enintään 110). Syy: yhdeksän kerroinkorttia antoi noin kuusinkertaiset tähdet.
 - **Valmentaja** (2026-12-16): vihreä valo antaa luvan, mutta valmentaja nostaa lipun vasta hyvässä tuuliraossa (`coachPlan`, `J.go`, `J.goAt`). Pelaaja saa lähteä jo vihreällä. `run.coach` 0–3 (Valmennuskeskus, `val`) parantaa hetken valintaa. `windAhead(s)` = tuuli lennon aikana, jos lähtee s sekunnin päästä.
 - **Kisan esittely:** laatikossa näkyvät vain erikoisolosuhteet. Tähtitavoitetta painamalla aukeaa `showTarget` (sijojen lisätähdet ja riittävä pituus). Yllätyspaketin kortit näytetään `#sGift`-näkymässä (`openGift`). Sattumakortti (r 4) tarjotaan vain kerran kaudessa (`run.luck`, `offer`).
-- **Musiikki:** `musicFor(näkymä)`: `arvokisa` (MM-kisat, myös lentomäen, ja Mäkiviikko) ja `olympia` (olympiamatka ja olympialaiset) soivat esittelyssä ja tulosnäkymissä, eivät hypyn aikana.
+- **Musiikki:** `musicFor(näkymä)` ja `worldSong(kisa)`: kartalla, pysähdyksissä ja korttivalinnassa soi seuraavan kisan maailman kappale (vaihtuu heti kartalla, käyttäjän toive 2026-12-18), kisan näkymissä oman kisan kappale: Suomen cup `matka`, Kontinental cup `kontinental`, maailmancup `maailmancup`, Japani `japani`, Mäkiviikko ja MM-kisat `arvokisa`, olympialaiset `olympia`. Hypyn aikana ei soi musiikkia.
 - Pelaaja ei voi vielä valita hahmoa (tulossa portaassa 3).
 - iPhone-testaus: aja kansiossa paikallinen palvelin (esim. `npx serve` tai `python -m http.server 8000`) ja avaa puhelimella `http://<tietokoneen IP>:8000` samassa Wi-Fi-verkossa.

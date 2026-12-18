@@ -1,81 +1,96 @@
-import asyncio,re,sys,pathlib
-PAGE = pathlib.Path(__file__).resolve().parent.parent.joinpath('index.html').as_uri() + '?debug'
+# Mäkimatkan testibotti: pelaa kokonaisia kausia ja tulostaa tulokset.
+# Hypyt hoitaa pelin oma autopilotti (?debug, __auto), ja aika kulkee --nopeus kertaa nopeammin (__fast).
+# Useampi kausi pelataan yhtä aikaa omissa selainikkunoissaan (--rinn), joilla on kullakin oma tallennus.
+#
+#   python tools/bot_kausi.py                    1 kausi, nopeus 6
+#   python tools/bot_kausi.py --rinn 4 --kaudet 8 --hajonta 1.5
+#   python tools/bot_kausi.py --nopeus 1 --nakyva --kuvat   oikeassa ajassa, ikkuna näkyvissä, kuvakaappaukset
+#
+# --ponnistus = metriä ennen nokkaa, jolloin botti ponnistaa; --hajonta = ihmismäinen virhe siihen (m, keskihajonta).
+# Valmennuskeskuksen kehitys alkaa joka kaudella alusta (uusi selainprofiili), ellei anneta --kehitys-lukua (mainetta käytettäväksi).
+import argparse, asyncio, pathlib, statistics, sys, time
 from playwright.async_api import async_playwright
+
+PAGE = pathlib.Path(__file__).resolve().parent.parent.joinpath('index.html').as_uri() + '?debug'
+ROUTE = ['Varustekauppa', 'Kisa', 'Harjoitusleiri', 'Tapahtuma', 'Lepop']  # mieluisin reitti ensin
+
+async def season(br, k, a, out):
+    ctx = await br.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1 if not a.kuvat else 2)
+    pg = await ctx.new_page(); pg.set_default_timeout(20000)
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+    tag = f'[{k + 1}]'; log = []; res = {'n': k + 1, 'comps': log, 'errs': errs, 'end': None}
+    shot = lambda name: pg.screenshot(path=f'k{k + 1}_{name}.png') if a.kuvat else asyncio.sleep(0)
+    E = lambda code: pg.evaluate('c => __eval(c)', code)
+    await pg.goto(PAGE); await pg.wait_for_timeout(200)
+    await E(f"__fast({a.nopeus}); __auto({a.ponnistus}, {a.hajonta}); SND.musiikki = () => {{}}; 1")
+    if a.kehitys: await E(f"meta.maine = {a.kehitys}; saveMeta(); 1")
+    await pg.click('#bStart')
+    try:
+        for step in range(a.askeleet):
+            on = await pg.evaluate("(document.querySelector('.scr.on') || {}).id || ''")
+            if on == '':  # hyppy käynnissä: autopilotti hoitaa
+                await pg.wait_for_function("document.querySelector('.scr.on')", timeout=120000); continue
+            if on == 'sEnd':
+                await shot('end'); res['end'] = (await pg.inner_text('#eKick')) + ' · ' + (await pg.inner_text('#eTitle')); break
+            if on in ('sIntro', 'sResult'):
+                bag = pg.locator(('#iBag' if on == 'sIntro' else '#rBag') + ' [data-k]:not([disabled])')
+                if await bag.count() and await E("comp.round !== 'qual'"): await bag.first.click()
+                if on == 'sIntro': await pg.click('#bJump')
+                else: await pg.click('#bNext')
+            elif on == 'sComp':
+                r = await E("[hill.def.city, run.ser, comp.pos, Math.round(comp.stars), Math.round(comp.target), run.hearts, run.money]")
+                log.append(r); print(tag, f'{r[0]:<22} {r[1]} sija {r[2]:>2}  ★ {r[3]}/{r[4]}  sydämet {r[5]}  {r[6]} mk', flush=True)
+                if len(log) == 1: await shot('comp')
+                await pg.click('#bComp')
+            elif on == 'sCere': await shot('cere'); await pg.click('#bCere')
+            elif on == 'sTrip': await pg.click('#bTrip')
+            elif on == 'sGift': await pg.click('#bGift')
+            elif on == 'sCards': await pg.click('#cList .card')
+            elif on == 'sMap':
+                opts = pg.locator('#mOpts .opt'); n = await opts.count()
+                if n:
+                    tx = [await opts.nth(i).locator('b').inner_text() for i in range(n)]
+                    i = min(range(n), key=lambda i: next((j for j, o in enumerate(ROUTE) if tx[i].startswith(o)), 9))
+                    await opts.nth(i).click()
+                await pg.click('#bMapGo')
+            elif on == 'sNode':
+                if await pg.locator('#bNode').is_visible():
+                    for q in range(5):  # kaupassa: osta kortteja ja esineitä niin kauan kuin rahat riittävät
+                        x = pg.locator('#nCards .card:not([disabled]), #nBag [data-s^=b]')
+                        if not await x.count(): break
+                        await x.first.click(); await pg.click('#bBuy')
+                        if await pg.locator('#sGift.on').count(): await pg.click('#bGift')
+                    await pg.click('#bNode')
+                else: await pg.locator('#nCards .opt:not([disabled])').first.click()
+            else: await pg.wait_for_timeout(100)
+            await pg.wait_for_timeout(30)
+    except Exception as ex:
+        res['end'] = 'VIRHE: ' + str(ex).split('\n')[0][:200]; await shot('virhe')
+    print(tag, 'LOPPU', res['end'], ('VIRHEET: ' + ' | '.join(errs)) if errs else '', flush=True)
+    out.append(res); await ctx.close()
+
 async def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--rinn', type=int, default=2, help='montako kautta pelataan yhtä aikaa')
+    ap.add_argument('--kaudet', type=int, default=0, help='montako kautta yhteensä (oletus = rinn)')
+    ap.add_argument('--nopeus', type=float, default=6)
+    ap.add_argument('--ponnistus', type=float, default=2.2)
+    ap.add_argument('--hajonta', type=float, default=0.0)
+    ap.add_argument('--kehitys', type=int, default=0)
+    ap.add_argument('--askeleet', type=int, default=3000)
+    ap.add_argument('--nakyva', action='store_true'); ap.add_argument('--kuvat', action='store_true')
+    a = ap.parse_args(); total = a.kaudet or a.rinn; t0 = time.time(); out = []
     async with async_playwright() as p:
-        try: b=await p.chromium.launch()
-        except Exception: b=await p.chromium.launch(channel='msedge') # Windows voi estää Playwrightin oman selaimen
-        pg=await b.new_page(viewport={'width':390,'height':844},device_scale_factor=2)
-        errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.goto(PAGE); await pg.wait_for_timeout(300)
-        await pg.click('#bStart')
-        jumps=0; shots=0
-        globals()['PG']=pg
-        pg.set_default_timeout(15000)
-        try:
-            for step in range(int(sys.argv[2]) if len(sys.argv)>2 else 400):
-                on=await pg.evaluate("(document.querySelector('.scr.on')||{}).id||''")
-                if on=='sEnd':
-                    await pg.screenshot(path='end.png'); print('END', (await pg.inner_text('#sEnd'))[:300].replace('\n',' | ')); break
-                if on in('sIntro','sResult'):
-                    x=pg.locator(('#iBag' if on=='sIntro' else '#rBag')+' button:not([disabled])')
-                    if await x.count() and await pg.evaluate("__state().comp.round!=='qual'"): await x.first.click()
-                if on=='sIntro':
-                    if shots<1: await pg.screenshot(path='intro.png')
-                    await pg.click('#bJump'); await pg.wait_for_timeout(300); continue
-                if on=='sResult':
-                    if jumps<=3: await pg.screenshot(path=f'res{jumps}.png')
-                    print('R', (await pg.inner_text('#rKick')), (await pg.inner_text('#rDist')), (await pg.inner_text('#rVerdict')))
-                    await pg.click('#bNext'); await pg.wait_for_timeout(200); continue
-                if on=='sComp':
-                    print('C', (await pg.inner_text('#cVerdict')).replace('\n',' ')); await pg.screenshot(path='comp.png'); await pg.click('#bComp'); await pg.wait_for_timeout(200); continue
-                if on=='sMap':
-                    n=await pg.locator('#mOpts .opt').count()
-                    if n:
-                        tx=[await pg.locator('#mOpts .opt b').nth(i).inner_text() for i in range(n)]
-                        order=['Varustekauppa','Kisa','Harjoitusleiri','Tapahtuma','Lepop']; i=min(range(n),key=lambda i:next(k for k,o in enumerate(order) if tx[i].startswith(o)))
-                        await pg.locator('#mOpts .opt').nth(i).click(); print('REITTI',tx,'->',tx[i])
-                    await pg.click('#bMapGo'); await pg.wait_for_timeout(200); continue
-                if on=='sNode':
-                    if await pg.locator('#bNode').is_visible():
-                        for q in range(5):
-                            x=pg.locator('#nCards .card:not([disabled]), #nBag [data-s^=b]')
-                            if not await x.count(): break
-                            await x.first.click(); await pg.click('#bBuy'); await pg.wait_for_timeout(100)
-                            if await pg.locator('#sGift.on').count(): await pg.click('#bGift')
-                        print('SOLMU',(await pg.inner_text('#nTitle')),await pg.evaluate("[__state().run.money,__state().run.bag.join()]")); await pg.click('#bNode')
-                    else: await pg.locator('#nCards .opt:not([disabled])').first.click()
-                    await pg.wait_for_timeout(200); continue
-                if on=='sCere':
-                    await pg.wait_for_timeout(3500); await pg.screenshot(path='cere.png'); await pg.click('#bCere'); await pg.wait_for_timeout(200); continue
-                if on=='sTrip': await pg.wait_for_timeout(1000); await pg.click('#bTrip'); await pg.wait_for_timeout(200); continue
-                if on=='sGift': await pg.click('#bGift'); await pg.wait_for_timeout(200); continue
-                if on=='sCards':
-                    await pg.click('#cList .card'); await pg.wait_for_timeout(200); continue
-                # jump
-                jumps+=1
-                await pg.wait_for_function("__J()&&(__J().light==='green'||__state().phase!=='ready')",timeout=60000); await pg.keyboard.press('Space'); await pg.evaluate("d=>{const f=()=>{const J=__J();if(!J||J.q>=0||__state().phase==='flight')return;if(__state().phase==='inrun'&&__d()<=d){dispatchEvent(new KeyboardEvent('keydown',{code:'Space'}));return}requestAnimationFrame(f)};f()}", float(sys.argv[1])) # ponnistus sivun sisällä, ettei yhteysviive myöhästytä sitä
-                tapped=False; landed=False; took=False; last=0
-                for i in range(900):
-                    await pg.wait_for_timeout(15)
-                    st=await pg.evaluate("[document.getElementById('hint').textContent, __state().phase==='inrun', document.querySelector('#gauge i').style.top, (document.querySelector('.scr.on')||{}).id||'']")
-                    hint,sp,top,scr=st
-                    if scr: break
-                    if not tapped:
-                        pass
-                    if not tapped:
-                        # ponnistus, kun matkaa nokalle on enintaan argv[1] metria
-                        if sp and await pg.evaluate('__J()&&__J().q>=0'): tapped=True
-                        continue
-                    if jumps==1 and not took and i>25: await pg.screenshot(path='takeoff.png'); took=True
-                    if jumps==1 and i==60: await pg.screenshot(path='fly.png')
-                    pv=await pg.evaluate("__p()")
-                    if i-last>6:
-                        if pv>.07: await pg.keyboard.press('ArrowRight'); last=i
-                        elif pv<-.07: await pg.keyboard.press('ArrowLeft'); last=i
-                    if jumps==1 and i in (20,45,70): await pg.screenshot(path=f'n{i}.png')
-                    if not landed and 'Molemmat' in hint: await pg.keyboard.press('ArrowDown'); landed=True
-        except Exception as ex:
-            print('FAIL',str(ex)[:1500]); print(await pg.evaluate("[[...document.querySelectorAll('.scr.on')].map(e=>e.id),__state().phase,__state().run&&__state().run.i,document.getElementById('jOv').style.display,document.getElementById('pause').className,document.querySelectorAll('.card').length,JSON.stringify(__state().run.perks.map(p=>p.id))]")); await pg.screenshot(path='fail.png')
-        print(errs); await b.close()
+        try: br = await p.chromium.launch(headless=not a.nakyva)
+        except Exception: br = await p.chromium.launch(channel='msedge', headless=not a.nakyva)  # Windows voi estää Playwrightin oman selaimen
+        q = list(range(total))
+        async def worker():
+            while q: await season(br, q.pop(0), a, out)
+        await asyncio.gather(*[worker() for _ in range(min(a.rinn, total))])
+        await br.close()
+    full = sum(1 for r in out if r['end'] and 'loppuun' in r['end'])
+    print(f'\n== {total} kautta, {time.time() - t0:.0f} s. Loppuun asti: {full}/{total}. Virheitä: {sum(len(r["errs"]) for r in out)}')
+    for s, n in (('s', 'Suomen cup'), ('k', 'Kontinental cup'), ('w', 'Maailmancup')):
+        c = [r for x in out for r in x['comps'] if r[1] == s]
+        if c: print(f'   {n:<16} {len(c):>3} kisaa, sijan mediaani {statistics.median(r[2] or 99 for r in c):>4}, tavoitteeseen {sum(r[3] >= r[4] for r in c) / len(c):.0%}')
 asyncio.run(main())

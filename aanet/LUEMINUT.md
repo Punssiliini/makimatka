@@ -12,7 +12,7 @@ Peli toimii myös ilman tätä kansiota, mutta silloin äänettömänä.
 2. Lisää `aanet.js`:n alkuun kohtaan `tiedostot` rivi, esimerkiksi `'musiikki/valikko': 'valikko.mp3',`.
 3. Päivitä pelin sivu. Jos nimi on väärin tai tiedosto puuttuu, peli soittaa 8-bittisen version.
 
-Nimet: `musiikki/valikko`, `musiikki/matka`, `laulu/FIN` (maan tunnus), `tehoste/ponnistus` (nimi `tehosteet`-listasta), `jatkuva/liuku`. Kuuntelusivu näyttää kaikki nimet. Musiikkitiedostot ja jatkuvat äänet toistuvat silmukkana. Omat tiedostot toimivat vain palvelimen kautta, eivät tiedostoa kaksoisklikkaamalla.
+Nimet: `musiikki/valikko`, `musiikki/matka` (Suomen cup), `musiikki/kontinental`, `musiikki/maailmancup`, `musiikki/japani`, `musiikki/arvokisa`, `musiikki/olympia`, `laulu/FIN` (maan tunnus), `tehoste/ponnistus` (nimi `tehosteet`-listasta), `jatkuva/liuku`. Kuuntelusivu näyttää kaikki nimet. Musiikkitiedostot ja jatkuvat äänet toistuvat silmukkana. Omat tiedostot toimivat vain palvelimen kautta, eivät tiedostoa kaksoisklikkaamalla.
 
 ## Oma kappale nuotteina
 

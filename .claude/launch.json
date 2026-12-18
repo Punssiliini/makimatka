@@ -4,7 +4,7 @@
     {
       "name": "makimatka",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8000", "--bind", "0.0.0.0"],
+      "runtimeArgs": ["tools/palvelin.py", "8000"],
       "port": 8000
     }
   ]

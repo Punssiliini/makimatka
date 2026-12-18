@@ -914,6 +914,16 @@ function coachPlan() {
   if (best - c[0][0] < .2) { J.goAt = T + .5; return; } // waiting would not help
   const [lo, hi] = [[.35, .75], [.6, .85], [.8, .95], [1, 1]][l]; J.goAt = T + by[Math.round((by.length - 1) * rnd(lo, hi))][1];
 }
+// Test autopilot: starts on the coach's flag, takes off AUTO.d m before the edge (with a human-like error AUTO.err), steers like the old bot and lands on time.
+function autoPilot(dt) {
+  const A = AUTO;
+  if (phase === 'ready') { A.at = A.d + gauss() * A.err; if (J.light === 'green' && (J.go || J.lightT > 4)) tryStart(); }
+  else if (phase === 'inrun') { if (J.q < 0 && L() - J.s <= A.at) tapTakeoff(); }
+  else if (phase === 'flight') {
+    if ((A.t = (A.t || 0) + dt) > A.every) { A.t = 0; if (J.p > .07) nudge('R'); else if (J.p < -.07) nudge('L'); }
+    if (!J.landKind && $('padL').classList.contains('hot') && !lateTakeoff()) landInput();
+  }
+}
 function tryStart() { if (J.light === 'green') { startInrun(); return; } SND.soi('ei_lupaa'); }
 const chg = $('coach').getContext('2d');
 function drawCoach() {
@@ -1159,6 +1169,7 @@ function update(dt) {
   for (const p of parts) { if (p.g !== 0) p.vy -= 9.81 * dt * .6; p.x += p.vx * dt; p.y += p.vy * dt; }
   if (shake > 0) shake -= dt;
   if (!hill || !J) return;
+  if (AUTO) autoPilot(dt);
   if (J.extT >= 0) J.extT += dt;
   if (phase === 'ready') startLight(dt);
   if (phase === 'ready' || phase === 'inrun') {
@@ -1988,7 +1999,7 @@ $('bStart').onclick = () => { if (savedRun && !armed($('bStart'), 'Vanha kausi p
 $('bCont').onclick = resumeRun;
 $('bJump').onclick = startRound;
 
-function jumpDone() { const r = judge(); const st = !comp.practice && comp.round !== 'qual' ? starCalc(r) : null; showJudges(r, st, () => jumpDoneAfter(r, st)); }
+function jumpDone() { const r = judge(); const st = !comp.practice && comp.round !== 'qual' ? starCalc(r) : null; if (SPEED > 1) jumpDoneAfter(r, st); else showJudges(r, st, () => jumpDoneAfter(r, st)); }
 function jumpDoneAfter(r, st) {
   const rd = comp.round;
   if (comp.practice) return practiceDone(r);
@@ -2753,12 +2764,18 @@ function loopSounds() {
   SND.jatkuva('tuuli', on && phase === 'flight' ? clamp((Math.hypot(J.vx, J.vy) - 18) / 16, .1, 1) : null);
   const c = on ? crowdLevel() : 0; SND.jatkuva('yleiso', c ? c / 4 * clamp(.35 + J.x / hill.HS * .65, .3, 1) : null);
 }
-const MUSIC = { sTitle: 'valikko', sPrac: 'valikko', sShop: 'valikko', sEnd: 'valikko', sMap: 'matka', sNode: 'matka', sCards: 'matka', sComp: 'matka', sIntro: 'matka', sTrip: 'matka' }; // others are silent
+const MUSIC = { sTitle: 'valikko', sPrac: 'valikko', sShop: 'valikko', sEnd: 'valikko' }; // others are silent, or play the music of the season's world (worldSong)
+const ON_TOUR = ['sMap', 'sNode', 'sCards', 'sGift', 'sIntro', 'sResult', 'sComp'];
+// The music of a competition: it changes on the map as soon as the next competition belongs to another series, region or event.
+const worldSong = d => d.ev === 'ol' ? 'olympia' : ['mm', 'lm', 'mv'].includes(d.ev) ? 'arvokisa' : d.g === 'j' ? 'japani' : { s: 'matka', k: 'kontinental', w: 'maailmancup' }[d.ser];
 // the big competitions have music of their own, also between the jumps
 function musicFor(id) {
   if (id === 'sTrip') return 'olympia';
-  const d = comp && !comp.practice && hill && hill.def, at = ['sIntro', 'sResult', 'sComp'].includes(id);
-  return at && d && d.ev === 'ol' ? 'olympia' : at && d && ['mm', 'lm', 'mv'].includes(d.ev) ? 'arvokisa' : MUSIC[id] || null;
+  if (run && ON_TOUR.includes(id) && !(comp && comp.practice)) {
+    const at = ['sIntro', 'sResult', 'sComp'].includes(id) && comp && hill && hill.def.ser; // in a competition: its own music, otherwise the next one's
+    return worldSong(at ? hill.def : COMPS[Math.min(run.cal, COMPS.length - 1)]);
+  }
+  return MUSIC[id] || null;
 }
 function soundButtons() { document.querySelectorAll('[data-snd]').forEach(b => { const k = b.dataset.snd, on = SND.asetukset[k]; b.classList.toggle('on', !!on); b.textContent = `${k === 'musiikki' ? 'Musiikki' : 'Tehosteet'}: ${on ? 'päällä' : 'pois'}`; }); }
 document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { SND.vaihda(b.dataset.snd); soundButtons(); });
@@ -2766,12 +2783,13 @@ addEventListener('click', e => { const b = e.target.closest && e.target.closest(
 soundButtons(); SND.musiikki('valikko');
 ['p', 'a', 'j'].forEach((r, i) => setTimeout(() => regionMap(r), 400 + i * 250)); // draw the maps beforehand, so that a new season starts at once
 let last = performance.now(), acc = 0, FDT = 1 / 60;
+let SPEED = 1, AUTO = null; // tests only (?debug): time runs SPEED times faster, AUTO = autopilot
 function frame(now) {
   let real = Math.min(.1, (now - last) / 1000); last = now;
   { const r = real * 120, k = Math.round(r); if (k >= 1 && Math.abs(r - k) < .3) real = k / 120; } // even out timer noise
   if (paused) real = 0;
   FDT = real;
-  const sim = real * tempo(), n = Math.max(1, Math.ceil(sim / DT - 1e-6)), h = sim / n;
+  const sim = real * tempo() * SPEED, n = Math.max(1, Math.ceil(sim / DT - 1e-6)), h = sim / n;
   if (!paused) for (let i = 0; i < n; i++) update(h);
   render(); try { loopSounds(); } catch (e) { console.error(e); } // a sound problem must never stop the game
   if (window.__log && J) window.__log.push([now, cam.x, cam.s, J.x, phase]);
@@ -2784,6 +2802,7 @@ if (/[?&]debug/.test(location.search)) {
   window.__map = l => { newRun(); run.money = 150; while (run.L < l) { const c = run.trail[run.L] = openCols()[0], n = run.path[run.L][c]; if (n.t === 'comp') { run.i = n.i; run.cal = n.i + 1; run.jumped++; } run.L++; } showMap(); }; // route at layer l
   window.__node = (t, ev) => { newRun(); run.money = 150; run.L = 2; run.trail = [0, 0]; run.path[2][0] = { t, x: 100, y: 80 }; enterNode(0); if (ev) { run.node.ev = ev; showNode(); } }; // 'shop' | 'camp' | 'event' | 'rest'
   window.__finish = (d, kind = 'tel') => { Object.assign(J, { dist: d, landQ: kind, q: 1, pN: 1, pAbs: .1, vnLand: 6, crashWhy: 'Testi.', res: kind === 'crash' ? 'crash' : 'landed' }); phase = 'done'; jumpDone(); }; // skip the jump
+  window.__fast = k => { SPEED = k; }; window.__auto = (d = 2.2, err = 0, every = .1) => { AUTO = d === null ? null : { d, err, every }; };
   window.__eval = s => eval(s); // tests: read and change anything inside the game
   window.__p = () => J ? J.p : 0; window.__perk = id => run.perks.push(PERKS.find(p => p.id === id)); window.__state = () => ({ phase, run, comp }); window.__hill = () => hill; window.__d = () => L() - J.s; window.__J = () => J; window.__cam = () => cam; }
 }

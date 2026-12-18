@@ -70,9 +70,10 @@ Tehdään portaittain ja testataan välissä.
 - Kauppa: napautus vain valitsee (`N.sel`, "Valittu"), ja alapalkin punainen `#bBuy` ostaa. Myydä voi vain repussa olevia esineitä (käyttäjän toive).
 - Raha: sijoitus 10–80 mk + tähtibonus enintään 30 mk. Kaupan hinnat (`PRICE`, `cost`) nousevat 4 % jokaisesta pidetystä kisasta.
 
-**Porras 3: kokemustasot + haasteet**
-- XP hypyistä (täydellinen ponnistus, telemark, yli K) → tasonnousu kesken kauden → pieni bonus heti (Vampire Survivors -henki).
-- Haasteet/saavutukset avaavat kortteja, varusteita, hahmoja ja puvun värejä ("Yli HS Hollolassa", "Voita Mäkiviikko ilman tasajalkaa").
+**Porras 3: kokemustasot + haasteet – tehty (2026-12-18), ei vielä testattu puhelimella.**
+- Kokemus: `jumpXp(r)` (ehjä hyppy 2, nappiponnistus 8 / hyvä 4, telemark 5, yli K 4 / yli HS 8) ja kisan lopussa `gainXp` (voitto 25, palli 12, top 10 5, tähtitavoite 8). Taso vaatii `xpNeed(l) = 30 + 20·l`. `run.xp`, `run.lvl`, `run.lvUp` (odottavat palkinnot). Tasonnousun palkinto valitaan heti: kierrosten välissä `#bNext` muuttuu tekstiksi "Taso N! Valitse palkinto", kisan jälkeen `afterComp` näyttää sen ennen kortteja. Näkymä `#sLevel` (`showLevel`), palkinnot `LVLS` (pieniä, noin puolet leirin tehosta; `run.lvMult` lisää kertoimeen). Lompakossa näkyy taso ja palkki.
+- Haasteet `CHALS` (k = jump, comp, tour, level, season; tarkistus `chal(k, c)`), tehdyt `meta.ch`. Palkinto: maine, lukitun kortin avaus (`r.card`), sekä hahmot `HEROES` ja puvut `SUITS`, joilla on `ch` = avaava haaste. Ilmoitus `toast()` (`#toast`). Kauden laskurit: `run.cnt.tel`, `comp.perf`, `run.hurt`, `run.mvBad`.
+- Valmennuskeskuksessa valitaan hahmo (`meta.hero`, vaikuttaa `newRun`issa) ja puku (`meta.suit`, `suitC()` värittää hyppääjän), ja siellä on haastelista.
 
 **Porras 4: panostasot + rivaali**
 - Voitettu kausi avaa vaikeamman panostason (Balatron stakes): kovempi AI, vähemmän sydämiä, kovemmat tuulet, korkeammat tavoitteet.
@@ -117,5 +118,4 @@ Tehdään portaittain ja testataan välissä.
 - **Valmentaja** (2026-12-16): vihreä valo antaa luvan, mutta valmentaja nostaa lipun vasta hyvässä tuuliraossa (`coachPlan`, `J.go`, `J.goAt`). Pelaaja saa lähteä jo vihreällä. `run.coach` 0–3 (Valmennuskeskus, `val`) parantaa hetken valintaa. `windAhead(s)` = tuuli lennon aikana, jos lähtee s sekunnin päästä.
 - **Kisan esittely:** laatikossa näkyvät vain erikoisolosuhteet. Tähtitavoitetta painamalla aukeaa `showTarget` (sijojen lisätähdet ja riittävä pituus). Yllätyspaketin kortit näytetään `#sGift`-näkymässä (`openGift`). Sattumakortti (r 4) tarjotaan vain kerran kaudessa (`run.luck`, `offer`).
 - **Musiikki:** `musicFor(näkymä)` ja `worldSong(kisa)`: kartalla, pysähdyksissä ja korttivalinnassa soi seuraavan kisan maailman kappale (vaihtuu heti kartalla, käyttäjän toive 2026-12-18), kisan näkymissä oman kisan kappale: Suomen cup `matka`, Kontinental cup `kontinental`, maailmancup `maailmancup`, Japani `japani`, Mäkiviikko ja MM-kisat `arvokisa`, olympialaiset `olympia`. Hypyn aikana ei soi musiikkia.
-- Pelaaja ei voi vielä valita hahmoa (tulossa portaassa 3).
 - iPhone-testaus: aja kansiossa paikallinen palvelin (esim. `npx serve` tai `python -m http.server 8000`) ja avaa puhelimella `http://<tietokoneen IP>:8000` samassa Wi-Fi-verkossa.

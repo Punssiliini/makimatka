@@ -149,6 +149,7 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="chips snd"><button class="chip" data-snd="musiikki"></button><button class="chip" data-snd="tehosteet"></button></div>
   <details class="help" id="tHelp"><summary>Näin pelaat</summary><div>
   <p class="muted">Kausi alkaa Suomen cupista, jatkuu Kontinental cupissa ja nousee maailmancupiin. Taso kovenee sarja sarjalta. Kausi huipentuu Mäkiviikkoon ja arvokisoihin: vuorovuosin hiihdon ja lentomäen MM-kisat, ja joka neljäs kausi lisäksi olympialaiset. Jokaisessa kisassa on tähtitavoite: tähdet = (pisteet + bonukset) × kerroin (korttien kertoimet lasketaan yhteen), ja lisäksi saat tähtiä sijoituksesta (voitosta eniten). Tavoitteet kasvavat kisa kisalta, joten tarvitset kortteja, joiden kertoimet kasautuvat. Jos tavoite jää saavuttamatta, menetät sydämen. Sydämiä on kolme.</p>
+  <p class="muted">Hypyistä ja sijoituksista kertyy kokemusta. Jokaisella tasolla valitset pienen palkinnon, joka tulee voimaan heti. Haasteet avaavat Valmennuskeskukseen uusia hahmoja, pukuja ja kortteja.</p>
   <p class="muted">Kisojen välissä valitset reitin: voit hypätä lisäkisan, käydä kaupassa tai harjoitusleirillä, levätä tai katsoa, mitä matkalla tapahtuu. Palkintorahoilla (mk) ostat kortteja ja reppuun kertakäyttöisiä esineitä. Esineet otat käyttöön itse ennen hyppyä. Kauden lopussa jokaisesta säästetystä 20 markasta tulee yksi maine.</p>
   <ul class="steps">
     <li><b>1</b><span>Odota <strong>vihreää valoa</strong> ja valmentajan lippua. <strong>Napauta</strong>, kun tuuli on hyvä, niin lähdet liikkeelle. Jos tuulee yli 2 m/s, lupaa pitää odottaa.</span></li>
@@ -265,6 +266,9 @@ h2{text-shadow:3px 3px 0 #061226}
 .wallet{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-weight:700;font-size:18px}
 .wallet span{display:inline-flex;align-items:center;gap:5px}
 .wallet svg{width:18px;height:18px}
+.wallet .xp i{display:inline-block;width:34px;height:7px;background:#16304f;box-shadow:0 0 0 2px #061226}.wallet .xp b{display:block;height:100%;background:#9fd3ff}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);z-index:80;width:min(92vw,420px);background:#0b2342;border:3px solid var(--gold);box-shadow:0 0 0 3px #061226,0 6px 0 3px #061226;padding:8px 12px;font-size:15px;line-height:1.3;text-align:center;display:none;pointer-events:none}#toast b{display:block;color:var(--gold);font-size:18px}
+.shop .suits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.suits button{min-height:58px;padding:6px;font-size:14px;letter-spacing:0;display:grid;justify-items:center;gap:3px;background:#1f4370}.suits button i{width:26px;height:16px;box-shadow:0 0 0 2px #061226}.suits button.on{outline:3px solid var(--gold)}.shop .ch{opacity:.55}
 .strip{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#0e2747;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;margin:0 4px}
 .strip>svg{display:block}
 .strip .av{cursor:pointer}
@@ -347,6 +351,13 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="cards" id="cList"></div>
   <div class="perks" id="kPerks" style="margin-top:14px"></div>
 </div></section>
+<section class="scr" id="sLevel"><div class="wrap">
+  <div class="kick">Kokemus</div>
+  <h2 id="lvTitle" style="font-size:46px"></h2>
+  <p class="muted" id="lvText" style="color:#f4f8fc"></p>
+  <div class="opts" id="lvList"></div>
+</div></section>
+<div id="toast" role="status"></div>
 <section class="scr" id="sGift"><div class="wrap">
   <div class="kick">Yllätyspaketti</div>
   <h2 style="font-size:38px">Paketista paljastui</h2>
@@ -367,7 +378,7 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="kick">Pysyvät päivitykset</div>
   <h2 style="font-size:40px">Valmennuskeskus</h2>
   <div class="maine" id="shMaine"></div>
-  <p class="muted">Mainetta kertyy kauden lopussa cup-pisteistä, voitoista ja palkintopalleista. Mitä enemmän sinulla on jo vauhtia, kantoa ja ponnistusta, sitä vähemmän seuraava lisä tuo. Päivitykset ovat voimassa jokaisella kaudella, ja avatut kortit tulevat mukaan korttivalintoihin.</p>
+  <p class="muted">Hahmo ja puku valitaan täällä, ja haasteet avaavat uusia. Mainetta kertyy kauden lopussa cup-pisteistä, voitoista ja palkintopalleista. Mitä enemmän sinulla on jo vauhtia, kantoa ja ponnistusta, sitä vähemmän seuraava lisä tuo. Päivitykset ovat voimassa jokaisella kaudella, ja avatut kortit tulevat mukaan korttivalintoihin.</p>
   <div class="shop" id="shList"></div>
   <button class="ghost" id="bWipe" style="margin-top:36px">Poista kehitys…</button>
 </div>
@@ -698,7 +709,7 @@ const SHOP = [
 ];
 
 // ---------- Persistence ----------
-const newMeta = () => ({ maine: 0, lv: {}, un: [], best: 0, bestRank: 0, seasons: 0, pb: {} });
+const newMeta = () => ({ maine: 0, lv: {}, un: [], best: 0, bestRank: 0, seasons: 0, pb: {}, ch: {}, hero: 'nuori', suit: 'pun' });
 let meta = newMeta();
 try { const m = JSON.parse(localStorage.getItem('makimatka-meta') || 'null'); if (m) meta = Object.assign(meta, m); } catch (e) {}
 function saveMeta() { try { localStorage.setItem('makimatka-meta', JSON.stringify(meta)); } catch (e) {} }
@@ -708,8 +719,9 @@ let run, comp, hill, J, phase = 'title', cam = { x: 0, y: 0, s: 0 }, parts = [],
 
 function newRun() {
   const year = meta.seasons + 1; COMPS = season(year);
-  run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], year, ser: 's', cup: { s: {}, k: {}, w: {} }, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null, jumped: 0, money: 0, bag: [], fx: [], quests: [], seen: [], path: makePath(), L: 0, trail: [], cal: 0, node: null };
+  run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], year, ser: 's', xp: 0, lvl: 1, lvUp: 0, cnt: { tel: 0 }, hurt: 0, mvBad: false, cup: { s: {}, k: {}, w: {} }, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null, jumped: 0, money: 0, bag: [], fx: [], quests: [], seen: [], path: makePath(), L: 0, trail: [], cal: 0, node: null };
   for (const it of SHOP) { const l = meta.lv[it.id] || 0; if (l) it.f(run, l); }
+  const hero = HEROES[meta.hero] && open_(HEROES[meta.hero]) ? HEROES[meta.hero] : HEROES.nuori; hero.f(run); run.hero = hero.n;
   for (const q in run.cup) { for (const r of fieldOf(q)) run.cup[q][r.n] = 0; run.cup[q][ME] = 0; }
   run.note = `Kausi ${year} alkaa Suomen cupista. Kauden huipennus: ${goalOf(year)}.`;
 }
@@ -755,6 +767,110 @@ function jumpToComp(i) {
   for (let l = 0; l < run.L; l++) { const y = run.path[l], c = y.findIndex(n => n.t === 'comp'); run.trail.push(y.length === 1 ? 0 : l && !linked(l - 1, run.trail[l - 1], c) || c < 0 ? 1 : c); }
 }
 function pay(n) { run.money += n; }
+// ---------- Experience (stage 3) ----------
+// Jumps and results give experience during the season; every level gives a small bonus at once (pick one of three).
+const xpNeed = l => 30 + 20 * l;
+const LVLS = [
+  { id: 'syd', n: 'Lepohetki', d: '+1 sydän.', ic: 'heart', need: s => s.hearts < s.maxHearts, f: () => heal() },
+  { id: 'mk', n: 'Sponsori', d: '+30 mk.', ic: 'coin', f: () => pay(30) },
+  { id: 'vau', n: 'Liukkaat sukset', d: 'Vauhtia +0,5 % loppukaudeksi.', ic: 'ski', f: s => s.speed += .005 },
+  { id: 'kan', n: 'Lentotuntuma', d: 'Kantovoima +0,8 % loppukaudeksi.', ic: 'wing', f: s => s.lift += .008 },
+  { id: 'voi', n: 'Räjähtävyys', d: 'Ponnistusvoima +4 % loppukaudeksi.', ic: 'spring', f: s => s.power += .04 },
+  { id: 'aj', n: 'Rytmitaju', d: 'Ponnistusikkuna 10 % leveämpi loppukaudeksi.', ic: 'eye', f: s => s.window *= 1.1 },
+  { id: 'tyy', n: 'Tyylitaju', d: 'Jokainen tuomari antaa +0,3 pistettä loppukaudeksi.', ic: 'star', f: s => s.style += .3 },
+  { id: 'kerr', n: 'Itseluottamus', d: '+0,1 kertoimeen loppukaudeksi.', ic: 'mult', f: s => s.lvMult = (s.lvMult || 0) + .1 },
+  { id: 'esi', n: 'Huoltajan lahja', d: 'Satunnainen esine reppuun.', ic: 'bag', need: s => s.bag.length < BAG, f: s => s.bag.push(ITEMS[Math.floor(Math.random() * ITEMS.length)].id) }
+];
+// ---------- Challenges, characters and suits ----------
+// k = when the challenge is checked: jump, comp, tour (a cup or the Mäkiviikko decided), level, season. r = reward (maine, card = a locked card opened for free).
+const CHALS = [
+  { id: 'eka_k', n: 'Ensimmäinen K-piste', d: 'Hyppää kisassa yli K-pisteen.', k: 'jump', t: c => !c.r.crashed && J.dist >= hill.K, r: { maine: 10 } },
+  { id: 'hs_hol', n: 'Hollolan jättiläinen', d: 'Hyppää Hollolassa yli HS:n.', k: 'jump', t: c => !c.r.crashed && hill.def.city === 'Hollola' && J.dist >= hill.HS, r: { maine: 20 } },
+  { id: 'napit3', n: 'Kolme nappia', d: 'Tee kolme nappiponnistusta samassa kisassa.', k: 'jump', t: () => comp.perf >= 3, r: { card: 'kot' } },
+  { id: 'fly200', n: 'Lentäjä', d: 'Hyppää lentomäessä yli 200 metriä.', k: 'jump', t: c => !c.r.crashed && hill.flying && J.dist >= 200, r: {} },
+  { id: 'tm10', n: 'Telemark-taiteilija', d: 'Tee 10 telemarkia yhden kauden aikana.', k: 'jump', t: () => run.cnt.tel >= 10, r: {} },
+  { id: 'voitto', n: 'Ensimmäinen voitto', d: 'Voita kisa.', k: 'comp', t: c => c.pos === 1, r: { maine: 15 } },
+  { id: 'sc_win', n: 'Kotikentän kuningas', d: 'Voita Suomen cup.', k: 'tour', t: c => c.ev === 'sc' && c.tp === 1, r: {} },
+  { id: 'kc_win', n: 'Kontinentaalinen', d: 'Voita Kontinental cup.', k: 'tour', t: c => c.ev === 'kc' && c.tp === 1, r: { maine: 30, card: 'kul' } },
+  { id: 'mv_win', n: 'Mäkiviikon voittaja', d: 'Voita Mäkiviikko.', k: 'tour', t: c => c.ev === 'mv' && c.tp === 1, r: { maine: 40 } },
+  { id: 'mv_puhdas', n: 'Puhdas Mäkiviikko', d: 'Voita Mäkiviikko ilman tasajalkaa ja kaatumista.', k: 'tour', t: c => c.ev === 'mv' && c.tp === 1 && !run.mvBad, r: { maine: 40 } },
+  { id: 'mitali', n: 'Mitalisti', d: 'Voita mitali MM-kisoista tai olympialaisista.', k: 'comp', t: c => c.big && c.pos >= 1 && c.pos <= 3, r: { maine: 30 } },
+  { id: 'ol_kulta', n: 'Olympiavoittaja', d: 'Voita olympiakulta.', k: 'comp', t: c => c.ev === 'ol' && c.pos === 1, r: { maine: 60 } },
+  { id: 'lvl10', n: 'Kokenut konkari', d: 'Nouse yhden kauden aikana tasolle 10.', k: 'level', t: () => run.lvl >= 10, r: {} },
+  { id: 'ehja', n: 'Sydän kestää', d: 'Hyppää kausi loppuun menettämättä sydäntä.', k: 'season', t: c => c.done && !run.hurt, r: { maine: 50 } },
+  { id: 'kristalli', n: 'Kristallipallo', d: 'Voita maailmancup.', k: 'season', t: c => c.done && c.pos === 1, r: { maine: 60 } }
+];
+// ch = the challenge that unlocks it
+const HEROES = {
+  nuori: { n: 'Nuori lupaus', d: 'Tavallinen aloittelija ilman erityispiirteitä.', f: () => {} },
+  onni: { n: 'Onnenpoika', d: 'Aloittaa kauden 60 markalla ja yhdellä esineellä.', ch: 'sc_win', f: s => { s.money += 60; s.bag.push(ITEMS[Math.floor(Math.random() * ITEMS.length)].id); } },
+  tyyli: { n: 'Tyyliniekka', d: 'Tuomarit antavat +0,5 pistettä, mutta vauhtia on 1 % vähemmän.', ch: 'tm10', f: s => { s.style += .5; s.speed -= .01; } },
+  lentaja: { n: 'Lentäjä', d: 'Kantovoima +2 %, mutta ponnistusvoima −6 %.', ch: 'fly200', f: s => { s.lift += .02; s.power -= .06; } },
+  konkari: { n: 'Konkari', d: '+1 sydän, mutta kokemusta kertyy 25 % hitaammin.', ch: 'lvl10', f: s => { s.hearts++; s.maxHearts++; s.xpMul = .75; } }
+};
+// c = suit, dark side, arm, stripe, helmet
+const SUITS = {
+  pun: { n: 'Punainen', c: ['#e63946', '#a51f2b', '#c42a37', '#f4f8fc', '#f4f8fc'] },
+  sin: { n: 'Hollolan sininen', ch: 'hs_hol', c: ['#2f6fc4', '#1d4a8a', '#2758a8', '#f4f8fc', '#f4f8fc'] },
+  kel: { n: 'Kontinental-keltainen', ch: 'kc_win', c: ['#f2b430', '#b3801a', '#d49a22', '#1b1f2a', '#1b1f2a'] },
+  vih: { n: 'Metsänvihreä', ch: 'ehja', c: ['#2f9a62', '#1d6a42', '#268050', '#f4f8fc', '#f4f8fc'] },
+  mus: { n: 'Lentäjän musta', ch: 'fly200', c: ['#2b3040', '#15182a', '#22263a', '#ffc53d', '#ffc53d'] },
+  hop: { n: 'Hopea', ch: 'mitali', c: ['#c9d3df', '#7f8a99', '#a8b3c2', '#2b3550', '#e9eef5'] },
+  kul: { n: 'Kulta', ch: 'mv_puhdas', c: ['#ffc53d', '#b8860b', '#e0a92a', '#f4f8fc', '#ffc53d'] },
+  oly: { n: 'Olympiavalkoinen', ch: 'ol_kulta', c: ['#f4f8fc', '#a9bdd4', '#d8e3f0', '#2f6fc4', '#ffc53d'] },
+  kri: { n: 'Kristalli', ch: 'kristalli', c: ['#9fd3ff', '#4f8fc4', '#79b2e8', '#ffffff', '#ffffff'] }
+};
+const open_ = x => !x.ch || meta.ch[x.ch];
+const suitC = () => (SUITS[meta.suit] && open_(SUITS[meta.suit]) ? SUITS[meta.suit] : SUITS.pun).c;
+function chal(k, c) {
+  if (!run || comp && comp.practice) return;
+  for (const h of CHALS) if (h.k === k && !meta.ch[h.id] && h.t(c)) { meta.ch[h.id] = 1; saveMeta(); toast(`Haaste suoritettu: ${h.n}`, rewardOf(h, true)); }
+}
+function rewardOf(h, give) {
+  const out = [], R = h.r;
+  if (R.maine) { if (give) meta.maine += R.maine; out.push(`+${R.maine} mainetta`); }
+  if (R.card) { if (give && !meta.un.includes(R.card)) meta.un.push(R.card); out.push(`kortti ${perkOf(R.card).n}`); }
+  for (const s of Object.values(HEROES)) if (s.ch === h.id) out.push(`hahmo ${s.n}`);
+  for (const s of Object.values(SUITS)) if (s.ch === h.id) out.push(`puku ${s.n}`);
+  if (give) saveMeta();
+  return out.join(' · ');
+}
+const toasts = [];
+function toast(title, txt) {
+  toasts.push([title, txt]); if (toasts.length > 1) return;
+  const next = () => { const [a, b] = toasts[0]; const e = $('toast'); e.innerHTML = `<b>${esc(a)}</b>${esc(b)}`; e.style.display = 'block'; SND.soi('haaste'); setTimeout(() => { toasts.shift(); e.style.display = 'none'; if (toasts.length) setTimeout(next, 250); }, 3400); };
+  next();
+}
+// experience from one jump; returns a line for the result screen
+function jumpXp(r) {
+  const tel = J.landQ === 'tel', g = [];
+  if (!r.crashed) {
+    g.push([2, 'ehjä hyppy']);
+    if (J.q >= 1) g.push([8, 'nappiponnistus']); else if (J.q >= .85) g.push([4, 'hyvä ponnistus']);
+    if (tel) g.push([5, 'telemark']);
+    if (J.dist >= hill.HS) g.push([8, 'yli HS']); else if (J.dist >= hill.K) g.push([4, 'yli K']);
+    if (tel) run.cnt.tel++; if (J.q >= 1) comp.perf = (comp.perf || 0) + 1;
+  }
+  if (hill.def.ev === 'mv' && (r.crashed || J.landQ.startsWith('two'))) run.mvBad = true;
+  chal('jump', { r });
+  return gainXp(g);
+}
+function gainXp(g) {
+  g = g.filter(x => x[0] > 0); if (!g.length) return '';
+  const v = Math.round(g.reduce((a, x) => a + x[0], 0) * (run.xpMul || 1)), up0 = run.lvUp;
+  run.xp += v; while (run.xp >= xpNeed(run.lvl)) { run.xp -= xpNeed(run.lvl); run.lvl++; run.lvUp++; }
+  if (run.lvUp > up0) { SND.soi('taso'); chal('level', {}); }
+  return `<br><span style="color:#9fd3ff">+${v} kokemusta: ${g.map(x => x[1]).join(', ')}${run.lvUp > up0 ? ` · nousit tasolle ${run.lvl}!` : ''}</span>`;
+}
+function showLevel(next) {
+  const opts = shuffle(LVLS.filter(o => !o.need || o.need(run))).slice(0, 3);
+  $('lvTitle').textContent = `Taso ${run.lvl - run.lvUp + 1}!`;
+  $('lvText').textContent = run.lvUp > 1 ? `Nousit ${run.lvUp} tasoa. Valitse ensimmäinen palkinto.` : 'Kokemus karttui. Valitse pieni palkinto, joka tulee voimaan heti.';
+  $('lvList').innerHTML = opts.map((o, i) => optHtml(o, i)).join('');
+  $('lvList').querySelectorAll('.opt').forEach(b => b.onclick = () => { opts[+b.dataset.i].f(run); run.lvUp--; SND.soi('kortti'); if (run.lvUp > 0) showLevel(next); else next(); });
+  show('sLevel'); SND.soi('taso');
+}
+
 function heal() { if (run.hearts >= run.maxHearts) return false; run.hearts++; return true; }
 function addPerk(p) { if (p.f) p.f(run); run.perks.push(p); }
 // the cards of a surprise package are shown like any other cards; next = where to go from there
@@ -1856,15 +1972,16 @@ function drawJumperTo(g, cx, cy, k) {
   const knee = pt(A, P.sh, .5), hip = pt(knee, P.th, .5), sho = pt(hip, P.to, .64), head = pt(sho, P.to + (P.hd - P.to) * .5 + 8, .25);
   const A2 = [-tmOff * 2, .1];
   const knee2 = [lerp(knee[0], (hip[0] + A2[0]) / 2 - .18, P.tm), lerp(knee[1] - .02, (hip[1] + A2[1]) / 2 - .12, P.tm)];
-  line([A2, knee2, hip], .22, '#a51f2b');
+  const SC = suitC();
+  line([A2, knee2, hip], .22, SC[1]);
   const hand = pt(sho, P.ar, .62);
-  if (P.ar < 120) line([sho, pt(sho, 180 - P.ar + 10, .5)], .12, '#a51f2b');
-  line([A, knee, hip], .24, '#e63946');
-  line([hip, sho], .34, '#e63946');
+  if (P.ar < 120) line([sho, pt(sho, 180 - P.ar + 10, .5)], .12, SC[1]);
+  line([A, knee, hip], .24, SC[0]);
+  line([hip, sho], .34, SC[0]);
   line([lerp(hip[0], sho[0], .2), lerp(hip[1], sho[1], .2)].length ? [[lerp(hip[0], sho[0], .25), lerp(hip[1], sho[1], .25)], [lerp(hip[0], sho[0], .75), lerp(hip[1], sho[1], .75)]] : [], .2, '#f4f8fc');
-  line([sho, hand], .13, '#c42a37');
+  line([sho, hand], .13, SC[2]);
   g.fillStyle = '#1b1f2a'; g.beginPath(); g.arc(hand[0], hand[1], .07, 0, 7); g.fill();
-  g.fillStyle = '#f4f8fc'; g.beginPath(); g.arc(head[0], head[1], .17, 0, 7); g.fill();
+  g.fillStyle = SC[4]; g.beginPath(); g.arc(head[0], head[1], .17, 0, 7); g.fill();
   const fa = rad(P.to + 10);
   g.fillStyle = '#2b3550'; g.beginPath(); g.arc(head[0] + Math.cos(fa) * .1, head[1] + Math.sin(fa) * .1, .08, 0, 7); g.fill();
   // boots
@@ -1875,7 +1992,7 @@ function drawJumperTo(g, cx, cy, k) {
 }
 
 // ---------- Screens ----------
-const MENU_ON = ['sMap', 'sNode', 'sIntro', 'sResult', 'sComp', 'sCards'];
+const MENU_ON = ['sMap', 'sNode', 'sIntro', 'sResult', 'sComp', 'sCards', 'sLevel'];
 function show(id) { SND.musiikki(musicFor(id)); document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); if (id) $(id).querySelector('.wrap').scrollTop = 0; $('hud').style.display = id ? 'none' : 'block'; const m = $('bMenu'); m.style.display = !id || MENU_ON.includes(id) ? 'grid' : 'none'; m.classList.toggle('jump', !id); }
 // ---------- Pause, main menu and saved season ----------
 let paused = false, savedRun = null;
@@ -1897,6 +2014,7 @@ function clearRun() { savedRun = null; try { localStorage.removeItem('makimatka-
 function loadRun() {
   const d = JSON.parse(savedRun); run = { ...d.run, perks: d.run.perks.map(id => PERKS.find(q => q.id === id)).filter(Boolean) };
   COMPS = season(run.year); if (!COMPS[run.i]) throw new Error('bad save');
+  run = { xp: 0, lvl: 1, lvUp: 0, cnt: { tel: 0 }, hurt: 0, ...run }; // saved before the levels existed
   if (d.at === 'node') comp = null;
   else if (d.at !== 'map') { comp = d.comp; setupHill(run.i, d.mod); J = null; phase = 'title'; }
   return d.at;
@@ -2007,7 +2125,7 @@ function jumpDoneAfter(r, st) {
   const mine = { d: J.dist, pts: Math.round(r.points * 10) / 10, fell: r.crashed };
   comp.res[rd][ME] = mine;
   if (st) comp.stars += st.stars;
-  run.fx = [];
+  run.fx = []; const xpTxt = jumpXp(r);
   if (!run.best || J.dist > run.best) run.best = r.crashed ? run.best : J.dist;
   const R = comp.res[rd];
   const list = Object.entries(R).map(([n, v]) => [n, rd === 'r2' ? (comp.res.r1[n] ? comp.res.r1[n].pts : 0) + v.pts : v.pts, v.d]).sort((a, b) => b[1] - a[1]);
@@ -2021,15 +2139,17 @@ function jumpDoneAfter(r, st) {
   $('rDist').textContent = f1(J.dist) + ' m';
   $('rDist').style.color = r.crashed ? '#ff6b6b' : ok ? '#5ee08a' : '#ffc53d';
   $('rVerdict').innerHTML = esc(verdict) + (st ? `<br><span style="color:#ffc53d">+${st.stars} ★ · yhteensä ${comp.stars} / ${comp.target}</span>${rd === 'r2' && placeStars(myPos) ? `<br><span style="color:#ffc53d">Sijoituksesta lisäksi +${placeStars(myPos)} ★</span>` : ''}` : rd === 'qual' ? '<br><span style="color:#a9bdd4">Karsinnan tähtiä ei lasketa.</span>' : '');
+  $('rVerdict').insertAdjacentHTML('beforeend', xpTxt);
   $('rJudges').innerHTML = r.crashed ? '' : r.judges.map((j, i) => `<div class="${i === r.lo || i === r.hi ? 'x' : ''}">${f1(j)}<small>T${i + 1}</small></div>`).join('');
   $('rBoard').innerHTML = `<h3>${RN[rd]}${rd === 'r2' ? ' · yhteispisteet' : ''}</h3>` + boardRows(list, e => `<em>${f1(e[2])} m</em><i>${f1(e[1])}</i>`, cut);
   comp.nextFn = null;
   if (comp.out || rd === 'r2') { $('bNext').textContent = 'Kisan tulokset'; comp.nextFn = compResults; saveRun('results'); }
   else { comp.round = rd === 'qual' ? 'r1' : 'r2'; $('bNext').textContent = RN[comp.round]; comp.nextFn = startRound; saveRun('round'); }
+  if (run.lvUp && comp.nextFn === startRound) $('bNext').textContent = `Taso ${run.lvl - run.lvUp + 1}! Valitse palkinto`;
   const bagR = () => { if (comp.nextFn === startRound) renderBag('rBag', bagR); else $('rBag').innerHTML = ''; }; bagR();
   show('sResult');
 }
-$('bNext').onclick = () => comp.nextFn && comp.nextFn();
+$('bNext').onclick = () => { const go = () => comp.nextFn && comp.nextFn(); if (!comp.practice && run.lvUp && comp.nextFn === startRound) showLevel(go); else go(); };
 $('bNext2').onclick = () => comp.nextFn2 && comp.nextFn2();
 // ---------- Practice mode ----------
 const PMODS = ['calm', 'head', 'tail', 'gusty', 'storm', 'snow', 'fog', 'ice', 'random'];
@@ -2086,6 +2206,8 @@ function compResults() {
   run.jumped++;
   const place = placeStars(pos); comp.stars += place;
   const hit = comp.stars >= comp.target;
+  const xpTxt = gainXp([[pos === 1 ? 25 : pos && pos <= 3 ? 12 : pos && pos <= 10 ? 5 : 0, pos === 1 ? 'voitto' : pos <= 3 ? 'palkintopalli' : 'kärkikymmenikkö'], [hit ? 8 : 0, 'tähtitavoite']]);
+  chal('comp', { pos, big, ev: hill.def.ev });
   // prize money: placing + up to 30 for the stars
   const prize = pos ? pos <= 3 ? [80, 65, 55][pos - 1] : pos <= 6 ? 45 : pos <= 10 ? 35 : 25 : 10, extra = hit ? 10 + Math.min(20, Math.floor((comp.stars / comp.target - 1) * 40)) : 0;
   pay(prize + extra);
@@ -2100,12 +2222,12 @@ function compResults() {
   const bill = (n, v) => { v = v < 0 ? -Math.min(run.money, -v) : v; run.money += v; news += `<br><span style="color:${v > 0 ? '#5ee08a' : '#ff6b6b'}">${esc(n)}: ${v > 0 ? '+' : '−'}${Math.abs(v)} mk</span>`; };
   if (owned('panti')) bill(perkOf('panti').n, Math.random() < .5 ? 60 : -25);
   if (owned('kymp') && !(pos > 0 && pos <= 3)) bill(perkOf('kymp').n, -25);
-  if (!hit) { comp.heartLost = true; run.hearts -= run.doubleCrash ? 2 : 1; comp.lossWhy = `tähtiä ${comp.stars} / ${comp.target}`; }
+  if (!hit) { comp.heartLost = true; run.hurt = (run.hurt || 0) + 1; run.hearts -= run.doubleCrash ? 2 : 1; comp.lossWhy = `tähtiä ${comp.stars} / ${comp.target}`; }
   $('cKick').textContent = `${hill.def.city} · ${hill.def.land}${evLabel(hill.def) ? ' · ' + evLabel(hill.def) : ''}`;
   $('cTitle').textContent = pos === 1 ? 'Voitto!' : pos > 0 && pos <= 3 ? `${pos}. sija: palkintopallilla!` : pos > 0 ? `${pos}. sija` : 'Ulos kisasta';
   $('cVerdict').innerHTML = hit ? `<span style="color:#ffc53d">★ ${comp.stars} / ${comp.target}</span> <span style="color:#5ee08a">Tavoite saavutettu!</span>` : `<span style="color:#ff6b6b">★ ${comp.stars} / ${comp.target}: tavoite jäi saavuttamatta, −${run.doubleCrash ? 2 : 1} sydän</span>`;
   if (place) $('cVerdict').innerHTML += `<br><span style="color:#ffc53d">Sijoituksesta +${place} ★</span>`;
-  $('cVerdict').innerHTML += news;
+  $('cVerdict').innerHTML += news + xpTxt;
   const wc = wcSorted(); const wcPos = wc.findIndex(e => e[0] === ME) + 1;
   $('cStats').innerHTML = (big ? statBox(pos ? pos + '.' : '–', 'arvokisassa') : statBox('+' + pts, 'cup-pisteitä')) + statBox(wcPos + '.', 'cup-sijasi') + statBox(`${Math.max(0, run.hearts)}/${run.maxHearts}`, 'sydämet');
   let html = '<h3>Kisan tulokset</h3>' + (fin.length ? boardRows(fin, e => `<em>${f1(e[2])} m</em><i>${f1(e[1])}</i>`) : '');
@@ -2113,6 +2235,7 @@ function compResults() {
   if (ev && EVENTS[ev].len && hill.def.en === EVENTS[ev].len) { // a cup or the Mäkiviikko is decided
     const E = EVENTS[ev], tl = E.cup ? wc : Object.entries(run.tour[ev] || {}).sort((a, b) => b[1] - a[1]), tp = tl.findIndex(e => e[0] === ME) + 1;
     if (!E.cup) html += `<h3>${E.n}: kokonaiskilpailu</h3>` + boardRows(tl, e => `<em></em><i>${f1(e[1])}</i>`);
+    chal('tour', { ev, tp });
     if (tp && tp <= 3 && tl[tp - 1][1] > 0) run.bonus += { sc: [15, 8, 4], kc: [25, 14, 7], mv: [45, 28, 15] }[ev][tp - 1];
     cereData = [E.cup ? 'cup' : 'tour', tp === 1 ? `Voitit ${E.g}!` : `${E.g} voitti ${tl[0][0]}`, `${E.n} · kokonaiskilpailu${tp > 1 ? ` · sinä olit ${tp}.` : ''}`, tl.slice(0, 3)];
     const up = COMPS[run.i + 1]; if (run.hearts > 0 && up && up.ser !== hill.def.ser) run.note = `Nousit ${SERIES[up.ser].to}! Vastus kovenee, ja cup-pisteet alkavat alusta.`;
@@ -2131,7 +2254,7 @@ function compResults() {
   const fin2 = () => { show('sComp'); SND.soi(!hit ? 'sydan_pois' : pos === 1 ? 'voitto' : 'tavoite'); };
   if (cereData) showCeremony(cereData[0], cereData[1], cereData[2], cereData[3], fin2); else fin2();
 }
-const afterComp = () => { if (run.hearts <= 0) endSeason(false); else if (hill.def.final) endSeason(true); else showCards(); };
+const afterComp = () => { if (run.hearts <= 0) endSeason(false); else if (run.lvUp > 0) showLevel(afterComp); else if (hill.def.final) endSeason(true); else showCards(); };
 $('bComp').onclick = () => afterComp();
 function unlocked(p) { return !p.lock || meta.un.includes(p.id); }
 const RW = { 1: .45, 2: .25, 3: .17, 4: .17 }, RLBL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Haaste', 4: 'Sattuma' };
@@ -2191,7 +2314,7 @@ function renderBag(el, redraw) {
 }
 function wallet(el) {
   const me = wcSorted().findIndex(e => e[0] === ME) + 1;
-  $(el).innerHTML = `<span>${heartsHtml()}</span><span style="color:#ffc53d">${pxIcon('coin')}${run.money} mk</span><span>${pxIcon('bag')}${run.bag.length}/${BAG}</span>${run.cup[run.ser][ME] ? `<span>Cup ${me}.</span>` : ''}`;
+  $(el).innerHTML = `<span>${heartsHtml()}</span><span style="color:#ffc53d">${pxIcon('coin')}${run.money} mk</span><span>${pxIcon('bag')}${run.bag.length}/${BAG}</span><span class="xp">Taso ${run.lvl || 1}<i><b style="width:${Math.round(100 * (run.xp || 0) / xpNeed(run.lvl || 1))}%"></b></i></span>${run.cup[run.ser][ME] ? `<span>Cup ${me}.</span>` : ''}`;
 }
 
 // ---------- Stops between competitions ----------
@@ -2268,7 +2391,7 @@ function endSeason(done, quit) {
   clearRun();
   const wc = wcSorted(), pos = wc.findIndex(e => e[0] === ME) + 1, myPts = Object.values(run.cup).reduce((a, c) => a + c[ME], 0), wcp = run.cup.w[ME];
   const gain = Math.round(myPts / 8) + run.wins * 10 + run.podiums * 4 + (done ? 15 : 0) + run.bonus + Math.floor(run.money / 20) + (done && pos === 1 ? 50 : 0);
-  meta.maine += gain; meta.seasons++;
+  meta.maine += gain; meta.seasons++; chal('season', { done, pos });
   if (myPts > meta.best) meta.best = myPts;
   if (wcp > 0 && (!meta.bestRank || pos < meta.bestRank)) meta.bestRank = pos; // only the World Cup counts
   saveMeta();
@@ -2285,7 +2408,11 @@ $('bAgain').onclick = () => { titleStats(); show('sTitle'); };
 let shopFrom = 'sTitle';
 function renderShop() {
   $('shMaine').textContent = `${meta.maine} mainetta`;
-  let h = '';
+  const chN = id => CHALS.find(c => c.id === id).n, sub = t => `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${t}</h3>`;
+  let h = sub('Hahmo');
+  for (const [id, x] of Object.entries(HEROES)) { const ok = open_(x), on = meta.hero === id || !open_(HEROES[meta.hero] || {}) && id === 'nuori'; h += `<div${ok ? '' : ' class="ch"'}><span><h3>${esc(x.n)}</h3><p>${esc(ok ? x.d : `Avautuu haasteesta ${chN(x.ch)}.`)}</p></span>${on ? '<span class="done">Valittu</span>' : `<button class="ghost" data-h="${id}" ${ok ? '' : 'disabled'}>Valitse</button>`}</div>`; }
+  h += sub('Puku') + '<div class="suits" style="background:none;padding:0">' + Object.entries(SUITS).map(([id, x]) => `<button data-c="${id}" class="ghost${suitC() === x.c ? ' on' : ''}" ${open_(x) ? '' : 'disabled'} aria-label="${esc(x.n)}"><i style="background:${x.c[0]};border-bottom:5px solid ${x.c[1]}"></i>${open_(x) ? esc(x.n) : 'Lukittu'}</button>`).join('') + '</div>';
+  h += '<p class="muted" style="font-size:13px;margin:0">Lukitut puvut ja hahmot avautuvat haasteista (lista alempana).</p>';
   for (const [cat, title] of [['gear', 'Varusteet'], [undefined, 'Harjoittelu']]) { h += `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${title}</h3>`;
   for (const it of SHOP.filter(x => x.cat === cat)) {
     const l = meta.lv[it.id] || 0, max = l >= it.max, c = it.cost[l];
@@ -2296,7 +2423,12 @@ function renderShop() {
     const has = meta.un.includes(p.id);
     h += `<div><span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></span>${has ? '<span class="done">Avattu</span>' : `<button data-u="${p.id}" ${meta.maine < p.lock ? 'disabled' : ''}>${p.lock}</button>`}</div>`;
   }
+  const done = CHALS.filter(c => meta.ch[c.id]).length;
+  h += sub(`Haasteet ${done}/${CHALS.length}`);
+  for (const c of CHALS) h += `<div${meta.ch[c.id] ? '' : ' class="ch"'}><span><h3>${esc(c.n)}</h3><p>${esc(c.d)} Palkinto: ${esc(rewardOf(c, false))}.</p></span>${meta.ch[c.id] ? '<span class="done">Tehty</span>' : ''}</div>`;
   $('shList').innerHTML = h;
+  $('shList').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { meta.hero = b.dataset.h; saveMeta(); renderShop(); });
+  $('shList').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { meta.suit = b.dataset.c; saveMeta(); renderShop(); });
   $('shList').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const it = SHOP.find(x => x.id === b.dataset.s); const l = meta.lv[it.id] || 0; if (meta.maine >= it.cost[l]) { meta.maine -= it.cost[l]; meta.lv[it.id] = l + 1; saveMeta(); renderShop(); } });
   $('shList').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const p = PERKS.find(x => x.id === b.dataset.u); if (meta.maine >= p.lock) { meta.maine -= p.lock; meta.un.push(p.id); saveMeta(); renderShop(); } });
 }
@@ -2378,6 +2510,7 @@ function starCalc(r) {
   const num = v => String(+Math.abs(v).toFixed(2)).replace('.', ',');
   const a = { chips: (v, n) => { if (v) { chips += v; lines.push({ t: `${v < 0 ? '−' : '+'}${Math.abs(v)} ★`, n }); } }, mult: (v, n) => { v = +v.toFixed(2); if (v) { mult += v; lines.push({ t: `${v < 0 ? '−' : '+'}${num(v)} ×`, n, m: 1 }); } }, half: n => { half = .5; lines.push({ t: '÷2', n, m: 1 }); } };
   if (fx('tahti')) a.mult(.5, 'Tähtisade');
+  if (run.lvMult) a.mult(run.lvMult, 'Itseluottamus (tasot)');
   for (const p of run.perks) if (p.sc) p.sc(c, { chips: v => a.chips(v, p.n), mult: v => a.mult(v, p.n), half: () => a.half(p.n) }, run);
   lines.sort((x, y) => (x.m ? 1 : 0) - (y.m ? 1 : 0));
   const raw = Math.round(r.points), c0 = chips, m0 = mult; chips = Math.round(soft(chips, 60, 50)); mult = 1 + soft(mult - 1, .8, .8);
@@ -2765,14 +2898,14 @@ function loopSounds() {
   const c = on ? crowdLevel() : 0; SND.jatkuva('yleiso', c ? c / 4 * clamp(.35 + J.x / hill.HS * .65, .3, 1) : null);
 }
 const MUSIC = { sTitle: 'valikko', sPrac: 'valikko', sShop: 'valikko', sEnd: 'valikko' }; // others are silent, or play the music of the season's world (worldSong)
-const ON_TOUR = ['sMap', 'sNode', 'sCards', 'sGift', 'sIntro', 'sResult', 'sComp'];
+const ON_TOUR = ['sMap', 'sNode', 'sCards', 'sGift', 'sIntro', 'sResult', 'sComp', 'sLevel'];
 // The music of a competition: it changes on the map as soon as the next competition belongs to another series, region or event.
 const worldSong = d => d.ev === 'ol' ? 'olympia' : ['mm', 'lm', 'mv'].includes(d.ev) ? 'arvokisa' : d.g === 'j' ? 'japani' : { s: 'matka', k: 'kontinental', w: 'maailmancup' }[d.ser];
 // the big competitions have music of their own, also between the jumps
 function musicFor(id) {
   if (id === 'sTrip') return 'olympia';
   if (run && ON_TOUR.includes(id) && !(comp && comp.practice)) {
-    const at = ['sIntro', 'sResult', 'sComp'].includes(id) && comp && hill && hill.def.ser; // in a competition: its own music, otherwise the next one's
+    const at = ['sIntro', 'sResult', 'sComp', 'sLevel'].includes(id) && comp && hill && hill.def.ser; // in a competition: its own music, otherwise the next one's
     return worldSong(at ? hill.def : COMPS[Math.min(run.cal, COMPS.length - 1)]);
   }
   return MUSIC[id] || null;

@@ -171,6 +171,8 @@ window.AANIDATA = {
   // kesto ja viive sekunteina, voima 0–1, isku = syttymisaika, laatu = kohinan suotimen terävyys
   tehosteet: {
     nappi: [{ aalto: 'nelio25', f: [660, 880], kesto: .05, voima: .16 }],
+    taso: [{ aalto: 'nelio25', f: [392], kesto: .06, voima: .2 }, { aalto: 'nelio25', f: [523], viive: .06, kesto: .06, voima: .2 }, { aalto: 'nelio25', f: [659], viive: .12, kesto: .06, voima: .2 }, { aalto: 'nelio25', f: [784], viive: .18, kesto: .06, voima: .2 }, { aalto: 'nelio50', f: [1047], viive: .24, kesto: .3, voima: .18 }],
+    haaste: [{ aalto: 'nelio50', f: [523], kesto: .1, voima: .2 }, { aalto: 'nelio50', f: [523], viive: .12, kesto: .06, voima: .2 }, { aalto: 'nelio50', f: [784], viive: .2, kesto: .12, voima: .2 }, { aalto: 'nelio25', f: [1047], viive: .34, kesto: .4, voima: .2 }, { aalto: 'kolmio', f: [262], viive: .34, kesto: .4, voima: .3 }],
     kortti: [{ aalto: 'nelio25', f: [523], kesto: .07, voima: .2 }, { aalto: 'nelio25', f: [784], viive: .07, kesto: .07, voima: .2 }, { aalto: 'nelio25', f: [1047], viive: .14, kesto: .16, voima: .2 }],
     raha: [{ aalto: 'nelio50', f: [988], kesto: .07, voima: .2 }, { aalto: 'nelio50', f: [1319], viive: .07, kesto: .28, voima: .2 }],
     esine: [{ aalto: 'nelio12', f: [440, 1320], kesto: .25, voima: .22 }, { aalto: 'kolmio', f: [220, 660], kesto: .25, voima: .3 }],

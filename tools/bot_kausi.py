@@ -45,6 +45,7 @@ async def season(br, k, a, out):
             elif on == 'sCere': await shot('cere'); await pg.click('#bCere')
             elif on == 'sTrip': await pg.click('#bTrip')
             elif on == 'sGift': await pg.click('#bGift')
+            elif on == 'sLevel': await pg.click('#lvList .opt')
             elif on == 'sCards': await pg.click('#cList .card')
             elif on == 'sMap':
                 opts = pg.locator('#mOpts .opt'); n = await opts.count()

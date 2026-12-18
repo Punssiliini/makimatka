@@ -6,7 +6,7 @@ Lue tämä ensin. Tämä tiedosto kertoo, mikä peli on, miten koodi on rakennet
 
 Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski Jump 2:n hengessä, pikselitaidetyylillä (Sword of Convallaria -tyyppinen valaistus ja syvyys). Kieli: **suomi** (kaikki käyttöliittymätekstit). Kehitetty alun perin Claude.ai-keskustelussa; peli on siellä julkaistu artifactina. Tämä kansio on nyt pelin "virallinen" lähde.
 
-- **Uramoodi:** yksi kausi = yksi roguelike-kierros, jossa noustaan sarjasta toiseen: Suomen cup (3 kisaa, vain tuntemattomampia suomalaisia) → Kontinental cup (3) → maailmancup (3) → Mäkiviikko (4) → vuoden arvokisa. Parittomina kausina hiihdon MM-kisat, parillisina lentomäen MM-kisat, ja joka neljäs kausi lisäksi olympialaiset. Kisassa karsinta (top 30) → 1. kierros (top 20) → 2. kierros. Kilpailijoilla on humoristiset nimet (esim. Takanoku Funaki, Veikko Telemarkki), kisapaikat ovat satiiriversioita (Hollola = Lahti, Karmis-Parttenkinker jne.).
+- **Uramoodi:** yksi kausi = yksi roguelike-kierros, jossa noustaan sarjasta toiseen: Suomen cup (3 kisaa, vain tuntemattomampia suomalaisia) → Kontinental cup (3) → maailmancup (2, joista 1 valinnainen) → Mäkiviikko (4) → maailmancup 1 → vuoden arvokisa → maailmancup 1 (valinnainen) → (olympialaiset) → maailmancupin finaali lentomäessä. Parittomina kausina hiihdon MM-kisat, parillisina lentomäen MM-kisat, ja joka neljäs kausi lisäksi olympialaiset. Kisapaikat arvotaan joka kaudelle. Kisassa karsinta (top 30) → 1. kierros (top 20) → 2. kierros. Kilpailijoilla on humoristiset nimet (esim. Takanoku Funaki, Veikko Telemarkki), kisapaikat ovat satiiriversioita (Hollola = Lahti, Karmis-Parttenkinker jne.).
 - **Roguelike:** 3 sydäntä. Jokaisella kisalla on **tähtitavoite** (★). Tähdet = (hypyn FIS-pisteet + bonukset) × kerroin, vain kierroksilta (ei karsinnasta), ja lisäksi sijoituksesta osuus tavoitteesta: voitto 30 %, 2. 20 %, 3. 15 %, 4.–6. 10 % (`placeStars`). Jos kisan tähtisumma jää alle tavoitteen → −1 sydän. Kisojen välissä valitaan 1/3 korteista (tavallinen/harvinainen/haaste/sattuma; fysiikkakortit ja tähtikortit).
 - **Reitti ja raha (porras 2):** kisojen välissä valitaan reitti 2–3 pysähdyspaikasta: lisäkisa, varustekauppa, harjoitusleiri, tapahtuma tai lepo. Palkintorahat ovat markkoja (mk). Repussa on 3 paikkaa kertakäyttöesineille, jotka pelaaja ottaa itse käyttöön kisan esittelyssä tai kierrosten välissä.
 - **Meta:** Maine (valuutta kauden lopussa) (myös 1 maine / 20 säästettyä markkaa) → Valmennuskeskus: varusteet (sukset, puku, monot), harjoitukset ja korttien avaaminen. Tallennus localStorageen avaimella `makimatka-meta`.
@@ -75,9 +75,10 @@ Tehdään portaittain ja testataan välissä.
 - Haasteet `CHALS` (k = jump, comp, tour, level, season; tarkistus `chal(k, c)`), tehdyt `meta.ch`. Palkinto: maine, lukitun kortin avaus (`r.card`), sekä hahmot `HEROES` ja puvut `SUITS`, joilla on `ch` = avaava haaste. Ilmoitus `toast()` (`#toast`). Kauden laskurit: `run.cnt.tel`, `comp.perf`, `run.hurt`, `run.mvBad`.
 - Valmennuskeskuksessa valitaan hahmo (`meta.hero`, vaikuttaa `newRun`issa) ja puku (`meta.suit`, `suitC()` värittää hyppääjän), ja siellä on haastelista.
 
-**Porras 4: panostasot + rivaali**
-- Voitettu kausi avaa vaikeamman panostason (Balatron stakes): kovempi AI, vähemmän sydämiä, kovemmat tuulet, korkeammat tavoitteet.
-- Nimetty rivaali, joka kehittyy kauden aikana; lehdistötapahtumat ("lupaa voitto: +10 %, häviöstä −sydän").
+**Porras 4: panostasot, rivaali ja lehdistö – tehty (2026-12-18), ei vielä testattu puhelimella.**
+- Panostasot `STAKES` (0–5, kasautuvat): 1 kovempi AI (`stakeAi`), 2 tavoitteet +12 % (`stakeTgt`), 3 kaksi sydäntä, 4 puuskaisempi tuuli (`windVar` ×1,35), 5 Legenda. Loppuun hypätty kausi avaa seuraavan (`meta.stakeMax`), valinta päävalikossa (`#tStake`, `meta.stake`), kausi tallentaa `run.stake`. Mainetta +25 % tasoa kohden.
+- Rivaali `run.rival` (nimi `RIVAL_N`, taito alkaa 0,8 ja kasvaa joka kisa, enemmän kun pelaaja voittaa hänet), mukana kaikissa sarjoissa (`fieldOf`), `rival(n)` löytää hänet. Keskinäiset `run.duel`, rivaalin rivi näkyy aina tuloslistassa (`.riv`), heitot `RIVAL_Q` esittelyssä. Haaste `rivaali`.
+- Lehdistö `PRESS` (voitto, palli, rivaali, ei): noin 35 % kisoista ensimmäisen jälkeen (`comp.pressQ`), valinta `comp.press` esittelyssä ennen 1. kierrosta; kerroin tähtiin, seuraukset `compResults`issa.
 
 ## Versiohallinta ja testaus
 
@@ -85,9 +86,18 @@ Tehdään portaittain ja testataan välissä.
 - `.claude/launch.json`: paikallinen palvelin `tools/palvelin.py` portissa 8000 (kaikki osoitteet, jotta iPhone samassa Wi-Fi-verkossa pääsee siihen; ei välimuistia).
 - Botti: Playwright asennettu käyttäjäkohtaisesti (`python -m pip install --user playwright`). Windowsin sovellusten hallinta voi estää Playwrightin oman Chromiumin; käytä silloin Edgeä (`channel='msedge'`), botti vaihtaa siihen itse. Aja botti scratch-kansiossa, koska se tallentaa kuvakaappaukset nykyiseen kansioon.
 
+## Kausikalenteri ja kierros 2026-12-18
+
+- `seasonPlan(y)` arpoo kauden (siemen `y` ja `meta.salt`) altaista `POOL` (s, k, w, fly, mm, ol) ja `MV`. Plan tallennetaan `run.plan`iin, ja `fromPlan` rakentaa siitä `COMPS`in (myös `loadRun`issa). `season(y)` ja `goalOf(y)` käyttävät samaa. Valinnaiset kisat `opt`. Viimeinen on aina maailmancupin finaali (`ev: 'fin'`) lentomäessä.
+- `makePath()` on yleinen: pysähdys kahden kisan välein, valinnainen kisa on oma valintakerroksensa, ei kahta valintaa peräkkäin, kauppa vähintään joka toisessa pysähdyksessä, lepo lopussa.
+- Uudet mäet: Rovaniemmi, Örnsköldsviikki, Otepäätä (EST), Villinki, Titityy-Neustadt, Kilinkenthal, Paha Mitterndorf (lentomäki), Viisla, Sankt Moritsi, Hakupaa. Uusi mäki tarvitsee `HILLS`-rivin, `SCENES`-rivin ja tarvittaessa lipun (`FLAGS` + `flagPx`).
+- Palkintojenjako tyyppiä `local` (Suomen ja Kontinental cup): ei lippuja eikä kansallislaulua, kunnanjohtaja (`drawMayor`) jakaa mitalit.
+- Kauppa: `N.sel` on lista, useamman voi valita, jos rahat ja reppu riittävät, ja `#bBuy` ostaa kaikki kerralla (uusi valikoima viimeisenä).
+- **Vaikeus kovenee kauden mittaan:** `aiJump`in `form` = `run.i·0,0045` + sarja (k 0,007, w 0,018) + `0,0035·max(0, i−6)` + arvokisa 0,015 + panos. Ennen tätä pelaaja (kortit, tasot) karkasi loppukaudella, ja botin maailmancupin mediaanisija oli 1. Nyt botilla (hajonta 1,5) sija on alussa 1–2, Mäkiviikossa 4–7 ja maailmancupin kokonaissija tavallisesti 3.–7. Herkkä: maailmancupin luvun muuttaminen 0,004:llä vie sijan 1:stä 10:een. Botti tulostaa myös `pisteet / 5. sija` -suhteen.
+
 ## Avoimia huomioita
 
-- **Vaikeuden lopullinen säätö tehdään vasta, kun portaat ovat valmiit** (sovittu 2026-12-18). Käyttäjän mukaan peli on yhä hieman liian helppo aloittelevalla hahmolla; botin mukaan Suomen cupin mediaanisija on noin 1–2. Kirjaa havainnot, mutta älä viritä keskeneräistä.
+- Käyttäjän mukaan peli helpottui loppua kohti (2026-12-18); korjattu yllä. Hienosäätö jatkuu puhelintestien perusteella.
 
 - Tasapaino: botti näkee asennon tarkasti (`__p()`), joten se ohjaa ihmistä paremmin eikä kuvaa ihmisen vaikeutta. Käytä bottia virheiden etsimiseen ja suuntaa-antavasti.
 - Lumisade piirretään kameraan sidottuna kerroksena (`drawSnowfall`), ei partikkeleina. Hypyn jälkeen hyppääjä liukuu katsomon eteen (`glideV`), yleisön määrä `crowdLevel()` 0–4 kisan arvon mukaan.

@@ -38,8 +38,8 @@ async def season(br, k, a, out):
                 if on == 'sIntro': await pg.click('#bJump')
                 else: await pg.click('#bNext')
             elif on == 'sComp':
-                r = await E("[hill.def.city, run.ser, comp.pos, Math.round(comp.stars), Math.round(comp.target), run.hearts, run.money]")
-                log.append(r); print(tag, f'{r[0]:<22} {r[1]} sija {r[2]:>2}  ★ {r[3]}/{r[4]}  sydämet {r[5]}  {r[6]} mk', flush=True)
+                r = await E("(()=>{const T=n=>((comp.res.r1[n]||{}).pts||0)+((comp.res.r2[n]||{}).pts||0),L=Object.keys(comp.res.r1).map(T).sort((a,b)=>b-a);return [hill.def.city, run.ser, comp.pos, Math.round(comp.stars), Math.round(comp.target), run.hearts, run.money, Math.round(100*T(ME)/(L[4]||1))]})()")
+                log.append(r); print(tag, f'{r[0]:<22} {r[1]} sija {r[2]:>2}  ★ {r[3]}/{r[4]}  sydämet {r[5]}  {r[6]} mk  ero 5.:een {r[7]} %', flush=True)
                 if len(log) == 1: await shot('comp')
                 await pg.click('#bComp')
             elif on == 'sCere': await shot('cere'); await pg.click('#bCere')
@@ -93,5 +93,5 @@ async def main():
     print(f'\n== {total} kautta, {time.time() - t0:.0f} s. Loppuun asti: {full}/{total}. Virheitä: {sum(len(r["errs"]) for r in out)}')
     for s, n in (('s', 'Suomen cup'), ('k', 'Kontinental cup'), ('w', 'Maailmancup')):
         c = [r for x in out for r in x['comps'] if r[1] == s]
-        if c: print(f'   {n:<16} {len(c):>3} kisaa, sijan mediaani {statistics.median(r[2] or 99 for r in c):>4}, tavoitteeseen {sum(r[3] >= r[4] for r in c) / len(c):.0%}')
+        if c: print(f'   {n:<16} {len(c):>3} kisaa, sijan mediaani {statistics.median(r[2] or 99 for r in c):>4}, tavoitteeseen {sum(r[3] >= r[4] for r in c) / len(c):.0%}, pisteet / 5. sija {statistics.median(r[7] for r in c)} %')
 asyncio.run(main())

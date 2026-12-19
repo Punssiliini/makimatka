@@ -2550,7 +2550,7 @@ function compResults() {
 const afterComp = () => {
   if (run.lvUp > 0) showLevel(afterComp); else if (run.hearts <= 0) endSeason(false); else if (run.over) endSeason(false, false, run.over);
   else if (hill.def.final) { if (run.olPos === 1 && !run.credits) { run.credits = 1; playScene('lopputekstit', creditsData(), ['Kauden päätös', 'Olympiavoittaja!', '♪ Porilaisten marssi', 'Kauden tulokset'], () => endSeason(true), 'porilaiset'); } else endSeason(true); }
-  else if (run.stageUp) { const to = run.stageUp; run.stageUp = null; saveRun('cards'); const n = { k: 'Kontinental cup', w: 'Maailmancup', ol: 'Olympialaiset' }[to]; playScene('vaihe', { kohde: to }, ['Uran seuraava vaihe', to === 'ol' ? 'Olympiapaikka!' : `Nousu: ${n}`, to === 'ol' ? 'Edessä on uran suurin kisa.' : 'Vastus kovenee, ja cup-pisteet alkavat alusta.'], afterComp, 'palkinto'); }
+  else if (run.stageUp) { const to = run.stageUp; run.stageUp = null; saveRun('cards'); const n = { k: 'Kontinental cup', w: 'Maailmancup', ol: 'Olympialaiset' }[to]; playScene('vaihe', { kohde: to, nimi: (HEROES[run.heroId] || HEROES.nuori).n, kausi: run.year, kisa: SERIES[hill.def.ser] ? SERIES[hill.def.ser].n : '' }, ['Uran seuraava vaihe', to === 'ol' ? 'Olympiapaikka!' : `Nousu: ${n}`, to === 'ol' ? 'Edessä on uran suurin kisa.' : 'Vastus kovenee, ja cup-pisteet alkavat alusta.', 'Ohita'], afterComp, 'palkinto'); if (scene) scene.skip = 1; }
   else showCards();
 };
 const creditsData = () => ({ sankari: (HEROES[run.heroId] || HEROES.nuori).n, rivaali: run.rival && run.rival.n, voitot: run.wins, pallit: run.podiums, paikat: [...new Set(COMPS.slice(0, run.cal + 1).map(c => c.city))] });
@@ -3295,10 +3295,11 @@ let scene = null, sceneMusic = null;
 // play a cutscene (vaihe, lopputekstit); without the add-on, go straight on
 function playScene(name, data, txt, done, music) {
   const K = KOH(); if (!K || !K[name]) { done(); return; }
-  scene = { done }; sceneMusic = music || null; $('scKick').textContent = txt[0]; $('scTitle').textContent = txt[1]; $('scText').textContent = txt[2] || ''; $('bScene').textContent = txt[3] || 'Jatka';
+  scene = { done }; sceneMusic = music || null; data = Object.assign({}, data, { valmis: () => { if (scene && scene.done === done) $('bScene').onclick(); } }); $('scKick').textContent = txt[0]; $('scTitle').textContent = txt[1]; $('scText').textContent = txt[2] || ''; $('bScene').textContent = txt[3] || 'Jatka';
   show('sScene');
   try { scene.h = K[name]($('scCv'), data, kohApi); } catch (e) { console.error(e); scene = null; sceneMusic = null; done(); }
 }
+$('scCv').onclick = () => { if (scene && scene.skip) $('bScene').onclick(); };
 $('bScene').onclick = () => { const s = scene; scene = null; sceneMusic = null; if (s) { if (s.h) s.h.stop(); s.done(); } };
 
 // ---------- Loop ----------

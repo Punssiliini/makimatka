@@ -4,7 +4,7 @@
 //
 // Peli kutsuu vain näitä (kaikki saavat kankaan, tiedot ja apufunktiot api = { lippu(maa, w, h), soi(id) }):
 //   KOHTAUKSET.seremonia(kangas, { laji: 'local'|'kc'|'big'|'ol', palkinto: 'flower'|'medal'|'trophy', saa, maisema, mainos, top: [{ nimi, maa, mina }] }, api)
-//   KOHTAUKSET.vaihe(kangas, { kohde: 'k'|'w'|'ol', sija }, api)
+//   KOHTAUKSET.vaihe(kangas, { kohde: 'k'|'w'|'ol', nimi, kausi, kisa, valmis() }, api)   (kutsuu valmis(), kun kohtaus on lopussa)
 //   KOHTAUKSET.lopputekstit(kangas, { sankari, rivaali, paikat, voitot, pallit, kausi }, api)
 // Jokainen palauttaa { stop() } ja seremonia lisäksi lippuAika (sekunteina: milloin liput nousevat ja kansallislaulu alkaa).
 // saa = 'paiva' | 'lumisade' | 'ilta' | 'yo', maisema = 'tunturi' | 'alpit' | 'tulivuori'.
@@ -34,8 +34,6 @@
   // sprites get a coloured outline: a darker version of the colour next to it
   function outline(c, k = .6, ink = '#141020') { const g = c.getContext('2d', { willReadFrequently: true }), w = c.width, h = c.height, d = g.getImageData(0, 0, w, h), a = d.data, o = new Uint8ClampedArray(a), I = hex(ink); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (a[i + 3]) continue; let best = -1; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 4; if (a[j + 3]) { best = j; break; } } if (best < 0) continue; for (let q = 0; q < 3; q++) o[i + q] = a[best + q] * (1 - k) + I[q] * k; o[i + 3] = 255; } d.data.set(o); g.putImageData(d, 0, 0); return c; }
   // crisp text: the font is drawn and thresholded, with a full outline
-  function Tx(g, s, x, y, px, fill, ol = '#0c0618', al = 'l') { const [c, t] = mk(Math.max(8, s.length * px), px * 2); t.font = `700 ${px}px "VT323", "Pixelify Sans", sans-serif`; t.textBaseline = 'top'; const w = Math.ceil(t.measureText(s).width); t.fillStyle = '#fff'; t.fillText(s, 0, 0); const d = t.getImageData(0, 0, c.width, c.height).data, on = (xx, yy) => xx >= 0 && yy >= 0 && xx < c.width && yy < c.height && d[(yy * c.width + xx) * 4 + 3] > 110; const X = al === 'c' ? x - (w >> 1) : al === 'r' ? x - w : x; if (ol) for (let yy = -1; yy <= c.height; yy++) for (let xx = -1; xx <= c.width; xx++) { if (on(xx, yy)) continue; let n = false; for (let a = -1; a <= 1 && !n; a++) for (let b = -1; b <= 1; b++) if (on(xx + a, yy + b)) { n = true; break; } if (n) P(g, X + xx, y + yy, ol); } for (let yy = 0; yy < c.height; yy++) for (let xx = 0; xx < c.width; xx++) if (on(xx, yy)) P(g, X + xx, y + yy, typeof fill === 'function' ? fill(yy, px) : fill); return w; }
-  const GOLDTXT = (yy, px) => yy < px * .35 ? '#fff6c0' : yy < px * .6 ? '#ffd84a' : yy < px * .8 ? '#e0a810' : '#a06a00';
   const RP = { red: ['#5a0a14', '#9a1622', '#d0283a', '#f05a5a', '#ffa094'], blue: ['#0e2050', '#1a3a8a', '#2a5ac8', '#5a8ee8', '#a8d0ff'], white: ['#6a7a98', '#9aaac4', '#c8d4e6', '#eaf0f8', '#ffffff'], yellow: ['#6a4a08', '#a87a10', '#e0b020', '#ffd848', '#fff2a8'], skin: ['#7a4630', '#b8704e', '#e4a078', '#f8c8a0', '#ffe4cc'], black: ['#0c0c14', '#1c1c2a', '#2e2e40', '#464658', '#64647a'], dark: ['#0a0a14', '#181a2c', '#2a2e48', '#444a6a', '#6a7090'], gold: ['#6a4400', '#a87400', '#e8b018', '#ffdc50', '#fff8c8'], silver: ['#454c5c', '#727c90', '#a8b2c4', '#d6dee8', '#ffffff'], bronze: ['#4a2410', '#844420', '#bc6830', '#e09456', '#f8c490'], green: ['#0a3a14', '#167a26', '#28a83a', '#58d060', '#b0f0a0'], brown: ['#3a200e', '#5e3618', '#875226', '#b07a44', '#d8aa70'], hair: ['#1e100a', '#3e2414', '#62381e', '#86542c', '#a8763e'], orange: ['#5a2200', '#a84400', '#e86a18', '#ff9e44', '#ffd49a'], pink: ['#5a0a30', '#9a2060', '#d8508a', '#f488b4', '#ffc8e0'], teal: ['#0a3a44', '#16646e', '#2a96a0', '#58c4c8', '#a8ecec'], cream: ['#5a4a3a', '#9a8a70', '#d0c4a8', '#ece4d0', '#fffaf0'] };
   const PRIZE = ['gold', 'silver', 'bronze'];
   // suit colours by nation
@@ -70,13 +68,46 @@
   function stars(g, w, n, y1, seed) { const r = rng(seed); for (let i = 0; i < n; i++) { const x = r() * w, y = r() * y1, b = r(); P(g, x, y, b > .85 ? '#ffffff' : '#7a84c0'); } }
   function sky(g, w, y1) { grad(g, 0, 0, w, y1, ST.sky); if (ST.stars) stars(g, w, 90, y1 * .7, 3); if (ST.clouds) { cloud(g, 24, 30, 44, 1); cloud(g, 200, 22, 52, 2); cloud(g, 130, 44, 30, 3); if (w > W) cloud(g, 420, 34, 48, 4); } }
 
+  RP.blonde = ['#6a4a10', '#a8781e', '#d8a838', '#f0cc60', '#fff0a0']; RP.purple = ['#2a0a4a', '#4a1a7a', '#7a3ab0', '#a868d8', '#d8b0f8'];
+
+  // ---------- pixel font: 5×7 letters, k = size of one font pixel ----------
+  const FONT = {
+    A: '01110100011000111111100011000110001', B: '11110100011000111110100011000111110', C: '01110100011000010000100001000101110', D: '11110100011000110001100011000111110',
+    E: '11111100001000011110100001000011111', F: '11111100001000011110100001000010000', G: '01110100011000010111100011000101111', H: '10001100011000111111100011000110001',
+    I: '01110001000010000100001000010001110', J: '00111000100001000010000101001001100', K: '10001100101010011000101001001010001', L: '10000100001000010000100001000011111',
+    M: '10001110111010110101100011000110001', N: '10001110011010110011100011000110001', O: '01110100011000110001100011000101110', P: '11110100011000111110100001000010000',
+    Q: '01110100011000110001101011001001101', R: '11110100011000111110101001001010001', S: '01111100001000001110000010000111110', T: '11111001000010000100001000010000100',
+    U: '10001100011000110001100011000101110', V: '10001100011000110001100010101000100', W: '10001100011000110101101011010101010', X: '10001100010101000100010101000110001',
+    Y: '10001100010101000100001000010000100', Z: '11111000010001000100010001000011111', 'Ä': '01010000000111010001111111000110001', 'Ö': '01010000000111010001100011000101110',
+    'Å': '00100010100111010001111111000110001', 'Ü': '01010000001000110001100011000101110',
+    0: '01110100011001110101110011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100010001000100011111', 3: '11111000100010000010000011000101110',
+    4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110', 6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000',
+    8: '01110100011000101110100011000101110', 9: '01110100011000101111000010001001100',
+    '.': '00000000000000000000000000110001100', ',': '00000000000000000000011000010001000', '!': '00100001000010000100001000000000100', '?': '01110100010000100010001000000000100',
+    ':': '00000011000110000000011000110000000', '-': '00000000000000011111000000000000000', '–': '00000000000000011111000000000000000', '·': '00000000000000001100011000000000000',
+    "'": '00100001000100000000000000000000000', '(': '00010001000100001000010000010000010', ')': '01000001000001000010000100010001000', '/': '00001000100001000100010000100010000',
+    '+': '00000001000010011111001000010000000', '&': '01100100101010001000101011001001101'
+  };
+  const GLYPH = {}; for (const [ch, b] of Object.entries(FONT)) { const rows = []; for (let r = 0; r < 7; r++) rows.push(b.slice(r * 5, r * 5 + 5)); let l = 5, rr = -1; for (const row of rows) for (let c = 0; c < 5; c++) if (row[c] === '1') { l = Math.min(l, c); rr = Math.max(rr, c); } GLYPH[ch] = { rows, l: rr < 0 ? 0 : l, w: rr < 0 ? 3 : rr - l + 1 }; }
+  const glyph = ch => GLYPH[ch] || GLYPH[ch.toUpperCase()] || { rows: [], l: 0, w: 3 };
+  function textW(s, k = 1) { let w = 0; for (const ch of String(s).toUpperCase()) w += (glyph(ch).w + 1) * k; return Math.max(0, w - k); }
+  // fill: a colour or a function of the font row 0..6 (for gradients); ol: outline colour or null; al: 'l' | 'c' | 'r'
+  function Tx(g, s, x, y, k, fill, ol = '#0c0618', al = 'l') {
+    s = String(s).toUpperCase(); const w = textW(s, k), X0 = Math.round(al === 'c' ? x - w / 2 : al === 'r' ? x - w : x), Y0 = Math.round(y);
+    for (const pass of ol ? [0, 1] : [1]) { let X = X0; for (const ch of s) { const G = glyph(ch); G.rows.forEach((row, r) => { for (let c = G.l; c < G.l + G.w; c++) if (row[c] === '1') { const px = X + (c - G.l) * k, py = Y0 + r * k; if (pass) R(g, px, py, k, k, typeof fill === 'function' ? fill(r) : fill); else R(g, px - 1, py - 1, k + 2, k + 2, ol); } }); X += (G.w + 1) * k; } }
+    return w;
+  }
+  const GOLDTXT = r => ['#fff6c0', '#ffe680', '#ffd84a', '#f0bc20', '#e0a810', '#c08400', '#a06a00'][r];
+  // split a text into lines that fit width w
+  function wrap(s, w, k) { const out = []; let line = ''; for (const word of String(s).split(' ')) { const t = line ? line + ' ' + word : word; if (textW(t, k) > w && line) { out.push(line); line = word; } else line = t; } if (line) out.push(line); return out; }
+
   // ---------- people: realistic proportions, shaded capsules ----------
   const PR = { hr: 4.6, tl: 15, ll: 24, tr: 5.4, lr: 2.6, al: 16, ar: 1.9 };
-  // o: suit, acc, helm, pose (down, wave, trophy, flowers, clap, camera, cheer, hold), medal, civil (coat, hat), host (suit), chain, cushion, step, sc
+  // o: suit, acc, helm, pose, medal, carry ('trophy' | 'flower'), civil (coat, hat or 'none' + hair, scarf, flag), host (suit colour), chain, cushion, bib (national team vest), step, sc
   function figure(o) {
     const S = PR, sc = o.sc || 1, w = Math.ceil(56 * sc), h = Math.ceil(80 * sc), [c, g] = mk(w, h), ox = w / 2, oy = h - 3 - (o.step ? 1 : 0);
     const J = (x, y) => [ox + x * sc, oy + y * sc], C = (a, b, ra, rb, rp, bias) => { const p = J(...a), q = J(...b); caps(g, p[0], p[1], q[0], q[1], ra * sc, rb * sc, rp, bias); }, Sp = (a, r, rp, clip, bias) => { const p = J(...a); sphere(g, p[0], p[1], r * sc, rp, clip, bias); };
-    const host = !!o.host, civil = !!o.civil || host, coat = host ? RP[o.host] : civil ? RP[o.coat || 'red'] : RP[o.suit || 'blue'], acc = RP[o.acc || 'white'], hip = -S.ll, sh = hip - S.tl, hc = sh - S.hr * .82, lw = S.tr * .45, pants = civil ? RP[host && o.host === 'cream' ? 'dark' : 'black'] : coat;
+    const host = !!o.host, civil = !!o.civil || host, coat = host ? RP[o.host] : civil ? RP[o.coat || 'red'] : RP[o.suit || 'blue'], acc = RP[o.acc || 'white'], hip = -S.ll, sh = hip - S.tl, hc = sh - S.hr * .82, lw = S.tr * .45, pants = civil ? RP[o.host === 'cream' ? 'dark' : o.pants || 'black'] : coat;
     const st = o.step || 0, lift = k => (st === k ? -1.6 : 0);
     C([-lw, hip], [-lw, hip / 2 + lift(1)], S.lr, S.lr * .92, pants); C([-lw, hip / 2 + lift(1)], [-lw, -2.5 + lift(1)], S.lr * .92, S.lr * .8, pants);
     C([lw, hip], [lw, hip / 2 + lift(2)], S.lr, S.lr * .92, pants, -.08); C([lw, hip / 2 + lift(2)], [lw, -2.5 + lift(2)], S.lr * .92, S.lr * .8, pants, -.08);
@@ -85,43 +116,104 @@
     if (host && o.host !== 'cream') { for (let j = 0; j < 6; j++) { const p = J(-2.2 + j * .37, sh + 1 + j * 1.1), q = J(2.2 - j * .37, sh + 1 + j * 1.1); R(g, p[0], p[1], Math.max(1, q[0] - p[0]), sc, '#f4f4f4'); } C([0, sh + 2], [0, sh + 7], .7, 1.1, RP.red); }
     if (o.chain) for (let a = 0; a <= 8; a++) { const t = a / 8; Sp([-4 + 8 * t, sh + 1.5 + Math.sin(t * Math.PI) * 5], .8, RP.gold); }
     if (o.host === 'cream') C([-5, sh + 5], [5, sh + 5], .6, .6, RP.red);
-    if (!civil) { C([-S.tr * .9, sh + S.tr * .6], [S.tr * .3, hip - 1], S.tr * .22, S.tr * .22, acc); const p = J(-2.6, sh + 4); R(g, p[0], p[1], 5.2 * sc, 4 * sc, '#f4f6fa'); R(g, p[0], p[1] + 4 * sc - 1, 5.2 * sc, 1, '#aab4c8'); }
-    else if (!host) C([0, sh + S.tr * .3], [0, sh + S.tr * 1.6], S.tr * .35, S.tr * .3, RP[o.scarf || 'yellow']);
+    if (!civil && !o.bib) { C([-S.tr * .9, sh + S.tr * .6], [S.tr * .3, hip - 1], S.tr * .22, S.tr * .22, acc); const p = J(-2.6, sh + 4); R(g, p[0], p[1], 5.2 * sc, 4 * sc, '#f4f6fa'); R(g, p[0], p[1] + 4 * sc - 1, 5.2 * sc, 1, '#aab4c8'); }
+    else if (!host && civil) C([0, sh + S.tr * .3], [0, sh + S.tr * 1.6], S.tr * .35, S.tr * .3, RP[o.scarf || 'yellow']);
+    if (o.bib) { const a = J(-S.tr * .95, sh + 2), b = J(S.tr * .95, hip - 2), bw = b[0] - a[0], bh = b[1] - a[1]; for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const cross = Math.abs(y - bh * .42) < bh * .1 || Math.abs(x - bw * .38) < bw * .1; P(g, a[0] + x, a[1] + y, cross ? (x < bw * .2 ? '#123a8a' : '#1d4fa0') : x < bw * .2 ? '#c8d4e6' : '#f4f6fa'); } }
     const A = S.al, sx = S.tr * .95, sy = sh + S.tr * .45;
-    const P2 = { down: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], wave: [[-sx - A * .35, sy - A * .4], [-sx - A * .45, sy - A * .95], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], trophy: [[-sx - A * .3, sy - A * .45], [-sx - A * .2, sy - A * .95], [sx + A * .35, sy - A * .4], [sx + A * .45, sy - A * .95]], flowers: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + 1, sy + A * .45], [sx - 1, sy + A * .62]], clap: [[-sx + 1, sy + A * .45], [-1, sy + A * .35], [sx - 1, sy + A * .45], [1, sy + A * .35]], camera: [[-sx + 1, sy + A * .3], [-2, sy - A * .05], [sx - 1, sy + A * .3], [2, sy - A * .05]], cheer: [[-sx - A * .35, sy - A * .4], [-sx - A * .5, sy - A * .95], [sx + A * .35, sy - A * .4], [sx + A * .5, sy - A * .95]], hold: [[-sx + 1, sy + A * .5], [-2.5, sy + A * .55], [sx - 1, sy + A * .5], [2.5, sy + A * .55]], give: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + A * .4, sy + A * .1], [sx + A * .85, sy - A * .1]] }[o.pose || 'down'];
+    const P2 = { down: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], wave: [[-sx - A * .35, sy - A * .4], [-sx - A * .45, sy - A * .95], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], trophy: [[-sx - A * .3, sy - A * .45], [-sx - A * .2, sy - A * .95], [sx + A * .35, sy - A * .4], [sx + A * .45, sy - A * .95]], flowers: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + 1, sy + A * .45], [sx - 1, sy + A * .62]], clap: [[-sx + 1, sy + A * .45], [-1, sy + A * .35], [sx - 1, sy + A * .45], [1, sy + A * .35]], camera: [[-sx + 1, sy + A * .3], [-2, sy - A * .05], [sx - 1, sy + A * .3], [2, sy - A * .05]], cheer: [[-sx - A * .35, sy - A * .4], [-sx - A * .5, sy - A * .95], [sx + A * .35, sy - A * .4], [sx + A * .5, sy - A * .95]], hold: [[-sx + 1, sy + A * .5], [-2.5, sy + A * .55], [sx - 1, sy + A * .5], [2.5, sy + A * .55]], up: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + A * .1, sy - A * .4], [sx - A * .25, sy - A * .85]] }[o.pose || 'down'];
     const arm = (s, e, m, bias) => { C([s * sx, sy], e, S.ar, S.ar * .9, coat, bias); C(e, m, S.ar * .9, S.ar * .85, coat, bias); Sp(m, S.ar * 1.1, civil ? RP.skin : RP.black); };
     arm(-1, P2[0], P2[1], 0);
+    if (o.flag && P2[1][1] < sy) { const p = J(...P2[1]); R(g, p[0], p[1] - 7, 1, 7, '#e8dcc0'); for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) P(g, p[0] + 1 + x, p[1] - 7 + y, (y === 1 || x === 2) ? '#1d4fa0' : '#ffffff'); }
     C([0, sh], [0, sh - S.hr * .3], S.hr * .4, S.hr * .4, RP.skin); Sp([0, hc], S.hr, RP.skin);
     const hp = J(0, hc), hr = S.hr * sc;
-    if (host) Sp([0, hc - S.hr * .2], S.hr * 1.06, RP[o.hair || 'hair'], (x, y) => y < hp[1] - hr * .35 || (Math.abs(x - hp[0]) > hr * .8 && y < hp[1] + hr * .2));
-    else if (civil) { Sp([0, hc - S.hr * .2], S.hr * 1.08, RP[o.hat || 'red'], (x, y) => y < hp[1] - hr * .25); Sp([0, hc - S.hr * 1.12], S.hr * .26, RP.white); }
+    const hairCap = rp => Sp([0, hc - S.hr * .2], S.hr * 1.06, rp, (x, y) => y < hp[1] - hr * .35 || (Math.abs(x - hp[0]) > hr * .8 && y < hp[1] + hr * .2));
+    if (host) hairCap(RP[o.hair || 'hair']);
+    else if (civil) { if (o.hat === 'none') hairCap(RP[o.hair || 'hair']); else { Sp([0, hc - S.hr * .2], S.hr * 1.08, RP[o.hat || 'red'], (x, y) => y < hp[1] - hr * .25); Sp([0, hc - S.hr * 1.12], S.hr * .26, RP.white); } }
     else { Sp([0, hc - S.hr * .12], S.hr * 1.1, RP[o.helm || 'white'], (x, y) => y < hp[1] - hr * .02 || (Math.abs(x - hp[0]) > hr * .78 && y < hp[1] + hr * .5)); const gy = hp[1] - hr * .62, gh = Math.max(2, hr * .42); R(g, hp[0] - hr * 1.02, gy, hr * 2.04, gh, '#1c1c2a'); for (let i = 0; i < hr * 1.5; i++) for (let j = 1; j < gh - 1; j++) P(g, hp[0] - hr * .75 + i, gy + j, pick(RP.teal, .95 - j / gh * .5 - i / (hr * 1.5) * .3, i, j)); }
     const ex = hr * .4, ey = hp[1] + hr * .12; for (const s of [-1, 1]) R(g, hp[0] + s * ex - .5, ey, 1, Math.max(1, hr * .22), '#1a1020'); R(g, hp[0] - hr * .2, hp[1] + hr * .55, hr * .4, 1, '#9a3a30');
     if (o.medal) { const nk = J(0, sh + 1); pline(g, nk[0] - hr * .5, nk[1], nk[0], nk[1] + S.tr * .9 * sc, '#c8102e', 1); pline(g, nk[0] + hr * .5, nk[1], nk[0], nk[1] + S.tr * .9 * sc, '#1d4fa0', 1); Sp([0, sh + S.tr * 1.05], Math.max(1.6, S.tr * .32), RP[o.medal]); }
     arm(1, P2[2], P2[3], -.06);
     if (o.pose === 'trophy') { const t = J(P2[1][0], P2[1][1] - 2); trophyAt(g, t[0], t[1] - 6, sc * (o.big ? 1.1 : .8)); }
-    if (o.pose === 'flowers') { const b = J(P2[3][0], P2[3][1] - 2); bouquetAt(g, b[0], b[1], sc); }
+    else if (o.carry === 'trophy') { const t = J(P2[3][0], P2[3][1]); trophyAt(g, t[0], t[1] - 9 * sc, sc * .6); }
+    if (o.pose === 'flowers' || o.carry === 'flower') { const b = J(P2[3][0], P2[3][1] - 2); bouquetAt(g, b[0], b[1], sc); }
     if (o.pose === 'camera') { const p = J(0, sy - S.ar * .6); R(g, p[0] - 4 * sc, p[1] - 3 * sc, 8 * sc, 5 * sc, '#22222e'); R(g, p[0] - 4 * sc, p[1] - 3 * sc, 8 * sc, 1, '#4a4a5a'); sphere(g, p[0] + .5, p[1] - .5, 1.8 * sc, RP.teal); }
     if (o.cushion) { const p = J(-6, sy + A * .45); for (let j = 0; j < 4; j++) for (let i = 0; i < 12; i++) P(g, p[0] + i, p[1] + j, pick(RP.red, j ? .55 - i / 30 : .9, i, j)); }
+    if (o.vest) { const p = J(-5, sy + A * .4); for (let y = 0; y < 9; y++) for (let x = 0; x < 10; x++) P(g, p[0] + x, p[1] + y, (y === 3 || y === 4 || x === 3) ? '#1d4fa0' : '#f4f6fa'); }
     return outline(c);
   }
   function trophyAt(g, x, y, s = 1) { for (let j = 0; j < 11 * s; j++) { const ww = j < 6 * s ? 5 * s - j * .3 : j < 8 * s ? 1.2 * s : 3.2 * s; for (let i = -ww; i <= ww; i++) P(g, x + i, y + j, pick(RP.gold, .9 - (i + ww) / (2 * ww) * .55, i, j)); } for (const sd of [-1, 1]) for (let a = 0; a < 6; a++) P(g, x + sd * (5 * s + Math.sin(a / 5 * Math.PI) * 2.5 * s), y + 1 + a * s * .8, '#c88e10'); }
   function bouquetAt(g, x, y, s = 1) { for (let j = 0; j < 6 * s; j++) R(g, x - 1 - j * .3, y + j, 2 + j * .6, 1, j > 3 ? '#d4d8e0' : '#f4f4f4'); [RP.red, RP.yellow, RP.pink, RP.red, RP.white].forEach((rp, i) => sphere(g, x + (i % 3 - 1) * 2 * s + .5, y - 1.5 * s - (i / 3 | 0) * 1.8 * s, 1.3 * s, rp)); sphere(g, x - 3 * s, y - .3 * s, 1 * s, RP.green); sphere(g, x + 3 * s, y, 1 * s, RP.green); }
-  function medalAt(g, x, y, m) { sphere(g, x, y, 2.4, RP[m]); P(g, x - 1, y - 4, '#c8102e'); P(g, x + 1, y - 4, '#1d4fa0'); }
-  function prizeAt(g, kind, rank, x, y) { if (kind === 'flower') bouquetAt(g, x, y, 1); else if (kind === 'trophy') trophyAt(g, x, y - 6, rank ? .65 : .85); else medalAt(g, x, y, PRIZE[rank]); }
+  function medalAt(g, x, y, m) { pline(g, x - 2, y - 5, x, y - 1, '#c8102e'); pline(g, x + 2, y - 5, x, y - 1, '#1d4fa0'); sphere(g, x, y + 1, 2.4, RP[m]); }
+  function prizeAt(g, kind, rank, x, y) { if (kind === 'flower') bouquetAt(g, x, y - 2, 1); else if (kind === 'trophy') trophyAt(g, x, y - 9, rank ? .6 : .75); else medalAt(g, x, y, PRIZE[rank]); }
   const put = (g, f, x, y) => g.drawImage(f, Math.round(x - f.width / 2), Math.round(y - f.height + 3));
-  function flyer(o) {
-    const S = PR, sc = o.sc || 1, w = Math.ceil(110 * sc), h = Math.ceil(70 * sc), [c, g] = mk(w, h), ox = 26 * sc, oy = h * .62, a = o.ang || -.16, ca = Math.cos(a), sa = Math.sin(a);
-    const J = (x, y) => [ox + (x * ca - y * sa) * sc, oy + (x * sa + y * ca) * sc], C = (p, q, ra, rb, rp, bias) => { const A = J(...p), B = J(...q); caps(g, A[0], A[1], B[0], B[1], ra * sc, rb * sc, rp, bias); }, suit = RP[o.suit], acc = RP[o.acc], LL = S.ll * 1.05, TL = S.tl * 1.1, tip = LL + TL + S.hr * 2;
-    C([-14, 7], [tip + 14, -6], 1, 1, RP.silver, -.25);
-    const kn = [LL * .5, -LL * .12], hip = [LL, -LL * .2], sho = [LL + TL, -LL * .2 - TL * .32], hd = [sho[0] + S.hr * 1.2, sho[1] - S.hr * .6];
-    C([0, 0], kn, S.lr * .85, S.lr, suit, -.1); C(kn, hip, S.lr, S.lr * 1.05, suit, -.1); C([1.5, -1], [kn[0] + 1.5, kn[1] - 1.2], S.lr * .85, S.lr, suit); C([kn[0] + 1.5, kn[1] - 1.2], hip, S.lr, S.lr * 1.05, suit); C([1, 1.2], [-2.5, 1.2], S.lr * .8, S.lr * .8, RP.black);
-    C(hip, sho, S.tr * .9, S.tr * .95, suit); C([hip[0] + 2, hip[1] + 1], [sho[0] - 1, sho[1] + S.tr * .5], S.tr * .25, S.tr * .25, acc);
-    const el = [sho[0] - S.al * .45, sho[1] + S.al * .32], hn = [sho[0] - S.al * .95, sho[1] + S.al * .5]; C(sho, el, S.ar, S.ar * .9, suit, .05); C(el, hn, S.ar * .9, S.ar * .85, suit, .05); const H2 = J(...hn); sphere(g, H2[0], H2[1], S.ar * 1.1 * sc, RP.black);
-    const hp = J(...hd), hr = S.hr * sc; sphere(g, hp[0], hp[1], hr, RP.skin); sphere(g, hp[0] - hr * .1, hp[1] - hr * .15, hr * 1.1, RP[o.helm], (x, y) => (x - hp[0]) * .35 + (y - hp[1]) < -hr * .05 || x < hp[0] - hr * .2); for (let i = 0; i < hr * 1.1; i++) for (let j = 0; j < Math.max(2, hr * .45); j++) P(g, hp[0] + hr * .05 + i * .8, hp[1] - hr * .45 + j + i * .25, pick(RP.teal, .95 - j * .15, i, j));
-    C([-12, 10], [tip + 16, -1], 1.1, 1, RP.silver); C([tip + 16, -1], [tip + 19, -3.5], 1, 1, RP.silver);
-    return outline(c);
+  function mirror(c) { const [m, g] = mk(c.width, c.height); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return m; }
+
+  // ---------- a ski jumper from the side: flight (V style), landing, standing ----------
+  // returns { c, ox, oy }: (ox, oy) = the binding on the skis
+  function skier(o) {
+    const S = PR, sc = o.sc || 1, w = Math.ceil(130 * sc), h = Math.ceil(110 * sc), [c, g] = mk(w, h), ox = w * .45, oy = h * .66, a = o.ang || 0, ca = Math.cos(a), sa = Math.sin(a);
+    const J = (x, y) => [ox + (x * ca - y * sa) * sc, oy + (x * sa + y * ca) * sc];
+    const C = (p, q, ra, rb, rp, bias) => { const A = J(...p), B = J(...q); caps(g, A[0], A[1], B[0], B[1], ra * sc, rb * sc, rp, bias); };
+    const suit = RP[o.suit || 'blue'], acc = RP[o.acc || 'white'], ski = RP[o.ski || 'red'], pose = o.pose || 'fly';
+    const dir = (b, l) => [Math.cos(b) * l, Math.sin(b) * l], add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+    let a1, k1, a2, k2, hip, sho, e1, h1, e2, h2;
+    if (pose === 'fly') { // legs straight from the skis, the body leaning forward over them, arms back along the body
+      const b = -.82; a1 = [0, -1.6]; hip = add(a1, dir(b, S.ll)); k1 = add(a1, dir(b, S.ll * .5)); a2 = [1.4, -2.8]; k2 = add(a2, dir(b - .03, S.ll * .5));
+      sho = add(hip, dir(b - .08, S.tl)); e1 = add(sho, dir(b + Math.PI + .2, S.al * .5)); h1 = add(sho, dir(b + Math.PI + .26, S.al * .95)); e2 = e1; h2 = h1;
+    } else {
+      const P0 = { tel: [[7, -1.6], [11, -11], [-8, -2.6], [-4, -9], [1, -19], [5, -34], [14, -33], [22, -30], [-5, -31], [-13, -28]],
+        glide: [[1, -1.6], [5, -11], [-1, -1.6], [3, -11.5], [0, -21], [3, -36], [7, -28], [11, -22], [-1, -28], [3, -22]],
+        wave: [[1, -1.6], [3, -12], [-1, -1.6], [1, -12.5], [0, -23], [2, -38], [8, -46], [11, -55], [-1, -30], [2, -23]] }[pose];
+      [a1, k1, a2, k2, hip, sho, e1, h1, e2, h2] = P0;
+    }
+    const hd = add(sho, pose === 'fly' ? dir(-.82 - .1, S.hr * 1.3) : [1.5, -S.hr * 1.15]);
+    // skis: far one first, a little darker; in flight they open into a V
+    const far = pose === 'fly' ? [[-20, -1.2], [30, -9]] : [[-23, -1], [30, -1]], sr = .75 / Math.max(.5, sc) ** .2;
+    C(far[0], far[1], sr, sr, ski, -.3); C(far[1], [far[1][0] + 3, far[1][1] - 2.5], sr, sr, ski, -.3);
+    C([-24, 0], [30, 0], sr, sr, ski); C([30, 0], [33, -2.6], sr, sr, ski);
+    C(a2, k2, S.lr * .85, S.lr, suit, -.15); C(k2, hip, S.lr, S.lr * 1.05, suit, -.15); C([a2[0] - 1.5, a2[1] + .6], [a2[0] + 2.5, a2[1] + .6], S.lr * .8, S.lr * .8, RP.black, -.1);
+    C(e2, h2, S.ar * .9, S.ar * .85, suit, -.15); C(sho, e2, S.ar, S.ar * .9, suit, -.15);
+    C(hip, sho, S.tr * .9, S.tr * .95, suit); C([hip[0] + 1, hip[1] - 1], [sho[0], sho[1] + 2], S.tr * .25, S.tr * .25, acc);
+    C(a1, k1, S.lr * .85, S.lr, suit); C(k1, hip, S.lr, S.lr * 1.05, suit); C([a1[0] - 1.5, a1[1] + .6], [a1[0] + 2.5, a1[1] + .6], S.lr * .8, S.lr * .8, RP.black);
+    C(sho, e1, S.ar, S.ar * .9, suit, .05); C(e1, h1, S.ar * .9, S.ar * .85, suit, .05); { const H2 = J(...h1); sphere(g, H2[0], H2[1], S.ar * 1.1 * sc, RP.black); }
+    const hp = J(...hd), hr = S.hr * sc; sphere(g, hp[0], hp[1], hr, RP.skin); sphere(g, hp[0] - hr * .1, hp[1] - hr * .15, hr * 1.1, RP[o.helm || 'white'], (x, y) => (x - hp[0]) * .35 + (y - hp[1]) < -hr * .05 || x < hp[0] - hr * .2);
+    for (let i = 0; i < hr * 1.1; i++) for (let j = 0; j < Math.max(2, hr * .45); j++) P(g, hp[0] + hr * .05 + i * .8, hp[1] - hr * .45 + j + i * .25 * (pose === 'fly' ? 1 : .1), pick(RP.teal, .95 - j * .15, i, j));
+    return { c: outline(c), ox, oy };
   }
+  const putS = (g, s, x, y) => g.drawImage(s.c, Math.round(x - s.ox), Math.round(y - s.oy));
+
+  // ---------- the ski jump seen from the side: inrun, landing hill, outrun ----------
+  // o: tx, ty (top of the inrun), kx, ky (take-off), bx, by (end of the landing hill = outrun level), st: 'wood' | 'steel'
+  const hillY = (o, x) => x <= o.kx ? o.ky : x >= o.bx ? o.by : o.ky + (o.by - o.ky) * (1 - Math.cos(Math.PI * (x - o.kx) / (o.bx - o.kx))) / 2;
+  const groundY = (o, x) => lerp(o.ty + o.gd, o.ky + 2, Math.min(1, x / o.kx));
+  function jumpHill(g, o, seed) {
+    const ADS = ['#d0283a', '#1d4fa0', '#ffc53d', '#f4f6fa', '#28a83a'];
+    // the natural hillside under the inrun, with trees
+    for (let x = 0; x < o.kx; x++) { const top = Math.round(groundY(o, x)); for (let y = top; y < o.by + 4; y++) P(g, x, y, pick(ST.snow, .55 - (y - top) / 60 + (vn(x * .1, y * .1, seed) - .5) * .3, x, y)); }
+    for (let i = 0; i < 9; i++) { const x = 4 + i * (o.kx - 8) / 8 + (hs(i, 2, seed) - .5) * 6; spruce(g, x, groundY(o, x) + 4 + hs(i, 3, seed) * 6, 12 + hs(i, 4, seed) * 10 | 0, seed + i, .15); }
+    // the landing hill: groomed snow, lighter at the top edge, a fence with boards, distance marks
+    for (let x = o.kx; x < W; x++) { const top = Math.round(hillY(o, x)); for (let y = top; y < o.by + 6; y++) { const d = y - top; let v = .92 - d / 46 + (vn(x * .05, y * .3, seed + 3) - .5) * .12; if (x < o.bx && d > 2 && (d + Math.round(x * .02)) % 6 === 0) v -= .12; P(g, x, y, pick(ST.snow, v, x, y)); } }
+    for (let x = o.kx + 4; x < o.bx + 10; x += 1) { const top = hillY(o, x); const k = Math.floor((x - o.kx) / 16) % ADS.length; R(g, x, top - 5, 1, 3, mix(ADS[k], ST.fog, .15)); if (x % 6 === 0) R(g, x, top - 7, 1, 7, '#3a4050'); }
+    for (let i = 1; i < 6; i++) { const x = o.kx + (o.bx - o.kx) * (.25 + i * .1); R(g, x, hillY(o, x) - 1, 1, 3, i === 4 ? '#d0283a' : '#2a5ac8'); }
+    // judges' tower beside the hill
+    { const x = Math.round(o.kx + (o.bx - o.kx) * .62), y = Math.round(hillY(o, x)) - 2; R(g, x, y - 18, 12, 18, '#5a6a8a'); R(g, x, y - 18, 12, 2, '#3a4460'); for (let i = 0; i < 3; i++) R(g, x + 1 + i * 4, y - 14, 3, 3, ST.stars ? '#ffe9a0' : '#9acaff'); R(g, x - 1, y - 20, 14, 2, '#2a3048'); }
+    // the inrun: a straight ramp that rounds into the take-off table
+    const E = [o.kx - 2, o.ky - 6], M = [o.kx - 16, o.ky - 10], pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(t < .82 ? [lerp(o.tx, M[0], t / .82), lerp(o.ty, M[1], t / .82)] : [lerp(M[0], E[0], (t - .82) / .18), lerp(M[1], E[1], Math.pow((t - .82) / .18, .6))]); }
+    const wood = o.st === 'wood', beam = wood ? '#6a4626' : '#4a5470', beamL = wood ? '#8a5e34' : '#6a7898';
+    for (let i = 0; i < pts.length; i += 5) { const [x, y] = pts[i], gy = groundY(o, x); R(g, x, y + 2, 2, Math.max(0, gy - y), beam); if (i + 5 < pts.length) pline(g, x, y + 3, pts[i + 5][0], gy - 2, beamL); }
+    for (const [x, y] of pts) { R(g, x, y, 1, 2, '#f4f8fc'); R(g, x, y + 2, 1, 2, beam); P(g, x, y - 1, '#9aa4b8'); }
+    // start house at the top
+    R(g, o.tx - 12, o.ty - 12, 14, 12, wood ? '#8a3a2a' : '#c8d0dc'); R(g, o.tx - 14, o.ty - 14, 18, 3, wood ? '#4a2a1a' : '#5a6a8a'); R(g, o.tx - 9, o.ty - 8, 4, 4, ST.stars ? '#ffe9a0' : '#9acaff');
+    if (!wood) { R(g, o.tx - 10, o.ty, 2, groundY(o, o.tx) - o.ty, beam); R(g, o.tx - 2, o.ty, 2, groundY(o, o.tx) - o.ty, beam); for (let y = o.ty + 4; y < groundY(o, o.tx); y += 8) pline(g, o.tx - 10, y, o.tx - 1, y + 8, beamL); }
+  }
+  function floodMast(g, x, y0, top, on) { R(g, x, top, 2, y0 - top, '#2a3050'); R(g, x - 7, top - 4, 16, 6, '#3a4470'); for (let i = 0; i < 4; i++) R(g, x - 5 + i * 4, top - 2, 2, 2, on ? '#fffbe0' : '#8a94a8'); }
+  function beams(g, list) { light(g, (x, y) => { let v = 0; for (const [mx, my, dx] of list) { if (y < my) continue; const cx = mx + (y - my) * dx, wdt = 3 + (y - my) * .3; v = Math.max(v, 1 - Math.abs(x - cx) / wdt); } return v * .55; }, '#a8c8ff'); }
+
+  // ---------- spectators: many looks, everyone cheering in their own rhythm ----------
+  const COATS = ['red', 'blue', 'green', 'yellow', 'orange', 'teal', 'pink', 'purple', 'brown', 'cream', 'white', 'black'], HATS = ['red', 'yellow', 'blue', 'white', 'green', 'orange', 'purple', 'none', 'none', 'none'], HAIRS = ['hair', 'blonde', 'black', 'brown'];
+  function crowdKit(n, seed, sc) { const r = rng(seed), p = a => a[(r() * a.length) | 0], out = []; for (let i = 0; i < n; i++) { const kid = r() < .15, base = { civil: true, coat: p(COATS), hat: p(HATS), hair: p(HAIRS), scarf: p(COATS), pants: r() < .3 ? 'dark' : 'black', sc: sc * (kid ? .78 : .92 + r() * .12) }, up = p(['cheer', 'wave', 'clap', 'cheer', 'wave']); out.push([figure(Object.assign({}, base, { pose: r() < .25 ? 'clap' : 'down' })), figure(Object.assign({}, base, { pose: up, flag: up !== 'clap' && r() < .3 }))]); } return out; }
+  function crowd(spots, kit, seed) { const r = rng(seed); return spots.map(([x, y]) => ({ s: kit[(r() * kit.length) | 0], x, y, ph: r() * 6.3, sp: 3 + r() * 4, calm: r() * 6.3 })); }
+  function drawCrowd(g, people, t, cheer) { for (const p of people) { const up = cheer ? Math.sin(t * p.sp + p.ph) > -.3 : Math.sin(t * .9 + p.calm) > .95; put(g, p.s[up ? 1 : 0], p.x, p.y - (up && cheer && Math.sin(t * p.sp * 2 + p.ph) > 0 ? 1 : 0)); } }
 
   // ---------- the animation loop shared by all scenes ----------
   function run(cv, draw) {
@@ -131,87 +223,140 @@
   }
   const sm = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, lerp = (a, b, t) => a + (b - a) * t;
   function snowfall(g, t, n, seed, wind = 8) { const r = rng(seed); for (let i = 0; i < n; i++) { const sp = 10 + r() * 18, x = ((r() * W + t * wind * (sp / 20) + Math.sin(t * 1.3 + i) * 2) % W + W) % W, y = (r() * H + t * sp) % H, b = r(); if (b > .75) { R(g, x, y, 2, 2, '#ffffff'); } else P(g, x, y, b > .35 ? '#ffffff' : '#dce8f2'); } }
-  function fireworks(g, t, seed, n = 3) { for (let k = 0; k < n; k++) { const per = 2.2 + k * .5, u = ((t + k * .9) % per) / per, cyc = Math.floor((t + k * .9) / per), r = rng(seed + k * 31 + cyc * 7), cx = 30 + r() * (W - 60), cy = 14 + r() * 50, col = [['#ffffff', '#ffe08a', '#e63946'], ['#ffffff', '#9acaff', '#2a5ac8'], ['#ffffff', '#a0f0a0', '#28a83a'], ['#ffffff', '#ffc0e0', '#d8508a']][(r() * 4) | 0]; if (u < .25) { P(g, cx, cy + (1 - u / .25) * 60, '#ffe8b0'); continue; } const q = (u - .25) / .75, rad = 4 + q * 20; for (let a = 0; a < 22; a++) { const ang = a / 22 * Math.PI * 2; for (let s = 0; s < 3; s++) { const rr = rad - s * 3; if (rr < 1) continue; P(g, cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr + q * q * 8, col[Math.min(2, s + (q > .6 ? 1 : 0))]); } } } }
+  function fireworks(g, t, seed, n = 3, ymax = 50) { for (let k = 0; k < n; k++) { const per = 2.2 + k * .5, u = ((t + k * .9) % per) / per, cyc = Math.floor((t + k * .9) / per), r = rng(seed + k * 31 + cyc * 7), cx = 30 + r() * (W - 60), cy = 12 + r() * ymax, col = [['#ffffff', '#ffe08a', '#e63946'], ['#ffffff', '#9acaff', '#2a5ac8'], ['#ffffff', '#a0f0a0', '#28a83a'], ['#ffffff', '#ffc0e0', '#d8508a']][(r() * 4) | 0]; if (u < .25) { P(g, cx, cy + (1 - u / .25) * 60, '#ffe8b0'); continue; } const q = (u - .25) / .75, rad = 4 + q * 20; for (let a = 0; a < 22; a++) { const ang = a / 22 * Math.PI * 2; for (let s = 0; s < 3; s++) { const rr = rad - s * 3; if (rr < 1) continue; P(g, cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr + q * q * 8, col[Math.min(2, s + (q > .6 ? 1 : 0))]); } } } }
   function flame(g, x, y, t) { for (let j = 0; j < 22; j++) { const w = Math.round((22 - j) / 22 * 8 + Math.sin(j * 1.3 + t * 9) * 1.5 + hs(j, Math.floor(t * 12)) * 1.5); for (let i = -w; i <= w; i++) { const f = Math.abs(i) / (w + 1); P(g, x + i + Math.round(Math.sin(j * .5 + t * 6) * 1.5), y - j, f < .35 && j < 14 ? '#fff6c0' : f < .65 ? '#ffc53d' : j > 15 ? '#c8401a' : '#e8641a'); } } }
+  function cauldron(g, x, y) { R(g, x - 2, y, 4, H - y, '#a8b2c4'); R(g, x, y, 2, H - y, '#727c90'); for (let i = -9; i <= 9; i++) for (let j = 0; j < 6; j++) if (Math.abs(i) < 9 - j * .6) P(g, x + i, y - 6 + j, pick(RP.gold, .95 - j * .12 - (i > 0 ? .15 : 0), i, j)); }
   function flagStrip(g, api, maa, x, y, t, w = 18, h = 12) { let f; try { f = api.lippu(maa, w, h); } catch (e) { f = null; } if (!f) { R(g, x, y, w, h, '#e8edf5'); return; } for (let q = 0; q < w; q++) g.drawImage(f, q, 0, 1, h, x + q, y + Math.round(Math.sin(q * .4 - t * 4) * Math.min(1, q / 5)), 1, h); }
+  function adBoards(g, y, texts, x0 = 0, x1 = W) { const C = [['#d0283a', '#ffffff'], ['#1d4fa0', '#ffffff'], ['#ffc53d', '#0b2342'], ['#f4f6fa', '#d0283a'], ['#0b2342', '#ffc53d']]; let i = 0; for (let x = x0; x < x1; x += 64, i++) { const [bgc, fc] = C[i % C.length], w = Math.min(63, x1 - x); R(g, x, y, w, 10, bgc); R(g, x, y, w, 1, mix(bgc, '#ffffff', .4)); R(g, x, y + 9, w, 1, mix(bgc, '#000000', .4)); const s = texts[i % texts.length]; let k = 1; if (textW(s, 1) <= w - 4) Tx(g, s, x + w / 2, y + 2, k, fc, null, 'c'); R(g, x + w, y, 1, 10, '#1a2030'); } R(g, x0, y + 10, x1 - x0, 2, '#2a3048'); }
 
-  // ---------- 1. the ceremony ----------
-  const TIER = { local: { pod: [10, 7, 5], bw: 26, rows: 1, host: 'mayor' }, kc: { pod: [18, 13, 9], bw: 28, rows: 2, host: 'mayor' }, big: { pod: [30, 22, 15], bw: 30, rows: 3, host: 'suit', flags: 1, photo: 1 }, ol: { pod: [28, 20, 14], bw: 30, rows: 3, host: 'suit', helpers: 1, flags: 1, photo: 1 } };
+  // ---------- 1. the ceremony at the ski stadium ----------
+  const TIER = {
+    local: { pod: [12, 9, 6], hill: { tx: 52, ty: 50, kx: 100, ky: 82, bx: 214, by: 122, gd: 18, st: 'wood' }, stand: 0, rows: 1, host: 'mayor' },
+    kc: { pod: [18, 13, 9], hill: { tx: 30, ty: 30, kx: 90, ky: 72, bx: 214, by: 122, gd: 26, st: 'wood' }, stand: 3, rows: 2, host: 'mayor' },
+    big: { pod: [26, 19, 13], hill: { tx: 16, ty: 14, kx: 80, ky: 62, bx: 214, by: 122, gd: 40, st: 'steel' }, stand: 6, rows: 2, host: 'suit', flags: 1, photo: 1, masts: 1 },
+    ol: { pod: [26, 19, 13], hill: { tx: 16, ty: 14, kx: 80, ky: 62, bx: 214, by: 122, gd: 40, st: 'steel' }, stand: 6, rows: 2, host: 'suit', helpers: 1, flags: 1, photo: 1, masts: 1 }
+  };
   function seremonia(cv, d, api) {
-    const T = TIER[d.laji] || TIER.big; ST = SAA[d.saa] || SAA.paiva; const ol = d.laji === 'ol', top = d.top.slice(0, 3), kind = d.palkinto || 'medal';
-    const gy = 150, cx = 168, bw = T.bw, X = [cx, cx - bw, cx + bw], H3 = T.pod, baseY = r => gy - H3[r];
-    // background
-    const [bg, b] = mk(W, H); sky(b, W, 134); landscape(b, W, d.maisema, 126, 11 + (d.siemen || 0));
-    if (ol) { // the ski stadium at night: tower, inrun, floodlights
-      for (const x of [26, 30, 40, 44]) R(b, x, 30, 2, 100, '#1c2240'); for (let y = 34; y < 126; y += 10) { pline(b, 26, y, 44, y + 10, '#283058'); pline(b, 44, y, 26, y + 10, '#283058'); } R(b, 20, 22, 30, 9, '#2a3460'); for (let i = 0; i < 5; i++) R(b, 23 + i * 5, 25, 3, 3, '#ffe9a0');
-      for (let x = 46; x < 130; x++) { const t = (x - 46) / 84, y = Math.round(32 + t * 78); R(b, x, y, 1, 3, '#3a4472'); if (x % 7 === 0) P(b, x, y - 1, '#ffe9a0'); }
-      for (const mx of [96, 250]) { R(b, mx, 20, 2, 110, '#2a3050'); R(b, mx - 7, 16, 16, 6, '#3a4470'); for (let i = 0; i < 4; i++) R(b, mx - 5 + i * 4, 18, 2, 2, '#fffbe0'); }
-    }
-    forestBand(b, W, 130, 30, 5, 10, 20, .3); snowGround(b, W, 132, 6);
-    if (ol) light(b, (x, y) => { if (y < 22) return 0; const a = 1 - Math.abs(x - (96 + (y - 22) * .45)) / (3 + (y - 22) * .3), c = 1 - Math.abs(x - (250 - (y - 22) * .55)) / (3 + (y - 22) * .3); return Math.max(a, c, 0) * .6; }, '#a8c8ff');
-    // the crowd in two frames (calm, cheering), the fence and the boards in front of them
-    const crowd = [0, 1].map(f => { const [c, q] = mk(W, H), r = rng(9), coats = ['red', 'blue', 'green', 'yellow', 'orange', 'teal', 'pink'], hats = ['red', 'yellow', 'blue', 'white', 'green', 'orange']; const n = [0, 14, 22, 30][T.rows]; for (let row = 0; row < T.rows; row++) for (let i = 0; i < n; i++) { const x = (i + .5 + (row & 1) * .5) / n * W + (r() - .5) * 6, y = 136 - row * 5, ps = f ? ['cheer', 'clap', 'cheer', 'wave'] : ['down', 'clap', 'down', 'down'], pose = ps[(r() * ps.length) | 0]; const fig = figure({ civil: true, coat: coats[(r() * coats.length) | 0], hat: hats[(r() * hats.length) | 0], scarf: hats[(r() * hats.length) | 0], pose, sc: .4 - row * .03 }); put(q, fig, x, y); } return c; });
-    const [fr, F] = mk(W, H); R(F, 0, 134, W, 10, d.laji === 'local' ? '#1d4fa0' : d.laji === 'kc' ? '#b8202c' : '#0e2050'); R(F, 0, 134, W, 1, '#ffffff'); R(F, 0, 143, W, 1, '#081028'); Tx(F, d.mainos || 'MÄKIMATKA', W / 2, 135, 8, '#ffffff', null, 'c');
-    if (T.flags) for (const k of [0, 1, 2]) { const px = [cx - 6, cx - bw - 6, cx + bw - 6][k]; R(F, px, 48 + k * 6, 1, 86 - k * 6, '#d8dce4'); }
+    const T = TIER[d.laji] || TIER.big; ST = SAA[d.saa] || SAA.paiva; const ol = d.laji === 'ol', top = d.top.slice(0, 3), kind = d.palkinto || 'medal', night = !!ST.stars || d.saa === 'ilta';
+    const gy = 160, cx = 150, bw = 30, X = [cx, cx - bw, cx + bw], H3 = T.pod, baseY = r => gy - H3[r], hy = 173, seed = 11 + (d.siemen || 0);
+    // background: sky, mountains, forest, the ski jump, grandstand and floodlights
+    const [bg, b] = mk(W, H); sky(b, W, 120); landscape(b, W, d.maisema, 104, seed); forestBand(b, W, 114, 34, seed + 2, 9, 18, .35);
+    jumpHill(b, T.hill, seed);
+    for (let y = T.hill.by; y < H; y++) for (let x = 0; x < W; x++) P(b, x, y, pick(ST.snow, .66 + (vn(x * .03, y * .08, seed) - .5) * .4 + (y - 122) / 54 * .2, x, y));
+    if (T.stand) { const x0 = 228, n = T.stand; for (let j = 0; j < n; j++) { const y = 122 - j * 5, xs = x0 + j * 3; R(b, xs, y - 5, W - xs, 5, j % 2 ? '#3a4460' : '#465274'); R(b, xs, y - 1, W - xs, 1, '#8a94b0'); } R(b, x0 - 2, 122 - n * 5 - 3, W - x0 + 2, 3, '#2a3048'); }
+    if (T.masts) { floodMast(b, 104, 122, 10, night); floodMast(b, 300, 122 - T.stand * 5, 8, night); }
+    if (T.masts && night) beams(b, [[104, 12, .5], [300, 10, -.9]]);
+    // spectators: on the grandstand and standing along the outrun fence
+    const kit = crowdKit(30, seed + 5, .42), spots = [];
+    for (let j = 0; j < T.stand; j++) for (let x = 232 + j * 3; x < W + 4; x += 7) spots.push([x + (j % 2) * 3, 121 - j * 5]);
+    for (let j = 0; j < T.rows; j++) for (let x = d.laji === 'local' ? 120 : 100 + j * 3; x < (T.stand ? 232 : W + 4); x += d.laji === 'local' ? 11 : 7) spots.push([x, 129 - j * 3]);
+    spots.sort((a, c) => a[1] - c[1]); const people = crowd(spots, kit, seed + 9);
+    // boards along the outrun: behind the podium
+    const [bd, B] = mk(W, H); const ads = String(d.mainos || 'MÄKIMATKA').split('·').map(s => s.trim()).filter(Boolean).concat(['MÄKIMATKA']); adBoards(B, 128, ads);
+    // flag poles behind the podium
+    const poleX = k => X[k] - 1, poleTop = k => 56 + k * 7;
+    if (T.flags) for (const k of [0, 1, 2]) R(B, poleX(k), poleTop(k), 1, gy - poleTop(k), '#d8dce4');
     // the podium: wood for the Finnish cup, white with a snow cap above that
-    const podR = d.laji === 'local' ? ['#5a3a1a', '#8a5a2e', '#b07a44', '#d8aa70', '#f0d0a0'] : ['#5a6a8a', '#8a9ab8', '#c8d4e6', '#eaf0f8', '#ffffff'];
-    [1, 0, 2].forEach(r => { const x = X[r] - bw / 2, h = H3[r]; for (let j = 0; j < h; j++) for (let i = 0; i < bw; i++) { let v = .55; if (i < 2) v = .78; if (i >= bw - 3) v = .32; if (d.laji === 'local' && j % 4 === 3) v -= .2; P(F, x + i, gy - h + j, pick(podR, v, x + i, j)); } for (let i = -1; i <= bw; i++) { const dd = 2 + (hs(i, r, 3) > .7 ? 2 : 0); for (let j = 0; j < Math.min(dd, h); j++) P(F, x + i, gy - h - 1 + j, j === 0 ? '#ffffff' : '#e6f0fa'); } if (h >= 9) Tx(F, String(r + 1), x + bw / 2, gy - h + Math.max(2, h / 2 - 6), h > 18 ? 12 : 8, d.laji === 'local' ? '#fff0d0' : '#2a5ac8', d.laji === 'local' ? '#5a3a1a' : '#ffffff', 'c'); });
-    if (ol) { R(F, 288, 94, 4, 60, '#a8b2c4'); R(F, 290, 94, 2, 60, '#727c90'); for (let i = -9; i <= 9; i++) for (let j = 0; j < 6; j++) if (Math.abs(i) < 9 - j * .6) P(F, 290 + i, 88 + j, pick(RP.gold, .95 - j * .12 - (i > 0 ? .15 : 0), i, j)); }
-    // framing trees and photographers on top of everything
-    const [ov, O] = mk(W, H); spruce(O, 6, 182, 62, 61); if (!ol) spruce(O, 312, 180, 58, 62);
-    if (T.photo) [[30, 186, 'camera'], [58, 190, 'clap'], [262, 190, 'camera']].forEach(([x, y, p], i) => put(O, figure({ civil: true, coat: ['teal', 'red', 'green'][i], hat: ['yellow', 'blue', 'white'][i], pose: p, sc: .9 }), x, y));
-    // the athletes, before and after the prize
+    const [pd, F] = mk(W, H), podR = d.laji === 'local' ? ['#5a3a1a', '#8a5a2e', '#b07a44', '#d8aa70', '#f0d0a0'] : ['#5a6a8a', '#8a9ab8', '#c8d4e6', '#eaf0f8', '#ffffff'];
+    [1, 0, 2].forEach(r => { const x = X[r] - bw / 2, h = H3[r]; for (let j = 0; j < h; j++) for (let i = 0; i < bw; i++) { let v = .55; if (i < 2) v = .78; if (i >= bw - 3) v = .32; if (d.laji === 'local' && j % 4 === 3) v -= .2; P(F, x + i, gy - h + j, pick(podR, v, x + i, j)); } for (let i = -1; i <= bw; i++) { const dd = 2 + (hs(i, r, 3) > .7 ? 2 : 0); for (let j = 0; j < Math.min(dd, h); j++) P(F, x + i, gy - h - 1 + j, j === 0 ? '#ffffff' : '#e6f0fa'); } const k = h >= 18 ? 2 : 1; if (h >= 8) Tx(F, String(r + 1), x + bw / 2, gy - h + Math.max(3, (h - 7 * k) / 2 + 1), k, d.laji === 'local' ? '#fff0d0' : '#2a5ac8', d.laji === 'local' ? '#5a3a1a' : null, 'c'); });
+    R(F, X[1] - bw / 2 - 2, gy, bw * 3 + 4, 2, mix(ST.snow[1], '#000000', .15));
+    // foreground: photographers, the Olympic cauldron, framing trees
+    const [ov, O] = mk(W, H); spruce(O, 4, 182, 60, 61); if (!ol) spruce(O, 316, 180, 56, 62);
+    if (T.photo) [[24, 186, 'camera'], [46, 190, 'clap']].forEach(([x, y, p], i) => put(O, figure({ civil: true, coat: ['teal', 'red'][i], hat: ['yellow', 'none'][i], hair: 'brown', pose: p, sc: .9 }), x, y));
+    if (ol) cauldron(O, 302, 128);
+    // athletes before (down), receiving (hold) and after (two poses) the prize
     const suitOf = e => SUIT[e.maa] || ['teal', 'white'];
-    const ath = top.map((e, r) => { const [s, a] = suitOf(e), base = { suit: s, acc: a, helm: e.mina ? 'yellow' : a === 'white' ? 'white' : a }; const after = kind === 'trophy' ? { pose: r ? 'wave' : 'trophy', big: !r } : kind === 'flower' ? { pose: r ? 'flowers' : 'wave' } : { pose: r ? 'wave' : 'cheer', medal: PRIZE[r] }; return [figure(base), figure(Object.assign({}, base, after, kind === 'flower' && !r ? { pose: 'flowers' } : {})), figure(Object.assign({}, base, after, { pose: kind === 'trophy' && !r ? 'trophy' : kind === 'flower' ? 'flowers' : 'down', medal: after.medal }))]; });
-    // the host and the helpers, each in three walking frames
+    const ath = top.map((e, r) => { const [s, a] = suitOf(e), base = { suit: s, acc: a, helm: a === 'yellow' ? 'yellow' : 'white' }, got = { carry: kind === 'medal' ? null : kind, medal: kind === 'medal' ? PRIZE[r] : null }; const p1 = r ? 'wave' : kind === 'trophy' ? 'trophy' : kind === 'medal' ? 'cheer' : 'wave'; return [figure(Object.assign({}, base, { pose: 'down' })), figure(Object.assign({}, base, { pose: 'hold' })), figure(Object.assign({}, base, got, { pose: p1, big: !r })), figure(Object.assign({}, base, got, { pose: r ? 'down' : p1 === 'trophy' ? 'trophy' : 'down', big: !r }))]; });
+    // the host: walking (empty or carrying), raising the prize to the athlete
     const hostK = T.host === 'mayor' ? { host: 'dark', chain: 1 } : { host: 'dark', hair: 'hair' };
-    const hostF = [0, 1, 2].map(st => figure(Object.assign({}, hostK, { step: st, pose: 'hold' }))), hostGive = figure(Object.assign({}, hostK, { pose: 'give' }));
-    const helpF = T.helpers ? [0, 1, 2].map(st => figure({ host: 'cream', hair: 'hair', pose: 'hold', cushion: 1, step: st })) : null;
-    // timeline: the host walks in from the right and stops at bronze, silver and gold
-    const stops = [2, 1, 0].filter(r => top[r]).map(r => r); let x = W + 20, t = .5; const plan = [];
-    for (const r of stops) { const nx = X[r] + 16; t += Math.abs(nx - x) / 42; plan.push({ r, x: nx, a: t, give: t + .45 }); t += 1.5; x = nx; }
-    const tGold = plan.length ? plan[plan.length - 1].give + .5 : 1, tFlags = tGold + .7, tOut = tGold + 1.6;
-    const hostAt = tt => { let px = W + 20, pb = .5; for (const s of plan) { if (tt < s.a) return { x: lerp(px, s.x, (tt - pb) / (s.a - pb)), walk: 1, k: s.r }; if (tt < s.a + 1.5) return { x: s.x, walk: 0, k: s.r, u: tt - s.a }; px = s.x; pb = s.a + 1.5; } return { x: lerp(px, 72, sm((tt - pb) / 2.2)), walk: tt - pb < 2.2 ? 1 : 0, k: -1 }; };
-    const given = r => { const s = plan.find(p => p.r === r); return s && tNow > s.give + .45; }; let tNow = 0;
+    const hostWalk = [0, 1, 2].map(st => figure(Object.assign({}, hostK, { step: st, pose: 'down' }))), hostHold = [0, 1, 2].map(st => figure(Object.assign({}, hostK, { step: st, pose: 'hold' }))), hostUp = figure(Object.assign({}, hostK, { pose: 'up' }));
+    const HX = { 2: 252, 1: 268, 0: 284 }, helpF = T.helpers ? figure({ host: 'cream', hair: 'hair', pose: 'hold', cushion: 1 }) : null;
+    // timeline: walk to the athlete (in the Olympics first to the helper under the flame), hand the prize over, next
+    const seg = []; let x = ol ? 236 : W + 16, t = .6; const walk = (to, carry) => { const dur = Math.abs(to - x) / 38; seg.push({ k: 'walk', x0: x, x1: to, t0: t, t1: t + dur, carry }); t += dur; x = to; };
+    for (const r of [2, 1, 0].filter(r => top[r])) { if (ol) { walk(HX[r] - 14, null); seg.push({ k: 'pick', x, t0: t, t1: t + .7, r }); t += .7; } walk(X[r] + 11, r); seg.push({ k: 'give', x, t0: t, t1: t + 1.5, r }); t += 1.5; }
+    walk(ol ? 236 : 222, null); seg.push({ k: 'stand', x, t0: t, t1: 1e9 });
+    const giveT = r => { const s = seg.find(q => q.k === 'give' && q.r === r); return s ? s.t0 + .65 * (s.t1 - s.t0) : 1e9; }, pickT = r => { const s = seg.find(q => q.k === 'pick' && q.r === r); return s ? s.t0 : -1; };
+    const tGold = giveT(0) + .4, tFlags = tGold + .6;
     const conf = Array.from({ length: 70 }, (_, i) => { const r = rng(i + 5); return { x: r() * W, y: r() * H, v: 18 + r() * 26, p: r() * 6, c: ['#ffc53d', '#e63946', '#58d060', '#9acaff', '#ffffff', '#f488b4'][(r() * 6) | 0] }; });
     const sc = run(cv, (g, tt) => {
-      tNow = tt; g.drawImage(bg, 0, 0); const cheer = tt > tGold; g.drawImage(crowd[cheer && Math.floor(tt * 3) % 2 ? 1 : 0], 0, cheer ? -(Math.floor(tt * 6) % 2) : 0);
-      g.drawImage(fr, 0, 0);
-      if (T.flags) [1, 0, 2].forEach(k => { const e = top[k]; if (!e) return; const px = [cx - 6, cx - bw - 6, cx + bw - 6][k], topY = 48 + k * 6, y = Math.round(lerp(120, topY, sm((tt - tFlags - k * .1) / 2.6))); flagStrip(g, api, e.maa, px + 1, y, tt); });
-      if (ol) flame(g, 290, 88, tt);
-      [1, 0, 2].forEach(r => { if (!top[r]) return; const got = given(r), fig = got ? (r === 0 && cheer && Math.floor(tt * 2) % 2 ? ath[r][1] : ath[r][r === 0 ? 1 : (Math.floor(tt * 1.3 + r) % 3 ? 2 : 1)]) : ath[r][0], hop = got && r === 0 && cheer ? Math.round(Math.abs(Math.sin(tt * 5)) * 2) : 0; put(g, fig, X[r], baseY(r) - hop); if (top[r].mina) { const ay = baseY(r) - 62 - hop - Math.round(Math.abs(Math.sin(tt * 4)) * 2); R(g, X[r] - 2, ay, 5, 1, '#ffc53d'); R(g, X[r] - 1, ay + 1, 3, 1, '#ffc53d'); P(g, X[r], ay + 2, '#ffc53d'); } });
-      // host and helpers
-      const h = hostAt(tt), st = h.walk ? 1 + (Math.floor(tt * 7) % 2) : 0, hy = 172;
-      if (helpF) for (let j = 0; j < 3; j++) { const hx = Math.min(W + 60, h.x + 16 + j * 16), r = 2 - j, has = !given(r) && !(h.k === r && h.u > .45); put(g, helpF[h.walk ? 1 + ((Math.floor(tt * 7) + j) % 2) : 0], hx, hy + 2); if (has && top[r]) medalAt(g, hx, hy - 37, PRIZE[r]); }
-      const giving = h.k >= 0 && !h.walk && h.u < 1.1; put(g, giving ? hostGive : hostF[st], h.x, hy);
-      if (!helpF && h.k >= 0 && (h.walk || h.u < .45)) prizeAt(g, kind, h.k, h.x + 9, hy - 30);
-      if (h.k >= 0 && !h.walk && h.u > .45 && h.u < .9) { const r = h.k, q = sm((h.u - .45) / .45); prizeAt(g, kind, r, lerp(h.x + 9, X[r] + (kind === 'flower' ? 6 : 0), q), lerp(hy - 34, baseY(r) - 40, q) - Math.sin(q * Math.PI) * 8); }
-      g.drawImage(ov, 0, 0);
-      if (T.photo && Math.floor(tt * 6) % 7 === 0) { const fx = [30, 262][Math.floor(tt * 6) % 2], fy = 160; R(g, fx - 2, fy, 5, 5, '#ffffff'); R(g, fx - 4, fy + 2, 9, 1, '#ffffff'); R(g, fx, fy - 2, 1, 9, '#ffffff'); }
-      if (ol && tt > 1) fireworks(g, tt, 3, 3);
-      if (T.flags && cheer) for (const c of conf) { const y = (c.y + (tt - tGold) * c.v) % H, xx = c.x + Math.sin(tt * 3 + c.p) * 3; R(g, xx, y, 1 + (c.p > 3), 2 - (c.p > 3), c.c); }
+      const cheer = tt > tGold; g.drawImage(bg, 0, 0);
+      if (ol && tt > 1) fireworks(g, tt, 3, 3, 30);
+      drawCrowd(g, people, tt, cheer); g.drawImage(bd, 0, 0);
+      if (T.flags) [1, 0, 2].forEach(k => { const e = top[k]; if (!e) return; const y = Math.round(lerp(gy - H3[k] - 16, poleTop(k), sm((tt - tFlags - k * .1) / 2.6))); flagStrip(g, api, e.maa, poleX(k) + 1, y, tt); });
+      g.drawImage(pd, 0, 0);
+      // athletes
+      [1, 0, 2].forEach(r => { if (!top[r]) return; const gt = giveT(r); let f; if (tt < gt - .5) f = ath[r][0]; else if (tt < gt) f = ath[r][1]; else f = ath[r][Math.floor(tt * (r ? 1.1 : 2) + r) % 3 ? 2 : 3]; const hop = r === 0 && cheer ? Math.round(Math.abs(Math.sin(tt * 5)) * 2) : 0; put(g, f, X[r], baseY(r) - hop); });
+      // helpers under the flame, each holding a medal until the host takes it
+      if (helpF) for (const r of [2, 1, 0]) { put(g, helpF, HX[r], hy - 1); if (top[r] && tt < pickT(r) + .2) medalAt(g, HX[r], hy - 33, PRIZE[r]); }
+      // host and the prize in hand
+      const s = seg.find(q => tt < q.t1) || seg[seg.length - 1]; let hx = s.x, fig, prize = null;
+      if (s.k === 'walk') { const u = Math.max(0, (tt - s.t0) / (s.t1 - s.t0)); hx = lerp(s.x0, s.x1, u); const st = tt < s.t0 ? 0 : 1 + (Math.floor(tt * 7) % 2); fig = (s.carry != null ? hostHold : hostWalk)[st]; if (s.carry != null) prize = [s.carry, hx, hy - 30]; }
+      else if (s.k === 'pick') { fig = hostHold[0]; const u = sm((tt - s.t0) / .5); prize = [s.r, lerp(HX[s.r], hx, u), hy - 33 + 3 * u]; }
+      else if (s.k === 'give') { const u = (tt - s.t0) / (s.t1 - s.t0); fig = u > .12 && u < .75 ? hostUp : hostHold[0]; const hand = [hx - 9, hy - 51], hold = [hx, hy - 30], ath2 = [X[s.r], baseY(s.r) - 30]; if (u < .12) prize = [s.r, ...hold]; else if (u < .3) { const q = sm((u - .12) / .18); prize = [s.r, lerp(hold[0], hand[0], q), lerp(hold[1], hand[1], q)]; } else if (u < .65) { const q = sm((u - .3) / .35); prize = [s.r, lerp(hand[0], ath2[0], q), lerp(hand[1], ath2[1], q)]; } }
+      else fig = hostWalk[0];
+      put(g, fig, hx, hy); if (prize) prizeAt(g, kind, prize[0], prize[1], prize[2]);
+      g.drawImage(ov, 0, 0); if (ol) flame(g, 302, 122, tt);
+      if (T.photo && Math.floor(tt * 6) % 7 === 0) { const fx = 24, fy = 158; R(g, fx - 2, fy, 5, 5, '#ffffff'); R(g, fx - 4, fy + 2, 9, 1, '#ffffff'); R(g, fx, fy - 2, 1, 9, '#ffffff'); }
+      if (cheer && T.flags) for (const c of conf) { const y = (c.y + (tt - tGold) * c.v) % H, xx = c.x + Math.sin(tt * 3 + c.p) * 3; R(g, xx, y, 1 + (c.p > 3), 2 - (c.p > 3), c.c); }
       if (ST.snowfall) snowfall(g, tt, 90, 4);
     });
     sc.lippuAika = T.flags ? tFlags : null; return sc;
   }
 
-  // ---------- 2. moving up to the next stage ----------
-  const STAGES = [['s', 'SUOMEN CUP'], ['k', 'KONTINENTAL'], ['w', 'MAAILMANCUP'], ['ol', 'OLYMPIALAISET']];
+  // ---------- 2. moving up: a jump seen from the stands, then the newspaper, the national team vest or the Olympic team ----------
   function vaihe(cv, d, api) {
-    const to = d.kohde, k = STAGES.findIndex(s => s[0] === to); ST = SAA[to === 'k' ? 'lumisade' : to === 'ol' ? 'ilta' : 'paiva'];
-    const WW = W * 2, [bg, b] = mk(WW, H); sky(b, WW, 130); landscape(b, WW, to === 'k' ? 'tunturi' : 'alpit', 120, 21);
-    const [mid, M] = mk(WW, H); forestBand(M, WW, 128, 46, 7, 12, 24, .25); snowGround(M, WW, 128, 3);
-    const [nr, N] = mk(WW, H); for (let i = 0; i < 6; i++) spruce(N, 40 + i * 110 + (i % 2) * 30, 196, 90 + (i % 3) * 20, 80 + i);
-    const fl = flyer({ suit: 'blue', acc: 'yellow', helm: 'yellow', sc: 1.2 });
-    const tr = (() => { const [c, q] = mk(W, 30); for (let j = 0; j < 30; j++) for (let i = 0; i < W; i++) if (.72 > bay(i, j)) P(q, i, j, '#0b2342'); R(q, 0, 0, W, 1, '#ffc53d'); STAGES.forEach(([, n], i) => { const x = 40 + i * 80; Tx(q, n, x, 16, 8, i <= k ? '#ffffff' : '#8aa0c8', '#0b2342', 'c'); }); return c; })();
-    return run(cv, (g, t) => {
-      const sx = v => -((t * v) % WW); for (const [c, v] of [[bg, 6], [mid, 30], [nr, 120]]) { const o = Math.round(sx(v)); g.drawImage(c, o, 0); g.drawImage(c, o + WW, 0); }
-      const fy = 52 + Math.sin(t * 1.6) * 4; for (let i = 0; i < 6; i++) R(g, 40 + (i * 37 + t * 200) % 60, fy + 18 + i * 5, 14 + (i % 2) * 8, 1, '#ffffff'); g.drawImage(fl, 70, Math.round(fy));
-      if (ST.snowfall) snowfall(g, t, 90, 4, -60);
-      g.drawImage(tr, 0, H - 30); const y = H - 22; for (let i = 0; i < 4; i++) { const x = 40 + i * 80; if (i < 3) R(g, x, y, 80, 2, i < k - 1 ? '#ffc53d' : i === k - 1 ? (t > 1.2 ? '#ffc53d' : '#3a5a8a') : '#3a5a8a'); }
-      for (let i = 0; i < 4; i++) { const x = 40 + i * 80, on = i < k || (i === k && t > 1.6), pulse = i === k && t > 1.6 ? Math.round(Math.abs(Math.sin(t * 4)) * 1.5) : 0; sphere(g, x, y + 1, 5 + pulse, on ? (i === k ? RP.red : RP.gold) : RP.dark); }
-      if (t > 1.6) { const q = sm((t - 1.6) / .4); Tx(g, 'NOUSU!', W / 2, Math.round(lerp(-30, 10, q)), 24, GOLDTXT, '#3a1a00', 'c'); }
+    const to = d.kohde; ST = SAA[to === 'k' ? 'paiva' : to === 'w' ? 'lumisade' : 'ilta'];
+    const nimi = (d.nimi || 'Nuori lupaus').toUpperCase(), suit = ['blue', 'white'];
+    const o = { tx: -40, ty: -30, kx: 26, ky: 50, bx: 236, by: 128, gd: 20, st: 'steel' };
+    const [bg, b] = mk(W, H); sky(b, W, 118); landscape(b, W, to === 'w' ? 'alpit' : 'tunturi', 100, 41); forestBand(b, W, 112, 30, 9, 9, 18, .35); jumpHill(b, o, 5);
+    for (let y = o.by; y < H; y++) for (let x = 0; x < W; x++) P(b, x, y, pick(ST.snow, .66 + (vn(x * .03, y * .08, 7) - .5) * .4, x, y));
+    adBoards(b, 134, ['MÄKIMATKA', d.kisa || 'SUOMEN CUP', 'HOPPAA!']);
+    // spectators seen from behind in the stands below us
+    const backs = Array.from({ length: 16 }, (_, i) => { const r = rng(i + 70); return { x: 8 + i * 20 + (r() - .5) * 8, y: 160 + r() * 10, c: COATS[(r() * COATS.length) | 0], h: HATS[(r() * HATS.length) | 0], hair: HAIRS[(r() * HAIRS.length) | 0], ph: r() * 6, sp: 4 + r() * 3 }; });
+    const back = (g, p, t, cheer) => { const up = cheer && Math.sin(t * p.sp + p.ph) > -.2, y = p.y - (cheer && Math.sin(t * p.sp * 2 + p.ph) > 0 ? 1 : 0); caps(g, p.x - 7, y + 12, p.x + 7, y + 12, 7, 7, RP[p.c]); if (up) { caps(g, p.x - 7, y + 6, p.x - 10, y - 8, 2, 2, RP[p.c]); caps(g, p.x + 7, y + 6, p.x + 10, y - 8, 2, 2, RP[p.c]); sphere(g, p.x - 10, y - 9, 2, RP.skin); sphere(g, p.x + 10, y - 9, 2, RP.skin); } sphere(g, p.x, y, 5, p.h === 'none' ? RP[p.hair] : RP[p.h]); if (p.h !== 'none') sphere(g, p.x, y - 5, 1.4, RP.white); };
+    // the jump: flight from the take-off down to the landing, then gliding out and waving
+    const T0 = .4, T1 = 2.9, path = u => { const x = o.kx + 4 + (o.kx + (o.bx - o.kx) * .74 - o.kx - 4) * u, hgt = 26 * Math.pow(Math.sin(Math.PI * Math.min(1, u * .98 + .02)), .7) * (1 - u * .15); return [x, hillY(o, x) - hgt - 2]; };
+    const xLand = path(1)[0], fly = {}, ang = x => Math.atan2(hillY(o, x + 2) - hillY(o, x - 2), 4);
+    const flyAt = u => { const [x, y] = path(u), [x2, y2] = path(Math.min(1, u + .02)), a = Math.atan2(y2 - y, x2 - x) - .12, k = Math.round(a * 20); return fly[k] || (fly[k] = skier({ pose: 'fly', ang: k / 20, suit: suit[0], acc: suit[1], sc: .72 })); };
+    const tel = {}, telAt = (p, x) => { const k = p + Math.round(ang(x) * 20); return tel[k] || (tel[k] = skier({ pose: p, ang: Math.round(ang(x) * 20) / 20, suit: suit[0], acc: suit[1], sc: .72 })); };
+    const slide = t => { const u = sm((t - T1) / 2.2); return lerp(xLand, 292, u); };
+    const draw = (g, t) => {
+      g.drawImage(bg, 0, 0); const landed = t >= T1;
+      if (t >= T0 && !landed) { const u = (t - T0) / (T1 - T0), [x, y] = path(u); putS(g, flyAt(u), x, y); for (let i = 1; i < 5; i++) { const [px, py] = path(Math.max(0, u - i * .04)); P(g, px - 8, py - 3, '#ffffff'); } }
+      if (landed) { const x = slide(t), y = hillY(o, x) - 1, p = t < T1 + .9 ? 'tel' : t > T1 + 1.8 ? 'wave' : 'glide'; putS(g, telAt(p, x), x, y); if (t < T1 + 1) for (let i = 0; i < 12; i++) { const q = (t - T1) * 1.2, r2 = hs(i, 3); P(g, x - 12 - q * 16 * r2, y - 2 - Math.sin(r2 * 3) * 6 * q + q * q * 6, '#ffffff'); } }
+      for (const p of backs) back(g, p, t, landed);
+    };
+    // the photo for the paper: the same jump mid-flight, black and white
+    const [ph, PH] = mk(W, H); draw(PH, T0 + (T1 - T0) * .45); const [x0, y0] = path(.45), photo = (() => { const w = 96, h = 60, [c, q] = mk(w, h), src = PH.getImageData(Math.round(x0 - w * .45), Math.round(y0 - h * .55), w, h).data; const ink = ['#1a1a1a', '#5a5a56', '#9a9890', '#d8d4c8']; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, l = (src[i] * .3 + src[i + 1] * .59 + src[i + 2] * .11) / 255; P(q, x, y, ink[Math.max(0, Math.min(3, Math.floor(l * 3.2 + bay(x, y) - .3)))]); } return c; })();
+    // the newspaper page
+    const paper = (() => { const w = 232, h = 150, [c, q] = mk(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) P(q, x, y, vn(x * .2, y * .2, 3) > .72 ? '#e2dac4' : '#eee8d6'); R(q, 0, 0, w, 1, '#c8bea4'); R(q, 0, h - 1, w, 1, '#a89e84'); R(q, w - 1, 0, 1, h, '#a89e84');
+      Tx(q, 'MÄKISANOMAT', w / 2, 6, 2, '#141414', null, 'c'); R(q, 8, 23, w - 16, 1, '#141414'); Tx(q, `KAUSI ${d.kausi || 1} · URHEILU · 2 MK`, w / 2, 26, 1, '#4a4a46', null, 'c'); R(q, 8, 35, w - 16, 1, '#141414');
+      const head = to === 'ol' ? `${nimi} OLYMPIA- JOUKKUEESEEN!` : to === 'w' ? `${nimi} MAAJOUKKUEESEEN!` : `${nimi} NOUSEE KONTINENTAL CUPIIN!`; let y = 40; for (const line of wrap(head, w - 16, 2)) { Tx(q, line, 8, y, 2, '#141414', null); y += 17; }
+      y += 2; R(q, 8, y - 1, 100, 64, '#141414'); q.drawImage(photo, 10, y + 1); Tx(q, 'HYPPY, JOKA RATKAISI.', 10, y + 66, 1, '#4a4a46', null);
+      for (let k = 0; k < 9; k++) for (let col = 0; col < 2; col++) { const lx = 116 + col * 56, ly = y + k * 7; if (ly > h - 8) continue; R(q, lx, ly, 50 - ((k * 7 + col * 3) % 5) * 5 * (k % 3 === 2), 2, '#8a8478'); }
+      return c; })();
+    // the national team vest: the coach walks up and hands it over
+    const [cu, CU] = mk(W, H); sky(CU, W, 110); landscape(CU, W, 'alpit', 96, 77); forestBand(CU, W, 108, 30, 4, 10, 18, .3); for (let y = 108; y < H; y++) for (let x = 0; x < W; x++) P(CU, x, y, pick(ST.snow, .66 + (vn(x * .03, y * .08, 9) - .5) * .4, x, y));
+    const ck = crowdKit(16, 21, .5), cp = crowd(Array.from({ length: 36 }, (_, i) => [6 + (i % 18) * 18 + (i >= 18 ? 9 : 0), i >= 18 ? 122 : 116]), ck, 5); adBoards(CU, 120, ['SUOMEN MAAJOUKKUE', 'MÄKIMATKA', 'MAAILMANCUP']);
+    const jA = figure({ suit: 'blue', acc: 'white', pose: 'down', sc: 1.25 }), jHold = figure({ suit: 'blue', acc: 'white', pose: 'hold', sc: 1.25 }), jB = figure({ suit: 'blue', acc: 'white', bib: 1, pose: 'cheer', sc: 1.25 }), jC = figure({ suit: 'blue', acc: 'white', bib: 1, pose: 'wave', sc: 1.25 });
+    const coach = [0, 1, 2].map(st => figure({ civil: true, coat: 'blue', hat: 'white', pants: 'dark', pose: 'hold', vest: 1, step: st, sc: 1.25 })), coachE = figure({ civil: true, coat: 'blue', hat: 'white', pants: 'dark', pose: 'clap', sc: 1.25 });
+    const C0 = 5.0, END = to === 'w' ? 12.2 : 11.2; let done = false;
+    const h = run(cv, (g, t) => {
+      if (to === 'w' && t >= C0) { // close-up: the vest
+        const u = t - C0; g.drawImage(cu, 0, 0); drawCrowd(g, cp, t, u > 3.2);
+        const cxp = lerp(360, 196, sm(u / 2.4)), gave = u > 3.0; put(g, gave ? (u > 3.4 ? (Math.floor(u * 2) % 2 ? jB : jC) : jB) : u > 2.4 ? jHold : jA, 130, 168);
+        put(g, gave ? coachE : coach[u < 2.4 ? 1 + (Math.floor(u * 7) % 2) : 0], cxp, 170);
+        if (u > 2.4 && !gave) { const q = sm((u - 2.4) / .6); for (let y = 0; y < 11; y++) for (let x = 0; x < 13; x++) P(g, lerp(cxp - 6, 124, q) + x, lerp(126, 118, q) + y, (y === 4 || y === 5 || x === 4) ? '#1d4fa0' : '#f4f6fa'); }
+        if (u > 3.0 && u < 3.25) { g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(0, 0, W, H); }
+        if (u > 3.2) { const q = sm((u - 3.2) / .5); Tx(g, 'MAAJOUKKUEESEEN!', W / 2, Math.round(lerp(-30, 12, q)), 3, GOLDTXT, '#3a1a00', 'c'); Tx(g, 'SUOMEN MAAJOUKKUE · MAAILMANCUP', W / 2, Math.round(lerp(-10, 38, q)), 1, '#ffffff', '#0b2342', 'c'); }
+        if (u < .25) { g.fillStyle = `rgba(255,255,255,${1 - u / .25})`; g.fillRect(0, 0, W, H); }
+      } else {
+        draw(g, Math.min(t, C0)); if (t < .3) { g.fillStyle = `rgba(0,0,0,${1 - t / .3})`; g.fillRect(0, 0, W, H); }
+        if (to !== 'w' && t > C0) { const u = t - C0; g.fillStyle = `rgba(8,16,34,${Math.min(.6, u)})`; g.fillRect(0, 0, W, H); const y = Math.round(lerp(H + 4, 14, sm(u / .7))) + (u > .7 && u < .9 ? -2 : 0); R(g, 46, y + 3, 232, 150, 'rgba(0,0,0,.35)'); g.drawImage(paper, 44, y);  }
+      }
+      if (t > END && !done) { done = true; if (d.valmis) setTimeout(d.valmis, 0); }
     });
+    return h;
   }
 
   // ---------- 3. the credits after an Olympic win ----------
@@ -219,20 +364,18 @@
     ST = SAA.yo; const [bg, b] = mk(W, H); sky(b, W, 140);
     for (let x = 0; x < W; x++) { const c = 44 + 12 * Math.sin(x * .025) + 7 * Math.sin(x * .07 + 1); for (let j = 0; j < 44; j++) { const f = 1 - j / 44; if (f * .7 * (.6 + .4 * Math.sin(x * .11)) > bay(x, c - j + 26)) P(b, x, c - j + 26, j < 10 ? '#7af0b0' : j < 28 ? '#2ac08a' : '#7a5ad0'); } }
     landscape(b, W, 'tunturi', 140, 31, .2); forestBand(b, W, 146, 26, 9, 12, 22, .2); snowGround(b, W, 146, 2);
-    R(b, 110, 100, 4, 60, "#a8b2c4"); for (let i = -9; i <= 9; i++) for (let j = 0; j < 6; j++) if (Math.abs(i) < 9 - j * .6) P(b, 112 + i, 94 + j, pick(RP.gold, .95 - j * .12, i, j));
-    light(b, (x, y) => .7 * (1 - Math.hypot(x - 112, (y - 84) * 1.2) / 70), '#ff9a40');
-    const hero = [figure({ suit: 'blue', acc: 'white', helm: 'yellow', pose: 'cheer', medal: 'gold', sc: 1.6 }), figure({ suit: 'blue', acc: 'white', helm: 'yellow', pose: 'wave', medal: 'gold', sc: 1.6 })];
-    // the scrolling text: a tall column drawn once
-    const lines = [['MÄKIMATKA', 24, GOLDTXT], ['', 10], ['OLYMPIAVOITTAJA', 12, '#ffffff'], [d.sankari || 'Sinä', 16, '#ffd84a'], ['', 10], ['URA', 10, '#9acaff'], [`${d.voitot || 0} voittoa · ${d.pallit || 0} palkintopallia`, 8, '#ffffff'], ['', 8], ['KISAPAIKAT', 10, '#9acaff'], ...(d.paikat || []).map(p => [p, 8, '#ffffff']), ['', 8], ['RIVAALI', 10, '#9acaff'], [d.rivaali || '–', 8, '#ffffff'], ['', 8], ['VALMENTAJA JA TUOMARIT', 10, '#9acaff'], ['Kari Keula', 8, '#ffffff'], ['Viisi tarkkaa silmää', 8, '#ffffff'], ['', 8], ['MUSIIKKI', 10, '#9acaff'], ['Porilaisten marssi (8-bit)', 8, '#ffffff'], ['', 30], ['KIITOS PELAAMISESTA!', 12, GOLDTXT]];
-    const hTot = lines.reduce((a, l) => a + l[1] + 6, 0), [col, C] = mk(170, hTot + 10); let y = 0; for (const [s, px, f] of lines) { if (s) Tx(C, s, 85, y, px, f, '#0b1430', 'c'); y += px + 6; }
+    cauldron(b, 112, 100); light(b, (x, y) => .7 * (1 - Math.hypot(x - 112, (y - 84) * 1.2) / 70), '#ff9a40');
+    const hero = [figure({ suit: 'blue', acc: 'white', pose: 'cheer', medal: 'gold', sc: 1.6 }), figure({ suit: 'blue', acc: 'white', pose: 'wave', medal: 'gold', sc: 1.6 })];
+    const B1 = '#9acaff', WH = '#ffffff';
+    const lines = [['MÄKIMATKA', 3, GOLDTXT], ['', 6], ['OLYMPIAVOITTAJA', 2, WH], [d.sankari || 'Sinä', 2, '#ffd84a'], ['', 8], ['URA', 1, B1], [`${d.voitot || 0} voittoa`, 1, WH], [`${d.pallit || 0} palkintopallia`, 1, WH], ['', 6], ['KISAPAIKAT', 1, B1], ...(d.paikat || []).map(p => [p, 1, WH]), ['', 6], ['RIVAALI', 1, B1], [d.rivaali || '–', 1, WH], ['', 6], ['VALMENTAJA', 1, B1], ['Kari Keula', 1, WH], ['', 6], ['TUOMARIT', 1, B1], ['Viisi tarkkaa silmää', 1, WH], ['', 6], ['MUSIIKKI', 1, B1], ['Porilaisten marssi', 1, WH], ['', 24], ['KIITOS PELAAMISESTA!', 2, GOLDTXT]];
+    const hTot = lines.reduce((a, l) => a + (l[0] ? l[1] * 7 + 6 : l[1]), 0) + 10, [col, C] = mk(170, hTot); let y = 2; for (const [s, k, f] of lines) { if (!s) { y += k; continue; } for (const ln of wrap(s, 164, k)) { Tx(C, ln, 85, y, k, f, '#0b1430', 'c'); y += k * 7 + 6; } }
     const speed = 11;
     return run(cv, (g, t) => {
       g.drawImage(bg, 0, 0); flame(g, 112, 94, t); fireworks(g, t, 9, 2);
       put(g, hero[Math.floor(t * 1.5) % 2], 56, 170);
-      const off = Math.round(H - t * speed); g.drawImage(col, 140, Math.max(off, Math.min(8, H - hTot)));
-      for (let j = 0; j < 10; j++) for (let i = 140; i < 310; i++) if (j / 10 < bay(i, j)) P(g, i, j, ST.sky[0]);
+      const off = Math.round(H - t * speed); g.drawImage(col, 145, Math.max(off, Math.min(8, H - hTot)));
     });
   }
 
-  window.KOHTAUKSET = { versio: 1, seremonia, vaihe, lopputekstit };
+  window.KOHTAUKSET = { versio: 2, seremonia, vaihe, lopputekstit };
 })();

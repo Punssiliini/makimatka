@@ -116,15 +116,36 @@ window.AANIDATA = {
       basso: 'kulku', saestys: 'iskut',
       rummut: 'x-h-s-h-x-h-s-hs | x-h-s-h-x-x-ssss'
     },
-    porilaiset: { // Porilaisten marssi (perinteinen, vapaa tekijänoikeuksista). Muistinvarainen 8-bittinen likiarvo:
-      // korvaa halutessasi oikealla tallenteella kohdassa tiedostot, esim. 'musiikki/porilaiset': 'porilaiset.mp3'
-      nimi: 'Porilaisten marssi', tempo: 112, aani: 'nelio50', kaiku: true, toisto: true, stemma: true,
+    porilaiset: { // Porilaisten marssi (perinteinen, vapaa tekijänoikeuksista). Nuotit käyttäjän nuottikuvasta (Es-duuri, sointumerkit mukana),
+      // toistot kirjoitettu auki: A A B B trio trio. Oktaavia ylempänä, jotta 8-bittinen ääni soi kirkkaasti.
+      // Korvaa halutessasi oikealla tallenteella kohdassa tiedostot, esim. 'musiikki/porilaiset': 'porilaiset.mp3'
+      nimi: 'Porilaisten marssi', tempo: 120, aani: 'nelio50', kaiku: true, toisto: true, stemma: true,
       laulu: `
-        D4:3 D4:1 G4:4 G4:3 A4:1 B4:4 | B4:3 C5:1 D5:4 B4:4 G4:4 | A4:3 A4:1 B4:4 C5:3 B4:1 A4:4 | B4:8 G4:4 R:4 |
-        D5:3 D5:1 E5:4 D5:3 C5:1 B4:4 | C5:3 C5:1 D5:4 C5:3 B4:1 A4:4 | B4:3 C5:1 D5:4 E5:4 F#4:4 | G4:8 R:8 |
-        B4:3 B4:1 D5:4 D5:4 D5:4 | E5:3 D5:1 C5:4 C5:8 | A4:3 A4:1 C5:4 C5:4 C5:4 | D5:3 C5:1 B4:4 B4:8 |
-        G4:3 A4:1 B4:4 C5:4 D5:4 | E5:3 F#5:1 G5:4 E5:4 C5:4 | D5:3 D5:1 B4:4 A4:4 F#4:4 | G4:12 R:4`,
-      soinnut: 'G | G | D | G | C G | Am D | G D | G | G | C | D | G | G | C | G D | G',
+        Eb5:16 | F5:16 | G5:6 F5:2 G5:6 Ab5:2 | Bb5:12 Bb5:4 |
+        Bb5:6 Ab5:2 Ab5:4 Ab5:4 | Ab5:6 G5:2 G5:4 G5:4 | G5:6 F5:2 F5:4 F5:4 | F5:4 Bb4:4 C5:4 D5:4 |
+        Eb5:16 | F5:16 | G5:6 F5:2 G5:6 Ab5:2 | Bb5:12 Bb5:4 |
+        Bb5:6 Ab5:2 Ab5:4 Ab5:4 | Ab5:6 D5:2 D5:4 D5:4 | Eb5:8 Eb5:8 | Eb5:8 R:8 |
+        Eb5:16 | F5:16 | G5:6 F5:2 G5:6 Ab5:2 | Bb5:12 Bb5:4 |
+        Bb5:6 Ab5:2 Ab5:4 Ab5:4 | Ab5:6 G5:2 G5:4 G5:4 | G5:6 F5:2 F5:4 F5:4 | F5:4 Bb4:4 C5:4 D5:4 |
+        Eb5:16 | F5:16 | G5:6 F5:2 G5:6 Ab5:2 | Bb5:12 Bb5:4 |
+        Bb5:6 Ab5:2 Ab5:4 Ab5:4 | Ab5:6 D5:2 D5:4 D5:4 | Eb5:8 Eb5:8 | Eb5:8 R:8 |
+        G5:8 G5:6 G5:2 | G5:8 B4:8 | C5:12 D5:4 | Eb5:6 D5:2 C5:6 D5:2 |
+        A4:8 G5:6 F5:2 | F5:8 A4:8 | D5:12 Bb4:4 | Bb4:6 Bb4:2 C5:4 D5:4 |
+        Eb5:16 | F5:16 | G5:6 F5:2 G5:6 Ab5:2 | Bb5:12 Bb5:4 |
+        Bb5:6 Ab5:2 Ab5:4 Ab5:4 | Ab5:6 D5:2 D5:4 D5:4 | Eb5:8 Eb5:8 | Eb5:8 R:8 |
+        G5:8 G5:6 G5:2 | G5:8 B4:8 | C5:12 D5:4 | Eb5:6 D5:2 C5:6 D5:2 |
+        A4:8 G5:6 F5:2 | F5:8 A4:8 | D5:12 Bb4:4 | Bb4:6 Bb4:2 C5:4 D5:4 |
+        Eb5:16 | F5:16 | G5:6 F5:2 G5:6 Ab5:2 | Bb5:12 Bb5:4 |
+        Bb5:6 Ab5:2 Ab5:4 Ab5:4 | Ab5:6 D5:2 D5:4 D5:4 | Eb5:8 Eb5:8 | Eb5:8 R:8 |
+        Bb5:16 | Bb5:8 B5:8 | C6:12 Bb5:4 | Ab5:6 G5:2 F5:6 Eb5:2 |
+        D5:8 D5:6 D5:2 | D5:6 Bb4:2 C5:6 D5:2 | Eb5:6 D5:2 Eb5:6 G5:2 | F5:12 R:4 |
+        G5:16 | F5:6 Eb5:2 Eb5:6 Eb5:2 | Ab5:6 E5:2 F5:6 G5:2 | Ab5:12 C6:4 |
+        Eb6:6 Bb5:2 Bb5:4 Bb5:4 | Bb5:6 D5:2 D5:4 D5:4 | Eb5:8 Eb5:8 | Eb5:8 R:8 |
+        Bb5:16 | Bb5:8 B5:8 | C6:12 Bb5:4 | Ab5:6 G5:2 F5:6 Eb5:2 |
+        D5:8 D5:6 D5:2 | D5:6 Bb4:2 C5:6 D5:2 | Eb5:6 D5:2 Eb5:6 G5:2 | F5:12 R:4 |
+        G5:16 | F5:6 Eb5:2 Eb5:6 Eb5:2 | Ab5:6 E5:2 F5:6 G5:2 | Ab5:12 C6:4 |
+        Eb6:6 Bb5:2 Bb5:4 Bb5:4 | Bb5:6 D5:2 D5:4 D5:4 | Eb5:8 Eb5:8 | Eb5:8 R:8`,
+      soinnut: 'Eb | Bb | Eb | Eb | Bb7 | Eb | Bb | Bb7 | Eb | Bb | Eb | Eb | Fm | Bb7 | Eb | Eb | Eb | Bb | Eb | Eb | Bb7 | Eb | Bb | Bb7 | Eb | Bb | Eb | Eb | Fm | Bb7 | Eb | Eb | G | G | Cm | Cm | F | F7 | Bb | Bb7 | Eb | Bb | Eb | Eb7 | Fm | Bb7 | Eb | Eb | G | G | Cm | Cm | F | F7 | Bb | Bb7 | Eb | Bb | Eb | Eb7 | Fm | Bb7 | Eb | Eb | Eb | Eb G | Ab | Ab | Bb | Bb7 | Eb | Bb | Eb | Eb | Fm | Fm | Eb | Eb7 | Eb | Eb | Eb | Eb G | Ab | Ab | Bb | Bb7 | Eb | Bb | Eb | Eb | Fm | Fm | Eb | Eb7 | Eb | Eb',
       basso: 'kulku', saestys: 'iskut',
       rummut: 'x---s-s-x---s-ss | x---s-s-x-x-ssss'
     }

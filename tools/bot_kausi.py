@@ -46,8 +46,13 @@ async def season(br, k, a, out):
             elif on == 'sTrip': await pg.click('#bTrip')
             elif on == 'sScene': await shot('scene'); await pg.click('#bScene')
             elif on == 'sGift': await pg.click('#bGift')
-            elif on == 'sLevel': await pg.click('#lvList .opt, #lvList .card >> nth=0')
-            elif on == 'sCards': await pg.click('#cList .card')
+            elif on == 'sLevel': await pg.click('#bLevel' if await pg.is_visible('#bLevel') else '#lvList .opt >> nth=0')
+            elif on == 'sCards':
+                # a debuff round: pick the mildest one, as a player would
+                if (await pg.inner_text('#kCards')).startswith('Heikennys'):
+                    k = await pg.evaluate("(()=>{const o=['Sakko','Varkaus','Polvivaiva','Tiukat tuomarit','Huono päivä','Hermostus'],n=[...document.querySelectorAll('#cList .card h3, #cList .card b')].map(e=>e.textContent);for(const w of o){const i=n.findIndex(x=>x.includes(w));if(i>=0)return i}return 0})()")
+                    await pg.click(f'#cList .card >> nth={k}')
+                else: await pg.click('#cList .card')
             elif on == 'sMap':
                 opts = pg.locator('#mOpts .opt'); n = await opts.count()
                 if n:

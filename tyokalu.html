@@ -76,7 +76,7 @@ table{border-collapse:collapse;width:100%} td,th{padding:5px 6px;border-bottom:1
   <!-- KORTIT -->
   <section class="p" id="kortit">
     <div class="row">
-      <select id="cR"><option value="">Kaikki harvinaisuudet</option><option value="1">Tavallinen</option><option value="2">Harvinainen</option><option value="3">Haaste</option><option value="4">Sattuma</option></select>
+      <select id="cR"><option value="">Kaikki harvinaisuudet</option><option value="1">Tavallinen</option><option value="2">Harvinainen</option><option value="3">Haaste</option><option value="4">Sattuma</option><option value="5">Heikennys</option></select>
       <select id="cS"><option value="">Kaikki lähteet</option><option value="kauppa">Kauppa (riskikortit)</option><option value="norm">Korttivalinta</option><option value="ev">Tapahtumat</option><option value="hl">Hahmon tasot</option><option value="lock">Valmennuskeskus (lukittu)</option><option value="sc">Tähtikortit</option></select>
       <input id="cQ" placeholder="Hae…" style="width:160px">
       <span class="muted" id="cN"></span>
@@ -163,12 +163,12 @@ $('kPlay').onclick = play;
 $('kReload').onclick = () => { stopScene(); const old = $('kohJs'), s = document.createElement('script'); s.id = 'kohJs'; s.src = 'kohtaukset/kohtaukset.js?v=' + Date.now(); s.onload = () => { $('kInfo').textContent = 'ladattu uudelleen'; play(); }; s.onerror = () => { $('kInfo').textContent = 'lataus epäonnistui'; }; old.remove(); document.body.append(s); };
 
 // ---------- cards ----------
-const RL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Haaste', 4: 'Sattuma' };
+const RL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Haaste', 4: 'Sattuma', 5: 'Heikennys' };
 function cards() {
   let P, icon = () => '', running = false;
   try { P = E('PERKS'); icon = E('pxIcon'); running = !!E('typeof run !== "undefined" && run && run.perks'); } catch (e) { $('cT').innerHTML = '<tr><td colspan=5>Peli latautuu vielä…</td></tr>'; return; }
   const r = $('cR').value, src = $('cS').value, q = $('cQ').value.toLowerCase();
-  const rows = P.filter(p => (!r || p.r == r) && (!src || (src === 'kauppa' ? p.kauppa : src === 'norm' ? !p.kauppa && !p.ev && !p.hl && !p.lock : src === 'sc' ? p.sc : p[src])) && (!q || (p.n + ' ' + p.d + ' ' + p.id).toLowerCase().includes(q)));
+  const rows = P.filter(p => (!r || p.r == r) && (!src || (src === 'kauppa' ? p.kauppa : src === 'norm' ? !p.kauppa && !p.ev && !p.hl && !p.lock && !p.heik : src === 'sc' ? p.sc : p[src])) && (!q || (p.n + ' ' + p.d + ' ' + p.id).toLowerCase().includes(q)));
   $('cN').textContent = `${rows.length} / ${P.length} korttia`;
   $('cT').innerHTML = rows.map(p => `<tr><td class="ic">${icon(p.ic) || ''}</td><td><b class="r${p.r}">${esc(p.n)}</b><br><span class="muted">${esc(p.id)}</span></td><td>${esc(p.d)}</td><td>
     <span class="tag r${p.r}">${p.kauppa ? 'Riskikortti' : RL[p.r]}</span>${p.sc ? '<span class="tag">tähtikortti</span>' : ''}${p.f ? '<span class="tag">fysiikka</span>' : ''}${p.kauppa ? '<span class="tag">kauppa</span>' : ''}${p.ev ? '<span class="tag">tapahtuma</span>' : ''}${p.hl ? '<span class="tag">hahmon taso</span>' : ''}${p.lock ? `<span class="tag">lukittu · ${p.lock} mainetta</span>` : ''}<span class="tag">max ${p.max || 2}</span></td>

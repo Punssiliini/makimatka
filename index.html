@@ -30,7 +30,7 @@ button{border:0;background:#e63946;box-shadow:inset -3px -4px 0 #a51f2b,inset 3p
 button:active{transform:translateY(3px);box-shadow:inset -3px -4px 0 #a51f2b,inset 3px 3px 0 #ff8a92,0 0 0 3px #1a0a10,0 3px 0 3px #1a0a10}
 button.ghost{background:#1f4370;box-shadow:inset -3px -4px 0 #0e2747,inset 3px 3px 0 #4f78b0,0 0 0 3px #061226,0 6px 0 3px #061226;text-shadow:2px 2px 0 #061226}
 .card{text-shadow:none;-webkit-font-smoothing:antialiased;border:0;box-shadow:inset -3px -4px 0 #b9cde6,0 0 0 3px #061226,0 6px 0 3px #061226}
-.card.r3,.card.r4{box-shadow:inset -3px -4px 0 #160a20,0 0 0 3px #061226,0 6px 0 3px #061226}
+.card.r3,.card.r4,.card.r5{box-shadow:inset -3px -4px 0 #160a20,0 0 0 3px #061226,0 6px 0 3px #061226}
 .card .ic{box-shadow:inset -2px -2px 0 rgba(0,0,0,.3),inset 2px 2px 0 rgba(255,255,255,.25)}
 .scr{background:linear-gradient(180deg,rgba(8,24,48,0),rgba(8,24,48,.35) 28%,rgba(8,24,48,.88) 60%)}
 #tTitle{text-shadow:4px 4px 0 #061226,8px 8px 0 rgba(6,18,38,.45)}
@@ -347,6 +347,7 @@ h2{text-shadow:3px 3px 0 #061226}
 .card p{margin:2px 0 0;font-size:14px;line-height:1.35;color:#3a4d66}
 .card small{font:700 12px "VT323","Pixelify Sans",monospace;color:#7a8aa0}
 .card.r1 .ic{background:#2b6cb0}.card.r2 .ic{background:#d69e2e}.card.r3{background:#2a1838;color:#f4e9ff}.card.r3 p{color:#cdb6e6}.card.r3 small{color:#b28ad6}.card.r3 .ic{background:#8a3ffc}.card.r4{background:#0f3a3a;color:#e6fff8}.card.r4 p{color:#a9d8cc}.card.r4 small{color:#6fd0b8}.card.r4 .ic{background:#158a74}
+.card.r5{background:#3a1014;color:#ffe4e4}.card.r5 p{color:#e6b0b0}.card.r5 small{color:#ff8a8a}.card.r5 .ic{background:#a01828}
 </style>
 <section class="scr" id="sCards"><div class="wrap">
   <div class="kick" id="kCards">Kisojen välissä</div>
@@ -359,7 +360,7 @@ h2{text-shadow:3px 3px 0 #061226}
   <h2 id="lvTitle" style="font-size:46px"></h2>
   <p class="muted" id="lvText" style="color:#f4f8fc"></p>
   <div class="opts" id="lvList"></div>
-</div></section>
+</div><div class="foot" id="lvFoot" hidden><button id="bLevel">Jatka</button></div></section>
 <div id="toast" role="status"></div>
 <section class="scr" id="sGift"><div class="wrap">
   <div class="kick">Yllätyspaketti</div>
@@ -662,6 +663,21 @@ const ICONS = {
 };
 // lock: price in Maine to unlock in the shop (0 = available from start)
 const PERKS = [
+  // debuffs (heik): never offered as bonuses; every fifth competition the player must take one of three. now = a one-time effect when taken
+  { id: 'h_selka', n: 'Jäykkä selkä', d: 'Tasapaino horjuu 15 % nopeammin.', r: 5, heik: 1, ic: 'skull', max: 1, f: s => s.instab *= 1.15 },
+  { id: 'h_sukset', n: 'Tylsät sukset', d: 'Vauhtia −1,5 %.', r: 5, heik: 1, ic: 'skull', max: 1, f: s => s.speed -= .015 },
+  { id: 'h_puku', n: 'Painava puku', d: 'Kantovoima −2,5 %.', r: 5, heik: 1, ic: 'skull', max: 1, f: s => s.lift -= .025 },
+  { id: 'h_uni', n: 'Uninen ponnistus', d: 'Ponnistusikkuna 15 % kapeampi.', r: 5, heik: 1, ic: 'skull', max: 1, f: s => s.window *= .85 },
+  { id: 'h_venah', n: 'Venähdys', d: 'Ponnistusvoima −3 %.', r: 5, heik: 1, ic: 'skull', max: 1, f: s => s.power -= .03 },
+  { id: 'h_polvi', n: 'Polvivaiva', d: 'Telemarkista −1 tyylipiste.', r: 5, heik: 1, ic: 'skull', max: 1, f: s => s.telStyle -= 1 },
+  { id: 'h_tuom', n: 'Tiukat tuomarit', d: 'Tyylipisteet −0,5.', r: 5, heik: 1, ic: 'skull', max: 1, f: s => s.style -= .5 },
+  { id: 'h_odot', n: 'Kovat odotukset', d: 'Tähtitavoitteet nousevat 10 %.', r: 5, heik: 1, ic: 'skull', max: 1, f: s => s.tm = (s.tm || 1) * 1.1 },
+  { id: 'h_paiva', n: 'Huono päivä', d: '−15 ★ jokaisesta hypystä.', r: 5, heik: 1, ic: 'skull', max: 1, sc: (c, a) => a.chips(-15) },
+  { id: 'h_herm', n: 'Hermostus', d: '−0,2 kertoimesta jokaisessa hypyssä.', r: 5, heik: 1, ic: 'skull', max: 1, sc: (c, a) => a.mult(-.2) },
+  { id: 'h_rikko', n: 'Varusterikko', d: 'Menetät kaksi satunnaista bonuskorttia.', r: 5, heik: 1, ic: 'skull', max: 3, can: () => goodCards().length >= 2, now: () => losePerks(2) },
+  { id: 'h_unoh', n: 'Unohdus', d: 'Menetät parhaan bonuskorttisi.', r: 5, heik: 1, ic: 'skull', max: 3, can: () => goodCards().length >= 1, now: () => losePerks(1, true) },
+  { id: 'h_sakko', n: 'Sakko', d: 'Menetät 60 mk (tai kaikki, jos niin paljon ei ole).', r: 5, heik: 1, ic: 'skull', max: 3, can: () => run.money > 0, now: () => { run.money = Math.max(0, run.money - 60); } },
+  { id: 'h_varas', n: 'Varkaus', d: 'Repun esineet katoavat.', r: 5, heik: 1, ic: 'skull', max: 3, can: () => run.bag.length > 0, now: () => { run.bag = []; } },
   // shop-only risk cards (kauppa): every one gives something and takes something
   { id: 'k_suks', n: 'Kilpasukset', d: 'Vauhtia +2,5 %, mutta tasapaino horjuu 25 % nopeammin.', r: 3, kauppa: 1, ic: 'skull', max: 1, f: s => { s.speed += .025; s.instab *= 1.25; } },
   { id: 'k_puku', n: 'Tiukka puku', d: 'Kantovoima +4 %, mutta vauhtia −1,5 %.', r: 3, kauppa: 1, ic: 'skull', max: 1, f: s => { s.lift += .04; s.speed -= .015; } },
@@ -687,14 +703,14 @@ const PERKS = [
   { id: 'jaa', n: 'Jäätynyt hetki', d: 'Kun lopetat naputtelun, asento pysyy hallinnassa 1 sekunnin (tavallisesti 0,5 s).', r: 1, ic: 'clock', f: s => s.freeze = 1.0, max: 1 },
   { id: 'suo', n: 'Tuomarien suosikki', d: 'Jokainen tuomari antaa +1 pisteen.', hl: 1, r: 2, ic: 'star', f: s => s.style += 1, max: 2 },
   { id: 'tuu', n: 'Tuulensieppaaja', d: 'Vastatuuli kantaa 50 % enemmän, myötätuuli haittaa puolet vähemmän.', hl: 1, r: 2, ic: 'wind', f: s => s.windKeeper = true, max: 1 },
-  { id: 'kul', n: 'Kultainen kypärä', d: 'Kaikki pisteesi +6 %.', r: 2, ic: 'crown', max: 1, f: s => s.pts += .06, lock: 60 },
+  { id: 'kul', n: 'Kultainen kypärä', d: 'Kaikki pisteesi +6 %.', r: 2, ic: 'crown', max: 1, f: s => s.pts += .06, lock: 120 },
   { id: 'pel', n: 'Suojelusenkeli', d: 'Seuraava kaatuminen muuttuu horjahdukseksi.', r: 2, ic: 'shield', f: s => s.saves++, max: 3 },
-  { id: 'vet', n: 'Ikuinen veteraani', d: 'Jokaisen kisan jälkeen kantovoima +1 % loppukauden ajan.', r: 2, ic: 'up', max: 1, f: s => s.veteran++, lock: 70 },
-  { id: 'kot', n: 'Mäkikotkan siivet', d: 'Kantovoima +4 %.', r: 2, ic: 'wing', max: 1, f: s => s.lift += .04, lock: 90 },
+  { id: 'vet', n: 'Ikuinen veteraani', d: 'Jokaisen kisan jälkeen kantovoima +1 % loppukauden ajan.', r: 2, ic: 'up', max: 1, f: s => s.veteran++, lock: 140 },
+  { id: 'kot', n: 'Mäkikotkan siivet', d: 'Kantovoima +4 %.', r: 2, ic: 'wing', max: 1, f: s => s.lift += .04, lock: 180 },
   { id: 'las', n: 'Lasikanuuna', d: 'Kantovoima +6 %, mutta sydänten enimmäismäärä −1.', hl: 1, r: 3, ic: 'skull', max: 1, f: s => { s.lift += .06; s.maxHearts = Math.max(1, s.maxHearts - 1); s.hearts = Math.min(s.hearts, s.maxHearts); } },
   { id: 'kii', n: 'Hurja vauhti', d: 'Vauhtia +3 %, mutta tasapaino horjuu 35 % nopeammin.', r: 3, ic: 'skull', max: 1, f: s => { s.speed += .03; s.instab *= 1.35; } },
   { id: 'uhk', n: 'Pyhä uhkapeli', d: '+0,4 kertoimeen joka hypystä, mutta tavoitteen alitus vie kaksi sydäntä.', r: 3, ic: 'skull', max: 1, f: s => { s.doubleCrash = true; }, sc: (c, a) => a.mult(.4) },
-  { id: 'tel2', n: 'Telemark-pakko', d: 'Telemarkin tyyli +2, mutta tasajalka antaa −2.', hl: 1, r: 3, ic: 'skull', max: 1, f: s => { s.telStyle += 2; s.twoStyle -= 2; }, lock: 40 },
+  { id: 'tel2', n: 'Telemark-pakko', d: 'Telemarkin tyyli +2, mutta tasajalka antaa −2.', hl: 1, r: 3, ic: 'skull', max: 1, f: s => { s.telStyle += 2; s.twoStyle -= 2; }, lock: 80 },
   { id: 'tma', n: 'Telemark-taide', d: '+15 ★ jokaisesta telemarkista.', r: 1, ic: 'land', max: 2, sc: (c, a) => { if (c.tel) a.chips(15); } },
   { id: 'kmet', n: 'K-pisteen metsästäjä', d: '+2 ★ jokaisesta metristä yli K-pisteen.', r: 1, ic: 'target', max: 2, sc: (c, a) => { if (c.overK > 0) a.chips(Math.round(c.overK * 2)); } },
   { id: 'sar', n: 'Sarjatyöläinen', d: '+25 ★ jokaiseen hyppyyn.', r: 1, ic: 'plus', max: 2, sc: (c, a) => a.chips(25) },
@@ -770,15 +786,15 @@ const EVTS = [
     { n: 'Nukkumaan', d: 'Saat satunnaisen esineen.', ic: 'bed', f: () => 'Aamulla huoltomies palkitsee järkevän hyppääjän. ' + giveItem() }] }
 ];
 const SHOP = [
-  { id: 'ski', cat: 'gear', n: 'Sukset', d: 'Vauhtia +0,5 % per taso.', max: 5, cost: [15, 30, 50, 80, 120], f: (s, l) => s.speed += .005 * l },
-  { id: 'suit', cat: 'gear', n: 'Hyppypuku', d: 'Kantovoima +0,6 % per taso.', max: 5, cost: [20, 40, 65, 100, 150], f: (s, l) => s.lift += .006 * l },
-  { id: 'boot', cat: 'gear', n: 'Monot', d: 'Tasapaino 7 % vakaampi ja ponnistus +1 % per taso.', max: 5, cost: [15, 30, 50, 80, 120], f: (s, l) => { s.instab *= Math.pow(.93, l); s.power += .01 * l; } },
-  { id: 'gym', n: 'Voimasali', d: 'Ponnistusvoima +3 % per taso.', max: 3, cost: [20, 45, 80], f: (s, l) => s.power += .03 * l },
-  { id: 'tun', n: 'Tuulitunneli', d: 'Kantovoima +0,8 % per taso.', max: 3, cost: [30, 60, 100], f: (s, l) => s.lift += .008 * l },
-  { id: 'bal', n: 'Tasapainolauta', d: 'Tasapaino horjuu 8 % hitaammin per taso.', max: 3, cost: [20, 40, 70], f: (s, l) => s.instab *= Math.pow(.92, l) },
-  { id: 'tim', n: 'Ajoitusvalmentaja', d: 'Ponnistusikkuna +20 % per taso.', max: 2, cost: [25, 55], f: (s, l) => s.window *= 1 + .2 * l },
-  { id: 'val', n: 'Valmentajan koulutus', d: 'Valmentaja löytää paremman tuuliraon ja heilauttaa lippua oikeaan aikaan.', max: 3, cost: [20, 45, 80], f: (s, l) => s.coach = l },
-  { id: 'hrt', n: 'Sisu', d: 'Kausi alkaa neljällä sydämellä.', max: 1, cost: [150], f: (s, l) => { s.hearts += l; s.maxHearts += l; } }
+  { id: 'ski', cat: 'gear', n: 'Sukset', d: 'Vauhtia +0,5 % per taso.', max: 5, cost: [45, 90, 150, 240, 360], f: (s, l) => s.speed += .005 * l },
+  { id: 'suit', cat: 'gear', n: 'Hyppypuku', d: 'Kantovoima +0,6 % per taso.', max: 5, cost: [60, 120, 195, 300, 450], f: (s, l) => s.lift += .006 * l },
+  { id: 'boot', cat: 'gear', n: 'Monot', d: 'Tasapaino 7 % vakaampi ja ponnistus +1 % per taso.', max: 5, cost: [45, 90, 150, 240, 360], f: (s, l) => { s.instab *= Math.pow(.93, l); s.power += .01 * l; } },
+  { id: 'gym', n: 'Voimasali', d: 'Ponnistusvoima +3 % per taso.', max: 3, cost: [60, 135, 240], f: (s, l) => s.power += .03 * l },
+  { id: 'tun', n: 'Tuulitunneli', d: 'Kantovoima +0,8 % per taso.', max: 3, cost: [90, 180, 300], f: (s, l) => s.lift += .008 * l },
+  { id: 'bal', n: 'Tasapainolauta', d: 'Tasapaino horjuu 8 % hitaammin per taso.', max: 3, cost: [60, 120, 210], f: (s, l) => s.instab *= Math.pow(.92, l) },
+  { id: 'tim', n: 'Ajoitusvalmentaja', d: 'Ponnistusikkuna +20 % per taso.', max: 2, cost: [75, 165], f: (s, l) => s.window *= 1 + .2 * l },
+  { id: 'val', n: 'Valmentajan koulutus', d: 'Valmentaja löytää paremman tuuliraon ja heilauttaa lippua oikeaan aikaan.', max: 3, cost: [60, 135, 240], f: (s, l) => s.coach = l },
+  { id: 'hrt', n: 'Sisu', d: 'Kausi alkaa neljällä sydämellä.', max: 1, cost: [450], f: (s, l) => { s.hearts += l; s.maxHearts += l; } }
 ];
 
 // ---------- Persistence ----------
@@ -795,7 +811,7 @@ function newRun() {
   run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], v: 3, year, plan, stake: Math.min(meta.stake || 0, meta.stakeMax || 0), rival: { n: RIVAL_N[Math.floor(Math.random() * RIVAL_N.length)], c: 'FIN', s: .8, l: 'skw' }, duel: [0, 0], ser: 's', xp: 0, lvl: 1, lvUp: 0, cnt: { tel: 0 }, hurt: 0, mvBad: false, cup: { s: {}, k: {}, w: {} }, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null, jumped: 0, money: 0, bag: [], fx: [], quests: [], seen: [], path: makePath(), L: 0, trail: [], cal: 0, node: null };
   if (run.stake >= 3) run.hearts = run.maxHearts = 2;
   for (const it of SHOP) { const l = meta.lv[it.id] || 0; if (l) it.f(run, l); }
-  const hid = HEROES[meta.hero] && open_(HEROES[meta.hero]) ? meta.hero : 'nuori', hero = HEROES[hid]; hero.f(run); run.hero = hero.n; run.heroId = hid;
+  const hid = HEROES[meta.hero] && open_(HEROES[meta.hero]) ? meta.hero : 'nuori', hero = HEROES[hid]; hero.f(run); run.hero = hero.n; run.heroId = hid; run.base = statsOf(run);
   for (const q in run.cup) { for (const r of fieldOf(q)) run.cup[q][r.n] = 0; run.cup[q][ME] = 0; }
   run.note = `Kausi ${year}${run.stake ? ` (panostaso ${run.stake}: ${STAKES[run.stake].n})` : ''} alkaa Suomen cupista. Cupin top 5 nostaa Kontinental cupiin, sen top 5 maailmancupiin. Kauden ${goalOf(year)}. Rivaalisi on ${run.rival.n}.`;
 }
@@ -958,19 +974,34 @@ function gainXp(g) {
   if (run.lvUp > up0) { SND.soi('taso'); chal('level', {}); }
   return `<br><span style="color:#9fd3ff">+${v} kokemusta: ${g.map(x => x[1]).join(', ')}${run.lvUp > up0 ? ` · ${run.hero} nousi tasolle ${H.lvl}!` : ''}</span>`;
 }
+// Every hero opens the level cards in its own fixed order (the same every time), one card per level, so the next prize is known in advance.
+function heroDeck(id = run && run.heroId || 'nuori') { let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) % 2147483647; const r = () => (h = h * 16807 % 2147483647) / 2147483647, a = PERKS.filter(p => p.hl); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const heroNext = (id, k = 0) => heroDeck(id).filter(p => !heroUn(id).includes(p.id))[k] || null;
 function showLevel(next) {
-  const lv = hx().lvl - run.lvUp + 1, opts = shuffle(PERKS.filter(p => p.hl && !heroUn().includes(p.id))).slice(0, 3);
+  const lv = hx().lvl - run.lvUp + 1, card = heroNext(run.heroId), opts = card ? [card] : [];
   $('lvTitle').textContent = `Taso ${lv}!`;
   const done = () => { run.lvUp--; saveMeta(); saveRun('cards'); if (run.lvUp > 0) showLevel(next); else next(); };
   if (!opts.length) { meta.maine += 15; $('lvText').textContent = `${run.hero} nousi tasolle ${lv}. Kaikki kortit ovat jo auki, joten saat 15 mainetta.`; $('lvList').innerHTML = `<button class="opt" data-i="0">${pxIcon('star')}<span><b>+15 mainetta</b></span></button>`; $('lvList').querySelector('.opt').onclick = done; show('sLevel'); SND.soi('taso'); return; }
-  $('lvText').textContent = `${run.hero} nousi tasolle ${lv}. Valitse kortti, joka lisätään pysyvästi tämän hahmon korttipakkaan. Se voi tulla tarjolle kisojen välissä.`;
-  $('lvList').innerHTML = opts.map((p, i) => cardHtml(p, i)).join('');
-  $('lvList').querySelectorAll('.card').forEach(b => b.onclick = () => { heroUn().push(opts[+b.dataset.i].id); SND.soi('kortti'); done(); });
+  const after = heroNext(run.heroId, 1);
+  $('lvText').textContent = `${run.hero} nousi tasolle ${lv} ja avasi kortin, joka lisätään pysyvästi tämän hahmon korttipakkaan. Se voi tulla tarjolle kisojen välissä.${after ? ` Seuraavalla tasolla avautuu: ${after.n}.` : ' Kaikki tasokortit ovat nyt auki.'}`;
+  $('lvList').innerHTML = cardHtml(card, 0); $('lvFoot').hidden = false;
+  heroUn().push(card.id); saveMeta();
+  $('bLevel').onclick = () => { $('lvFoot').hidden = true; SND.soi('kortti'); done(); };
   show('sLevel'); SND.soi('taso');
 }
 
 function heal() { if (run.hearts >= run.maxHearts) return false; run.hearts++; return true; }
-function addPerk(p) { if (p.f) p.f(run); run.perks.push(p); }
+function addPerk(p) { if (p.f) p.f(run); run.perks.push(p); if (p.now) p.now(); }
+// the fields that cards change; run.base = their values at the start of the season (gear and hero included)
+const STATK = ['speed', 'power', 'window', 'lift', 'drag', 'instab', 'telTol', 'telStyle', 'twoStyle', 'style', 'crashThr', 'farTol', 'windKeeper', 'pts', 'freeze', 'veteran', 'vetLift', 'doubleCrash', 'tm', 'coach', 'xpMul'];
+const statsOf = o => Object.fromEntries(STATK.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+const goodCards = () => run.base ? run.perks.filter(p => !p.heik && (p.r === 1 || p.r === 2)) : [];
+function cardStats(list) { const t = JSON.parse(JSON.stringify({ ...run, perks: [] })); for (const k of STATK) delete t[k]; Object.assign(t, run.base); for (const p of list) if (p.f) p.f(t); return t; }
+// remove the share of the lost cards only: whatever the camp, events or items changed stays
+function rebuildStats(before) { const A = cardStats(before), B = cardStats(run.perks); for (const k of STATK) { if (typeof B[k] === 'number' && typeof A[k] === 'number') run[k] = (run[k] ?? A[k]) + B[k] - A[k]; else if (B[k] !== A[k]) run[k] = B[k]; } }
+// take away n bonus cards: random ones, or the rarest first
+function losePerks(n, best) { const g = goodCards(), out = [], before = run.perks.slice(); for (let i = 0; i < n && g.length; i++) { const k = best ? g.reduce((b, p, j) => p.r > g[b].r ? j : b, 0) : Math.floor(Math.random() * g.length), p = g.splice(k, 1)[0]; run.perks.splice(run.perks.indexOf(p), 1); out.push(p.n); } rebuildStats(before); run.note = `Menetit kortit: ${out.join(', ')}.`; }
+const drawDebuffs = n => shuffle(PERKS.filter(p => p.heik && owned(p.id) < (p.max || 1) && (!p.can || p.can()))).slice(0, n);
 // the cards of a surprise package are shown like any other cards; next = where to go from there
 function openGift(next) {
   const ps = (run.gift || []).map(perkOf).filter(Boolean); run.gift = null; if (!ps.length) { next(); return; }
@@ -2556,13 +2587,13 @@ const afterComp = () => {
 const creditsData = () => ({ sankari: (HEROES[run.heroId] || HEROES.nuori).n, rivaali: run.rival && run.rival.n, voitot: run.wins, pallit: run.podiums, paikat: [...new Set(COMPS.slice(0, run.cal + 1).map(c => c.city))] });
 $('bComp').onclick = () => afterComp();
 function unlocked(p) { return (!p.lock || meta.un.includes(p.id)) && (!p.hl || heroUn().includes(p.id)); }
-const RW = { 1: .45, 2: .25, 3: .17, 4: .17 }, RLBL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Haaste', 4: 'Sattuma' };
+const RW = { 1: .45, 2: .25, 3: .17, 4: .17, 5: 0 }, RLBL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Haaste', 4: 'Sattuma', 5: 'Heikennys' };
 const owned = id => run.perks.filter(q => q.id === id).length;
 // random cards the player can still get; rare = only this rarity (or a list), skip = ids already on offer
 // a luck card is offered only once in a season
 const offer = ps => { run.luck = [...new Set([...(run.luck || []), ...ps.filter(p => p.r === 4).map(p => p.id)])]; return ps; };
 function drawCards(n, rare, skip = []) {
-  const pool = PERKS.filter(p => !p.ev && !p.kauppa && !(run.luck || []).includes(p.id) && unlocked(p) && owned(p.id) < (p.max || 2) && !(p.id === 'syd' && run.maxHearts >= 5) && (!rare || [].concat(rare).includes(p.r)) && !skip.includes(p.id)), pick = [];
+  const pool = PERKS.filter(p => !p.ev && !p.kauppa && !p.heik && !(run.luck || []).includes(p.id) && unlocked(p) && owned(p.id) < (p.max || 2) && !(p.id === 'syd' && run.maxHearts >= 5) && (!rare || [].concat(rare).includes(p.r)) && !skip.includes(p.id)), pick = [];
   while (pick.length < n && pool.length) {
     const w = pool.map(p => RW[p.r] / (1 + owned(p.id) * 1.5)); let x = Math.random() * w.reduce((a, b) => a + b, 0), k = 0;
     while (x > w[k] && k < w.length - 1) { x -= w[k]; k++; }
@@ -2574,6 +2605,7 @@ const perkOf = id => PERKS.find(q => q.id === id);
 const cardHtml = (p, i, extra = '', off = false) => `<button class="card r${p.r}" data-i="${i}" ${off ? 'disabled' : ''}><span class="ic">${pxIcon(p.ic)}</span><span><small>${p.kauppa ? 'Riskikortti' : RLBL[p.r]}${p.sc ? ' · tähtikortti' : ''}${owned(p.id) ? ` · sinulla ${owned(p.id)}` : ''}${extra}</small><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></span></button>`;
 function advance() { run.L++; run.node = null; showMap(); }
 function showCards() {
+  if (comp.cardDone) { debuffOrGo(); return; } // the bonus card is taken (e.g. the game was closed in between)
   const podium = comp.pos > 0 && comp.pos <= 3;
   let pick;
   if (comp.offer) pick = comp.offer.map(perkOf).filter(Boolean);
@@ -2583,7 +2615,18 @@ function showCards() {
   comp.offer = offer(pick).map(q => q.id); saveRun('cards');
   perkTags($('kPerks')); $('kCards').textContent = comp.dare ? 'Haastekierros: jokaisessa kortissa on riski' : podium && pick[0].r === 2 ? 'Palkintopalli: yksi kortti on harvinainen' : 'Kisojen välissä';
   $('cList').innerHTML = pick.map((p, i) => cardHtml(p, i)).join('');
-  $('cList').querySelectorAll('.card').forEach(b => b.onclick = () => { SND.soi('kortti'); addPerk(pick[+b.dataset.i]); openGift(advance); });
+  $('cList').querySelectorAll('.card').forEach(b => b.onclick = () => { SND.soi('kortti'); addPerk(pick[+b.dataset.i]); comp.cardDone = true; saveRun('cards'); openGift(debuffOrGo); });
+  show('sCards');
+}
+// every fifth competition the player must also take one of three debuffs (not after the last competition)
+const debuffDue = () => run.jumped >= 5 && run.jumped % 5 === 0 && !hill.def.final;
+function debuffOrGo() { if (!debuffDue() || comp.debDone) { advance(); return; } showDebuffs(); }
+function showDebuffs() {
+  const pick = comp.debOffer ? comp.debOffer.map(perkOf).filter(Boolean) : drawDebuffs(3); if (!pick.length) { comp.debDone = true; advance(); return; }
+  comp.debOffer = pick.map(p => p.id); saveRun('cards');
+  perkTags($('kPerks')); $('kCards').textContent = 'Heikennys: yksi näistä on pakko ottaa';
+  $('cList').innerHTML = pick.map((p, i) => cardHtml(p, i)).join('');
+  $('cList').querySelectorAll('.card').forEach(b => b.onclick = () => { SND.soi('sydan_pois'); addPerk(pick[+b.dataset.i]); comp.debDone = true; comp.debOffer = null; saveRun('cards'); if (run.hearts <= 0) endSeason(false); else advance(); });
   show('sCards');
 }
 
@@ -2698,7 +2741,7 @@ $('bNode').onclick = advance;
 function endSeason(done, quit, why) {
   clearRun();
   const wc = wcSorted(), pos = wc.findIndex(e => e[0] === ME) + 1, myPts = Object.values(run.cup).reduce((a, c) => a + c[ME], 0), wcp = run.cup.w[ME];
-  const gain = Math.round(myPts / 8) + run.wins * 10 + run.podiums * 4 + (done ? 15 : 0) + run.bonus + Math.floor(run.money / 20) + (done && pos === 1 ? 50 : 0);
+  const gain = Math.round(myPts / 8) + run.wins * 10 + run.podiums * 4 + (done ? 15 : 0) + run.bonus + Math.floor(run.money / 40) + (done && pos === 1 ? 50 : 0);
   const sk = run.stake || 0, gain2 = Math.round(gain * (1 + .25 * sk)); meta.maine += gain2; meta.seasons++; chal('season', { done, pos });
   if (done && sk >= (meta.stakeMax || 0) && sk < STAKES.length - 1) { meta.stakeMax = sk + 1; meta.stake = sk + 1; toast(`Panostaso ${sk + 1} avattu`, `${STAKES[sk + 1].n}: ${STAKES[sk + 1].d} Mainetta tulee 25 % enemmän jokaiselta tasolta.`); }
   if (myPts > meta.best) meta.best = myPts;
@@ -2719,7 +2762,7 @@ function renderShop() {
   $('shMaine').textContent = `${meta.maine} mainetta`;
   const chN = id => CHALS.find(c => c.id === id).n, sub = t => `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${t}</h3>`;
   let h = sub('Hahmo');
-  for (const [id, x] of Object.entries(HEROES)) { const ok = open_(x), on = meta.hero === id || !open_(HEROES[meta.hero] || {}) && id === 'nuori'; const L = (meta.hx || {})[id] || { lvl: 1 }; h += `<div${ok ? '' : ' class="ch"'}><span><h3>${esc(x.n)} <small style="color:#9fd3ff;font-size:12px;display:block;font-weight:400">taso ${L.lvl} · kortteja avattu ${heroUn(id).length}/${PERKS.filter(p => p.hl).length}</small></h3><p>${esc(ok ? x.d : `Avautuu haasteesta ${chN(x.ch)}.`)}</p></span>${on ? '<span class="done">Valittu</span>' : `<button class="ghost" data-h="${id}" ${ok ? '' : 'disabled'}>Valitse</button>`}</div>`; }
+  for (const [id, x] of Object.entries(HEROES)) { const ok = open_(x), on = meta.hero === id || !open_(HEROES[meta.hero] || {}) && id === 'nuori'; const L = (meta.hx || {})[id] || { lvl: 1 }; h += `<div${ok ? '' : ' class="ch"'}><span><h3>${esc(x.n)} <small style="color:#9fd3ff;font-size:12px;display:block;font-weight:400">taso ${L.lvl} · kortteja avattu ${heroUn(id).length}/${PERKS.filter(p => p.hl).length}${heroNext(id) ? ` · tasolla ${L.lvl + 1}: ${esc(heroNext(id).n)}` : ''}</small></h3><p>${esc(ok ? x.d : `Avautuu haasteesta ${chN(x.ch)}.`)}</p></span>${on ? '<span class="done">Valittu</span>' : `<button class="ghost" data-h="${id}" ${ok ? '' : 'disabled'}>Valitse</button>`}</div>`; }
   h += sub('Puku') + '<div class="suits" style="background:none;padding:0">' + Object.entries(SUITS).map(([id, x]) => `<button data-c="${id}" class="ghost${suitC() === x.c ? ' on' : ''}" ${open_(x) ? '' : 'disabled'} aria-label="${esc(x.n)}"><i style="background:${x.c[0]};border-bottom:5px solid ${x.c[1]}"></i>${open_(x) ? esc(x.n) : 'Lukittu'}</button>`).join('') + '</div>';
   h += '<p class="muted" style="font-size:13px;margin:0">Lukitut puvut ja hahmot avautuvat haasteista (lista alempana).</p>';
   for (const [cat, title] of [['gear', 'Varusteet'], [undefined, 'Harjoittelu']]) { h += `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${title}</h3>`;

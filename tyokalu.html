@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mäkimatka – työkalu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&text=0123456789&display=swap">
+<style>
+/* Mäkimatkan työkalusivu: musiikki, välikohtaukset, kortit ja pelin ohjaus. Pelin koodiin ei kosketa: peli pyörii vieressä
+   kehyksessä (index.html?debug) ja tätä sivua ohjataan sen debug-koukuilla. Sivun voi poistaa milloin tahansa. */
+:root{--deep:#0b2342;--panel:#13325a;--ink:#eaf2ff;--mut:#8aa6cc;--red:#e63946;--gold:#ffc53d}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--deep);color:var(--ink);font:15px/1.4 "VT323","Pixelify Sans",system-ui,sans-serif}
+header{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:#081a33;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0 12px 0 0;color:var(--gold)}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:2px solid #2a5a94;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--gold)} button.on{background:var(--red);border-color:#ff8a94} input{width:90px;cursor:text}
+.tab.on{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;padding:12px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+section.p{display:none} section.p.on{display:block}
+h2{font-size:16px;color:var(--gold);margin:16px 0 6px} h2:first-child{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.muted{color:var(--mut);font-size:13px}
+#game{position:sticky;top:60px;align-self:start}
+#game iframe{width:390px;height:744px;border:3px solid #2a5a94;background:#000;display:block}
+#scCv{width:100%;max-width:960px;image-rendering:pixelated;border:3px solid #2a5a94;display:block;margin:6px 0}
+table{border-collapse:collapse;width:100%} td,th{padding:5px 6px;border-bottom:1px solid #1d4373;vertical-align:top;text-align:left} th{color:var(--mut);font-weight:400}
+.ic svg,.ic img{width:24px;height:24px;image-rendering:pixelated}
+.tag{display:inline-block;font-size:12px;padding:0 5px;margin:1px;border:1px solid #2a5a94;color:var(--mut)}
+.r1{color:#c8d4e6}.r2{color:#9acaff}.r3{color:#ff8a94}.r4{color:#c89aff}
+#log{font-size:12px;color:var(--mut);white-space:pre-wrap;max-height:110px;overflow:auto;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mäkimatka · työkalu</h1>
+  <button class="tab on" data-t="musa">Musiikki</button>
+  <button class="tab" data-t="koh">Välikohtaukset</button>
+  <button class="tab" data-t="kortit">Kortit</button>
+  <button class="tab" data-t="peli">Pelin ohjaus</button>
+  <span class="muted" id="state"></span>
+</header>
+<main>
+<div>
+  <!-- MUSIIKKI -->
+  <section class="p on" id="musa">
+    <div class="row"><button id="stop">■ Pysäytä musiikki</button><span class="muted">Ääni alkaa vasta ensimmäisen napautuksen jälkeen. Kappaleet: aanet/aanet.js.</span></div>
+    <h2>Musiikki</h2><div class="row" id="m"></div>
+    <h2>Kansallislaulut</h2><div class="row" id="l"></div>
+    <h2>Tehosteet</h2><div class="row" id="te"></div>
+    <h2>Jatkuvat äänet (kiihtyvät 5 s)</h2><div class="row" id="j"></div>
+  </section>
+
+  <!-- VÄLIKOHTAUKSET -->
+  <section class="p" id="koh">
+    <div class="row">
+      <select id="kTyyppi"><option value="seremonia">Palkintojenjako</option><option value="vaihe">Vaiheen vaihto</option><option value="lopputekstit">Lopputekstit</option></select>
+      <button id="kPlay">▶ Toista</button><button id="kReload" title="Lataa kohtaukset.js uudelleen muokkauksen jälkeen">⟳ Lataa tiedosto uudelleen</button>
+      <span class="muted" id="kInfo"></span>
+    </div>
+    <div class="row" id="kSer">
+      <label>Taso <select id="kLaji"><option value="local">Suomen cup</option><option value="kc">Kontinental cup</option><option value="big">Maailmancup / MM</option><option value="ol">Olympialaiset</option></select></label>
+      <label>Palkinto <select id="kPalk"><option value="flower">Kukat</option><option value="medal">Mitalit</option><option value="trophy">Pokaalit</option></select></label>
+      <label>Sää <select id="kSaa"><option value="">(tason mukaan)</option><option value="paiva">Päivä</option><option value="lumisade">Lumisade</option><option value="ilta">Ilta</option><option value="yo">Yö</option></select></label>
+      <label>Maisema <select id="kMai"><option value="tunturi">Tunturi</option><option value="alpit">Alpit</option><option value="tulivuori">Tulivuori</option></select></label>
+      <label>1. <select class="kMaa"></select></label><label>2. <select class="kMaa"></select></label><label>3. <select class="kMaa"></select></label>
+      <label><input type="checkbox" id="kMina" checked style="width:auto"> Pelaaja voittaa</label>
+    </div>
+    <div class="row" id="kVai" hidden><label>Nousu <select id="kKohde"><option value="k">Kontinental cupiin</option><option value="w">Maailmancupiin</option><option value="ol">Olympialaisiin</option></select></label></div>
+    <canvas id="scCv" width="320" height="176"></canvas>
+    <p class="muted">Kohtaukset ovat tiedostossa kohtaukset/kohtaukset.js. Muokkaa sitä ja paina "Lataa tiedosto uudelleen", niin muutos näkyy heti ilman pelin uudelleenkäynnistystä. Musiikki soi kuten pelissä (palkinto, porilaiset, kansallislaulu lippujen noustessa).</p>
+  </section>
+
+  <!-- KORTIT -->
+  <section class="p" id="kortit">
+    <div class="row">
+      <select id="cR"><option value="">Kaikki harvinaisuudet</option><option value="1">Tavallinen</option><option value="2">Harvinainen</option><option value="3">Haaste</option><option value="4">Sattuma</option></select>
+      <select id="cS"><option value="">Kaikki lähteet</option><option value="kauppa">Kauppa (riskikortit)</option><option value="norm">Korttivalinta</option><option value="ev">Tapahtumat</option><option value="hl">Hahmon tasot</option><option value="lock">Valmennuskeskus (lukittu)</option><option value="sc">Tähtikortit</option></select>
+      <input id="cQ" placeholder="Hae…" style="width:160px">
+      <span class="muted" id="cN"></span>
+    </div>
+    <table><thead><tr><th></th><th>Kortti</th><th>Vaikutus</th><th>Tiedot</th><th></th></tr></thead><tbody id="cT"></tbody></table>
+  </section>
+
+  <!-- PELIN OHJAUS -->
+  <section class="p" id="peli">
+    <h2>Siirry</h2>
+    <div class="row"><button data-g="location.reload()">Päävalikko (lataa peli uudelleen)</button><button data-g="__map(3)">Kartta</button>
+      <button data-g="__node('shop')">Kauppa</button><button data-g="__node('camp')">Leiri</button><button data-g="__node('event')">Tapahtuma</button><button data-g="__node('rest')">Lepo</button></div>
+    <div class="row"><label>Kisa <select id="pComp"></select></label><button id="pGo">Aloita kisa</button></div>
+    <h2>Kausi</h2>
+    <div class="row"><button data-e="run.money += 500">+500 mk</button><button data-e="run.hearts = Math.min(run.maxHearts, run.hearts + 1)">+1 sydän</button><button data-e="run.hearts = 1">Sydämet 1</button>
+      <button data-e="run.lvUp = (run.lvUp || 0) + 1">+1 tasonnousu</button><button data-e="meta.maine += 500; saveMeta()">+500 mainetta</button></div>
+    <h2>Hyppy</h2>
+    <div class="row"><button id="pAuto">Autopilotti: pois</button><label>Nopeus <select id="pFast"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+      <button data-g="__finish(140, 'tel')">Ohita hyppy: 140 m telemark</button><button data-g="__finish(100, 'two')">100 m tasajalka</button><button data-g="__finish(80, 'crash')">Kaatuminen</button></div>
+    <h2>Kohtaukset oikeassa pelissä</h2>
+    <div class="row"><button data-e="showCeremony('local', 'Voitit Suomen cupin!', 'Suomen cup · kokonaiskilpailu', wcSorted().slice(0, 3).map((e, i) => i ? e : [ME, e[1]]), () => show('sTitle'), 'flower')">Suomen cup</button>
+      <button data-e="showCeremony('kc', 'Voitit Kontinental cupin!', 'Kontinental cup', wcSorted().slice(0, 3), () => show('sTitle'), 'medal')">Kontinental cup</button>
+      <button data-e="showCeremony('big', 'Voitit maailmancupin!', 'Maailmancup', wcSorted().slice(0, 3).map((e, i) => i ? e : [ME, e[1]]), () => show('sTitle'), 'trophy')">Maailmancup</button>
+      <button data-e="showCeremony('ol', 'Olympiakulta!', 'Olympialaiset', wcSorted().slice(0, 3).map((e, i) => i ? e : [ME, e[1]]), () => show('sTitle'), 'medal')">Olympialaiset</button>
+      <button data-e="playScene('vaihe', { kohde: 'k' }, ['Uran seuraava vaihe', 'Nousu: Kontinental cup', 'Vastus kovenee.'], () => show('sTitle'), 'palkinto')">Vaiheen vaihto</button>
+      <button data-e="playScene('lopputekstit', creditsData(), ['Kauden päätös', 'Olympiavoittaja!', '♪ Porilaisten marssi', 'Valmis'], () => show('sTitle'), 'porilaiset')">Lopputekstit</button></div>
+    <p class="muted">Seremonioissa käytetään kisan tilannetta: aloita ensin jokin kisa, jos lista on tyhjä.</p>
+    <h2>Oma koodi pelin sisällä</h2>
+    <div class="row"><input id="pCode" style="flex:1;width:auto" placeholder="esim. run.speed += .05"><button id="pRun">Aja</button></div>
+    <div id="log"></div>
+  </section>
+</div>
+<div id="game"><iframe id="gf" src="index.html?debug"></iframe><p class="muted">Peli (index.html?debug). Pelin oma ääni soi myös: hiljennä se tarvittaessa pelin valikosta.</p></div>
+</main>
+
+<script src="aanet/aanet.js"></script>
+<script src="aanet/soitin.js"></script>
+<script src="kohtaukset/kohtaukset.js" id="kohJs"></script>
+<script>
+const $ = id => document.getElementById(id), A = window.AANET, D = window.AANIDATA;
+const G = () => $('gf').contentWindow, E = code => G().__eval(code);
+const log = s => { $('log').textContent = s + '\n' + $('log').textContent; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// tabs
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { document.querySelectorAll('.tab,.p').forEach(x => x.classList.remove('on')); b.classList.add('on'); $(b.dataset.t).classList.add('on'); if (b.dataset.t === 'kortit') cards(); if (b.dataset.t === 'peli') compList(); });
+
+// ---------- music ----------
+let on = null;
+function btn(box, txt, f) { const b = document.createElement('button'); b.textContent = txt; b.onclick = () => f(b); $(box).append(b); }
+function song(b, f) { const same = on === b; if (on) on.classList.remove('on'); on = same ? null : b; if (same) A.musiikki(null); else { b.classList.add('on'); f(); } }
+if (A && D) {
+  for (const [k, s] of Object.entries(D.musiikki)) btn('m', `${s.nimi} · ${k}`, b => song(b, () => A.musiikki(k)));
+  for (const [k, s] of Object.entries(D.laulut)) btn('l', `${k} · ${s.nimi}`, b => song(b, () => A.laulu(k)));
+  for (const k of Object.keys(D.tehosteet)) btn('te', k, () => A.soi(k));
+  for (const k of Object.keys(D.jatkuvat || {})) btn('j', k, () => { const t0 = performance.now(), h = setInterval(() => { const x = (performance.now() - t0) / 5000; A.jatkuva(k, x < 1 ? x : null); if (x >= 1) clearInterval(h); }, 50); });
+  $('stop').onclick = () => { if (on) on.classList.remove('on'); on = null; A.musiikki(null); };
+} else $('m').textContent = 'aanet-kansiota ei löytynyt.';
+
+// ---------- cutscenes ----------
+const MAAT = ['FIN', 'NOR', 'AUT', 'GER', 'JPN', 'SLO', 'POL', 'SUI', 'SWE', 'CZE', 'EST', 'ITA', 'USA', 'CAN'];
+document.querySelectorAll('.kMaa').forEach((s, i) => { s.innerHTML = MAAT.map(m => `<option>${m}</option>`).join(''); s.value = ['FIN', 'NOR', 'AUT'][i]; });
+let scene = null, anthem = null;
+const api = { lippu: (c, w, h) => { try { return G().__eval('flagCv')(c, w, h); } catch (e) { return null; } }, soi: id => A && A.soi(id) };
+function stopScene() { if (scene) scene.stop(); scene = null; clearTimeout(anthem); }
+function play() {
+  stopScene(); const K = window.KOHTAUKSET, t = $('kTyyppi').value; if (!K) { $('kInfo').textContent = 'kohtaukset.js puuttuu tai kaatui'; return; }
+  const maat = [...document.querySelectorAll('.kMaa')].map(s => s.value), laji = $('kLaji').value;
+  try {
+    if (t === 'seremonia') {
+      const saa = $('kSaa').value || { local: 'paiva', kc: 'lumisade', big: 'ilta', ol: 'yo' }[laji];
+      scene = K.seremonia($('scCv'), { laji, palkinto: $('kPalk').value, saa, maisema: $('kMai').value, mainos: 'MÄKIMATKA  ·  TESTI', siemen: Math.floor(Math.random() * 20), top: maat.map((m, i) => ({ nimi: i ? `Kilpailija ${i + 1}` : 'Sinä', maa: m, mina: !i && $('kMina').checked })) }, api);
+      if (A) { if (scene.lippuAika != null) { A.musiikki(null); anthem = setTimeout(() => A.laulu(maat[0]), scene.lippuAika * 1000); } else A.musiikki('palkinto'); }
+    } else if (t === 'vaihe') { scene = K.vaihe($('scCv'), { kohde: $('kKohde').value }, api); if (A) A.musiikki('palkinto'); }
+    else { scene = K.lopputekstit($('scCv'), { sankari: 'Nuori lupaus', rivaali: 'Takanoku Funaki', voitot: 12, pallit: 20, paikat: ['Kuusamaa', 'Hollola', 'Osslo', 'Sappooro', 'Karmis-Parttenkinker'] }, api); if (A) A.musiikki('porilaiset'); }
+    $('kInfo').textContent = `versio ${K.versio || '?'}`;
+  } catch (e) { $('kInfo').textContent = 'Virhe: ' + e.message; console.error(e); }
+}
+$('kTyyppi').onchange = () => { const t = $('kTyyppi').value; $('kSer').hidden = t !== 'seremonia'; $('kVai').hidden = t !== 'vaihe'; play(); };
+$('kLaji').onchange = () => { $('kPalk').value = { local: 'flower', kc: 'medal', big: 'trophy', ol: 'medal' }[$('kLaji').value]; play(); };
+document.querySelectorAll('#kSer select,#kVai select,#kMina').forEach(s => { if (s.id !== 'kLaji') s.addEventListener('change', play); });
+$('kPlay').onclick = play;
+// reload the add-on file without reloading the page, so edits show at once
+$('kReload').onclick = () => { stopScene(); const old = $('kohJs'), s = document.createElement('script'); s.id = 'kohJs'; s.src = 'kohtaukset/kohtaukset.js?v=' + Date.now(); s.onload = () => { $('kInfo').textContent = 'ladattu uudelleen'; play(); }; s.onerror = () => { $('kInfo').textContent = 'lataus epäonnistui'; }; old.remove(); document.body.append(s); };
+
+// ---------- cards ----------
+const RL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Haaste', 4: 'Sattuma' };
+function cards() {
+  let P, icon = () => '', running = false;
+  try { P = E('PERKS'); icon = E('pxIcon'); running = !!E('typeof run !== "undefined" && run && run.perks'); } catch (e) { $('cT').innerHTML = '<tr><td colspan=5>Peli latautuu vielä…</td></tr>'; return; }
+  const r = $('cR').value, src = $('cS').value, q = $('cQ').value.toLowerCase();
+  const rows = P.filter(p => (!r || p.r == r) && (!src || (src === 'kauppa' ? p.kauppa : src === 'norm' ? !p.kauppa && !p.ev && !p.hl && !p.lock : src === 'sc' ? p.sc : p[src])) && (!q || (p.n + ' ' + p.d + ' ' + p.id).toLowerCase().includes(q)));
+  $('cN').textContent = `${rows.length} / ${P.length} korttia`;
+  $('cT').innerHTML = rows.map(p => `<tr><td class="ic">${icon(p.ic) || ''}</td><td><b class="r${p.r}">${esc(p.n)}</b><br><span class="muted">${esc(p.id)}</span></td><td>${esc(p.d)}</td><td>
+    <span class="tag r${p.r}">${p.kauppa ? 'Riskikortti' : RL[p.r]}</span>${p.sc ? '<span class="tag">tähtikortti</span>' : ''}${p.f ? '<span class="tag">fysiikka</span>' : ''}${p.kauppa ? '<span class="tag">kauppa</span>' : ''}${p.ev ? '<span class="tag">tapahtuma</span>' : ''}${p.hl ? '<span class="tag">hahmon taso</span>' : ''}${p.lock ? `<span class="tag">lukittu · ${p.lock} mainetta</span>` : ''}<span class="tag">max ${p.max || 2}</span></td>
+    <td><button data-add="${esc(p.id)}" ${running ? '' : 'disabled title="Aloita ensin kausi"'}>Lisää kauteen</button></td></tr>`).join('');
+  $('cT').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { try { E(`addPerk(PERKS.find(p => p.id === ${JSON.stringify(b.dataset.add)}))`); log('Lisätty: ' + b.dataset.add); } catch (e) { log('Virhe: ' + e.message); } });
+}
+['cR', 'cS'].forEach(id => $(id).onchange = cards); $('cQ').oninput = cards;
+
+// ---------- game control ----------
+function compList() { try { const L = E('(typeof run !== "undefined" && run ? COMPS : (newRun(), COMPS)).map((c, i) => `${i + 1}. ${c.city}${c.sub ? " · " + c.sub : ""}${c.ev ? " (" + EVENTS[c.ev].n + ")" : ""}`)'); $('pComp').innerHTML = L.map((n, i) => `<option value="${i}">${n}</option>`).join(''); } catch (e) { $('pComp').innerHTML = '<option>peli latautuu…</option>'; } }
+$('pGo').onclick = () => { try { G().__goto(+$('pComp').value); } catch (e) { log('Virhe: ' + e.message); } };
+const runIn = code => { try { const v = E(code); log(`> ${code}${v !== undefined && typeof v !== 'object' ? '\n' + v : ''}`); } catch (e) { log(`> ${code}\nVirhe: ${e.message}`); } };
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { try { const c = b.dataset.g; if (c === 'location.reload()') G().location.reload(); else Function('G', 'with (G) { return ' + c + ' }')(G()); log('> ' + c); } catch (e) { log('Virhe: ' + e.message); } });
+document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => runIn(b.dataset.e));
+let auto = false; $('pAuto').onclick = () => { auto = !auto; G().__auto(auto ? 2.2 : null, 0); $('pAuto').textContent = 'Autopilotti: ' + (auto ? 'päällä' : 'pois'); $('pAuto').classList.toggle('on', auto); };
+$('pFast').onchange = () => G().__fast(+$('pFast').value);
+$('pRun').onclick = () => runIn($('pCode').value); $('pCode').onkeydown = e => { if (e.key === 'Enter') runIn($('pCode').value); };
+// a small status line: where the game is
+setInterval(() => { try { const s = E('typeof run !== "undefined" && run ? `kisa ${run.i + 1} · ${run.money} mk · ♥ ${run.hearts} · kortteja ${run.perks.length}` : "ei kautta"'); $('state').textContent = s + ' · ' + (document.querySelector ? (G().document.querySelector('.scr.on') || {}).id || '' : ''); } catch (e) { $('state').textContent = ''; } }, 700);
+</script>
+</body>
+</html>

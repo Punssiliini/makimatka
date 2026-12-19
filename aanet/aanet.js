@@ -106,6 +106,27 @@ window.AANIDATA = {
       soinnut: 'D | G | Em | A | D | G | D A | D | Bm | D | G | A | Bm | G | D A | D',
       basso: 'kulku', saestys: 'arpeggio',
       rummut: 'x---s-ssx---s-s- | x---s-ssx-x-ssss'
+    },
+    palkinto: { // oma sävellys: reipas fanfaari palkintojenjakoon ja uran vaiheen vaihtoon (Suomen ja Kontinental cup, joissa ei soiteta kansallislaulua)
+      nimi: 'Palkintojenjako', tempo: 132, aani: 'nelio25', kaiku: true, toisto: true, stemma: true,
+      laulu: `
+        C5:2 C5:1 C5:1 G5:4 E5:2 G5:2 C6:4 | B5:2 A5:2 G5:2 E5:2 G5:8 | F5:2 F5:1 F5:1 A5:4 G5:2 F5:2 E5:4 | D5:2 E5:2 F5:2 D5:2 G5:8 |
+        C5:2 C5:1 C5:1 G5:4 E5:2 G5:2 C6:4 | D6:2 C6:2 B5:2 A5:2 G5:4 E5:4 | F5:2 A5:2 C6:2 A5:2 G5:2 E5:2 D5:2 G5:2 | C6:6 G5:2 C6:8`,
+      soinnut: 'C | G | F | G | C | Am | F G | C',
+      basso: 'kulku', saestys: 'iskut',
+      rummut: 'x-h-s-h-x-h-s-hs | x-h-s-h-x-x-ssss'
+    },
+    porilaiset: { // Porilaisten marssi (perinteinen, vapaa tekijänoikeuksista). Muistinvarainen 8-bittinen likiarvo:
+      // korvaa halutessasi oikealla tallenteella kohdassa tiedostot, esim. 'musiikki/porilaiset': 'porilaiset.mp3'
+      nimi: 'Porilaisten marssi', tempo: 112, aani: 'nelio50', kaiku: true, toisto: true, stemma: true,
+      laulu: `
+        D4:3 D4:1 G4:4 G4:3 A4:1 B4:4 | B4:3 C5:1 D5:4 B4:4 G4:4 | A4:3 A4:1 B4:4 C5:3 B4:1 A4:4 | B4:8 G4:4 R:4 |
+        D5:3 D5:1 E5:4 D5:3 C5:1 B4:4 | C5:3 C5:1 D5:4 C5:3 B4:1 A4:4 | B4:3 C5:1 D5:4 E5:4 F#4:4 | G4:8 R:8 |
+        B4:3 B4:1 D5:4 D5:4 D5:4 | E5:3 D5:1 C5:4 C5:8 | A4:3 A4:1 C5:4 C5:4 C5:4 | D5:3 C5:1 B4:4 B4:8 |
+        G4:3 A4:1 B4:4 C5:4 D5:4 | E5:3 F#5:1 G5:4 E5:4 C5:4 | D5:3 D5:1 B4:4 A4:4 F#4:4 | G4:12 R:4`,
+      soinnut: 'G | G | D | G | C G | Am D | G D | G | G | C | D | G | G | C | G D | G',
+      basso: 'kulku', saestys: 'iskut',
+      rummut: 'x---s-s-x---s-ss | x---s-s-x-x-ssss'
     }
   },
 

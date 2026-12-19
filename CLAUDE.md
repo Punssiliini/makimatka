@@ -23,6 +23,8 @@ Kännykällä (iPhone, Safari) pelattava **roguelike-mäkihyppypeli** Deluxe Ski
 
 ## Tiedostot
 
+- `tyokalu.html` – kehittäjän työkalusivu (avaa `http://localhost:8000/tyokalu.html`): musiikin ja äänten kuuntelu, välikohtausten toisto valituilla asetuksilla (`kohtaukset.js` ladataan uudelleen napista ilman sivun latausta), kaikki kortit suodattimin ja "Lisää kauteen", sekä pelin ohjaus (kisaan, kauppaan, rahaa, autopilotti, seremoniat oikeassa pelissä, oma koodi). Peli pyörii vieressä kehyksessä `index.html?debug`, ja työkalu käyttää vain sen debug-koukkuja (`__eval` ym.). Pelin koodiin ei tarvita muutoksia; sivun voi poistaa.
+- `kohtaukset/` – välikohtaukset omana lisänään (palkintojenjaot, vaiheen vaihto, lopputekstit). Peli toimii ilman sitä. Ohje `kohtaukset/LUEMINUT.md`.
 - `aanet/` – äänet omana lisänään: `aanet.js` (kaikki musiikki, kansallislaulut ja tehosteet datana; **vain tätä muutetaan**, omat äänitiedostot kohtaan `tiedostot`), `soitin.js` (Web Audio -soitin), `index.html` (kuuntelusivu), `LUEMINUT.md` (ohje käyttäjälle). Peli toimii äänettömänä, jos kansio puuttuu.
 - `index.html` – **koko peli yhdessä tiedostossa** (~2 400 riviä, HTML + CSS + JS). Ei riippuvuuksia, ei build-vaihetta. Avaa selaimessa sellaisenaan. Fontti Pixelify Sans Google Fontsista.
 - `tools/bot_kausi.py` – Playwright-botti, joka pelaa kokonaisia kausia ja tulostaa tulokset sarjoittain. Hypyt hoitaa pelin oma autopilotti (`__auto(ponnistus, hajonta)`), ja aika kulkee nopeutettuna (`__fast(k)`; tuomarianimaatio ohitetaan). Usea kausi yhtä aikaa omissa selainkonteksteissaan: `python tools/bot_kausi.py --rinn 4 --kaudet 8 --hajonta 1.5` (neljä kautta noin 2 min). `--nopeus 1 --nakyva --kuvat` = oikea aika, näkyvä ikkuna ja kuvakaappaukset. Vaatii `pip install playwright`.
@@ -97,6 +99,14 @@ Tehdään portaittain ja testataan välissä.
 - **Joukkuekilpailu** (`comp.teams` = `makeTeams()`: Suomi = pelaaja + kolme parasta suomalaista, muut maat neljä parasta, jos hyppääjiä on vähintään neljä). Ei karsintaa eikä karsiutumista, kaikki hyppäävät kaksi kierrosta, `teamRows(fin)` laskee maiden pisteet (rivin `lab` = maan nimi, `landOf`). Sija = Suomen sija.
 - **Paikkakohtainen ulkonäkö** (2026-12-19, käyttäjän toive: paikkojen pitää näyttää erilaisilta todellisten mäkien mukaan): `LOOK[kaupunki]` = rakennetyyppi (`ramp`), rakenteen värit (`rc`), lähtörakennuksen väri (`hutC`) ja maamerkki lähtötornissa (`top`: tower = Puijon näkötorni, lahti = Lahden valkoinen hissitorni, steel = Lugnetin terästorni, canti = Garmischin uloke, kollen = Holmenkollenin uloke ja masto, cafe = Bergiselin kahvilatorni). Tornin `stillLayer`-alue on suurennettu, jotta korkeat maamerkit mahtuvat. Taustat: `SCENES`-säädöt heti `SCENES`in jälkeen ja uudet maamerkit `FEATS`issa: church, stave, nidaros, jested, tvtower, pagoda, highcoast, grandhotel, fjord.
 - Kartalla kuljettu reitti on enää himmeä harmaa viiva (käyttäjän toive: koko kauden viivat olivat sotkuisia).
+
+## Välikohtaukset, kauppa ja vuoret 2026-12-19
+
+- **Lisäosa `kohtaukset/`** (käyttäjän toive: helposti poistettava ja muokattava). `kohtaukset.js` määrittää `window.KOHTAUKSET = { seremonia, vaihe, lopputekstit }`. Se piirtää 320×176 kankaalle 16-bittisellä urheilijatyylillä (valittu luonnoksista `luonnokset/tyyli3_B`), ja sen ainoa yhteys peliin on `kohApi` (`lippu`, `soi`). Peli: `cereScene` (seremonia lisäosalla, muuten vanha `drawCere` 200×150), `playScene(nimi, data, tekstit, done, musiikki)` ja näkymä `#sScene`. Ilman lisäosaa vaihe ja lopputekstit ohitetaan. `lippuAika` ajoittaa kansallislaulun.
+- Nousu asettaa `run.stageUp` ('k', 'w', 'ol'), ja `afterComp` näyttää vaiheen vaihdon ennen kortteja. Olympiavoitto (`run.olPos === 1`) näyttää finaalin jälkeen lopputekstit (`creditsData`) ennen `endSeason(true)`.
+- **Musiikki:** `palkinto` (oma fanfaari; seremoniat ilman lippuja ja vaiheen vaihto) ja `porilaiset` (muistinvarainen likiarvo, korvattavissa `tiedostot`-kohdassa).
+- **Kauppa myy vain riskikortteja** (`kauppa: 1`, r 3, max 1, 12 kpl, nimike "Riskikortti"): jokaisessa on plussa ja miinus. `drawCards` ei arvo niitä muualle. Hinnat: `PRICE[3]` 95, ×1,15, +6 % / kisa (`cost`), `HEAL` 90. Palkintorahat pienenivät hieman (palli 70/56/46, 4.–6. 38, 7.–10. 30, muut 21, karsiutunut 8, tähtibonus enintään 22). Botilla 2026-12-19 tiukemmilla luvuilla (HEAL 110, palli 65) vain 1/8 uraa pääsi olympialaisiin.
+- **Vuorten muodot:** `cfg.shape` (`shapeTop` `mountains`issa): dome (Suomi, Ruotsi, Viro, Osslo, Lillehamari), table (Vikersunti, Trontheimi, Örnsköldsviikki), cone (Sappooro), tower (Pretassi, Plänikkä). Määritys `SCENES`-säädöissä.
 
 ## Kausikalenteri ja kierros 2026-12-18
 

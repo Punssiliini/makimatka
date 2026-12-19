@@ -44,6 +44,7 @@ async def season(br, k, a, out):
                 await pg.click('#bComp')
             elif on == 'sCere': await shot('cere'); await pg.click('#bCere')
             elif on == 'sTrip': await pg.click('#bTrip')
+            elif on == 'sScene': await shot('scene'); await pg.click('#bScene')
             elif on == 'sGift': await pg.click('#bGift')
             elif on == 'sLevel': await pg.click('#lvList .opt, #lvList .card >> nth=0')
             elif on == 'sCards': await pg.click('#cList .card')

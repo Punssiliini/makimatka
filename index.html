@@ -703,7 +703,7 @@ const PERKS = [
   { id: 'jaa', n: 'Jäätynyt hetki', d: 'Kun lopetat naputtelun, asento pysyy hallinnassa 1 sekunnin (tavallisesti 0,5 s).', r: 1, ic: 'clock', f: s => s.freeze = 1.0, max: 1 },
   { id: 'suo', n: 'Tuomarien suosikki', d: 'Jokainen tuomari antaa +1 pisteen.', hl: 1, r: 2, ic: 'star', f: s => s.style += 1, max: 2 },
   { id: 'tuu', n: 'Tuulensieppaaja', d: 'Vastatuuli kantaa 50 % enemmän, myötätuuli haittaa puolet vähemmän.', hl: 1, r: 2, ic: 'wind', f: s => s.windKeeper = true, max: 1 },
-  { id: 'kul', n: 'Kultainen kypärä', d: 'Kaikki pisteesi +6 %.', r: 2, ic: 'crown', max: 1, f: s => s.pts += .06, lock: 120 },
+  { id: 'kul', n: 'Kultainen kypärä', d: 'Kaikki pisteesi +4 %.', r: 2, ic: 'crown', max: 1, f: s => s.pts += .04, lock: 120 },
   { id: 'pel', n: 'Suojelusenkeli', d: 'Seuraava kaatuminen muuttuu horjahdukseksi.', r: 2, ic: 'shield', f: s => s.saves++, max: 3 },
   { id: 'vet', n: 'Ikuinen veteraani', d: 'Jokaisen kisan jälkeen kantovoima +1 % loppukauden ajan.', r: 2, ic: 'up', max: 1, f: s => s.veteran++, lock: 140 },
   { id: 'kot', n: 'Mäkikotkan siivet', d: 'Kantovoima +4 %.', r: 2, ic: 'wing', max: 1, f: s => s.lift += .04, lock: 180 },
@@ -719,7 +719,7 @@ const PERKS = [
   { id: 'koti', n: 'Kotiyleisö', d: '+0,5 kertoimeen Suomen kisoissa.', r: 1, ic: 'flag', max: 1, sc: (c, a) => { if (c.home) a.mult(.5); } },
   { id: 'yo', n: 'Yöhaukka', d: '+0,4 kertoimeen iltakisoissa.', hl: 1, r: 1, ic: 'moon', max: 1, sc: (c, a) => { if (c.night) a.mult(.4); } },
   { id: 'perf', n: 'Täydellisyys', d: '+0,5 kertoimeen, jos ponnistus on täydellinen.', hl: 1, r: 2, ic: 'eye', max: 1, sc: (c, a) => { if (c.perfect) a.mult(.5); } },
-  { id: 'lum', n: 'Lumipallo', d: 'Jokainen peräkkäinen telemark tuo +0,1 kertoimeen (enintään +0,6). Muu alastulo nollaa.', hl: 1, r: 2, ic: 'snowball', max: 1, sc: (c, a, run) => { if (c.tel) { run.telStreak = (run.telStreak || 0) + 1; a.mult(Math.min(.6, .1 * run.telStreak)); } else run.telStreak = 0; } },
+  { id: 'lum', n: 'Lumipallo', d: 'Jokainen peräkkäinen telemark tuo +0,1 kertoimeen (enintään +0,4). Muu alastulo nollaa.', hl: 1, r: 2, ic: 'snowball', max: 1, sc: (c, a, run) => { if (c.tel) { run.telStreak = (run.telStreak || 0) + 1; a.mult(Math.min(.4, .1 * run.telStreak)); } else run.telStreak = 0; } },
   { id: 'arvo', n: 'Arvokisaguru', d: '+0,6 kertoimeen MM-kisoissa ja olympialaisissa.', hl: 1, r: 2, ic: 'trophy', max: 1, sc: (c, a) => { if (c.big) a.mult(.6); } },
   { id: 'kasv', n: 'Kasvava itseluottamus', d: '+0,04 kertoimeen jokaisesta jo hypätystä kisasta.', hl: 1, r: 2, ic: 'up', max: 1, sc: (c, a, run) => a.mult(.04 * run.jumped) },
   { id: 'hsk', n: 'Mäen kuningas', d: '+1 kertoimeen HS:n yli, mutta tähdet puolittuvat, jos jäät alle K-pisteen.', hl: 1, r: 3, ic: 'crown', max: 1, sc: (c, a) => { if (c.dist >= c.HS) a.mult(1); else if (c.dist < c.K) a.half(); } },
@@ -729,12 +729,12 @@ const PERKS = [
   // challenges: make the season harder, but pay well when you succeed
   { id: 'neula', n: 'Neulansilmä', d: 'Ponnistusikkuna 30 % kapeampi, mutta täydellinen ponnistus tuo +0,9 kertoimeen.', hl: 1, r: 3, ic: 'target', max: 1, f: s => s.window *= .7, sc: (c, a) => { if (c.perfect) a.mult(.9); } },
   { id: 'lyijy', n: 'Lyijymonot', d: 'Vauhtia −1,5 %, mutta +45 ★ jokaiseen hyppyyn.', r: 3, ic: 'skull', max: 1, f: s => s.speed -= .015, sc: (c, a) => a.chips(45) },
-  { id: 'vaat', n: 'Vaativa valmentaja', d: '+0,6 kertoimeen joka hypystä, mutta tähtitavoitteet nousevat 20 %.', r: 3, ic: 'bell', max: 1, f: s => s.tm = (s.tm || 1) * 1.2, sc: (c, a) => a.mult(.6) },
+  { id: 'vaat', n: 'Vaativa valmentaja', d: '+0,5 kertoimeen joka hypystä, mutta tähtitavoitteet nousevat 20 %.', r: 3, ic: 'bell', max: 1, f: s => s.tm = (s.tm || 1) * 1.2, sc: (c, a) => a.mult(.5) },
   { id: 'velka', n: 'Velkakirja', d: 'Saat heti 130 mk, mutta tähtitavoitteet nousevat 10 % loppukaudeksi.', r: 3, ic: 'coin', max: 1, f: s => { s.money += 130; s.tm = (s.tm || 1) * 1.1; } },
   { id: 'pitka', n: 'Kaikki tai ei mitään', d: '+5 ★ jokaisesta metristä yli K-pisteen, −5 ★ jokaisesta metristä sen alle.', hl: 1, r: 3, ic: 'target', max: 1, sc: (c, a) => a.chips(Math.round(c.overK * 5)) },
-  { id: 'kymp', n: 'Voittajan ylpeys', d: '+0,7 kertoimeen joka hypystä, mutta jos jäät palkintopallilta, maksat 25 mk.', hl: 1, r: 3, ic: 'crown', max: 1, sc: (c, a) => a.mult(.7) },
+  { id: 'kymp', n: 'Voittajan ylpeys', d: '+0,5 kertoimeen joka hypystä, mutta jos jäät palkintopallilta, maksat 40 mk.', hl: 1, r: 3, ic: 'crown', max: 1, sc: (c, a) => a.mult(.5) },
   // luck
-  { id: 'noppa', n: 'Noppapeli', d: 'Jokaisessa hypyssä heität noppaa: kertoimeen tulee sattumalta jotain väliltä −0,3 ja +1,2.', hl: 1, r: 4, ic: 'quest', max: 1, sc: (c, a) => a.mult(Math.floor(Math.random() * 6) * .3 - .3) },
+  { id: 'noppa', n: 'Noppapeli', d: 'Jokaisessa hypyssä heität noppaa: kertoimeen tulee sattumalta jotain väliltä −0,4 ja +0,8.', hl: 1, r: 4, ic: 'quest', max: 1, sc: (c, a) => a.mult(Math.floor(Math.random() * 6) * .24 - .4) },
   { id: 'kolik', n: 'Kolikonheitto', d: 'Jokaisessa hypyssä heität kolikkoa: kruunasta saat +70 ★, klaavasta menetät 25 ★.', hl: 1, r: 4, ic: 'coin', max: 1, sc: (c, a) => a.chips(Math.random() < .5 ? 70 : -25) },
   { id: 'yllat', n: 'Yllätyspaketti', d: 'Saat heti kaksi satunnaista korttia. Mukana voi olla myös riskikortteja.', r: 4, ic: 'bag', max: 1, f: s => { const q = offer(drawCards(2, 0, ['yllat'])); q.forEach(addPerk); s.gift = q.map(p => p.id); } },
   { id: 'panti', n: 'Vedonlyöntikuponki', d: 'Jokaisen kisan jälkeen veto ratkeaa: joko voitat 60 mk tai häviät 25 mk, yhtä todennäköisesti.', hl: 1, r: 4, ic: 'quest', max: 1 },
@@ -786,11 +786,11 @@ const EVTS = [
     { n: 'Nukkumaan', d: 'Saat satunnaisen esineen.', ic: 'bed', f: () => 'Aamulla huoltomies palkitsee järkevän hyppääjän. ' + giveItem() }] }
 ];
 const SHOP = [
-  { id: 'ski', cat: 'gear', n: 'Sukset', d: 'Vauhtia +0,5 % per taso.', max: 5, cost: [45, 90, 150, 240, 360], f: (s, l) => s.speed += .005 * l },
-  { id: 'suit', cat: 'gear', n: 'Hyppypuku', d: 'Kantovoima +0,6 % per taso.', max: 5, cost: [60, 120, 195, 300, 450], f: (s, l) => s.lift += .006 * l },
+  { id: 'ski', cat: 'gear', n: 'Sukset', d: 'Vauhtia +0,7 % per taso.', max: 5, cost: [45, 90, 150, 240, 360], f: (s, l) => s.speed += .007 * l },
+  { id: 'suit', cat: 'gear', n: 'Hyppypuku', d: 'Kantovoima +0,8 % per taso.', max: 5, cost: [60, 120, 195, 300, 450], f: (s, l) => s.lift += .008 * l },
   { id: 'boot', cat: 'gear', n: 'Monot', d: 'Tasapaino 7 % vakaampi ja ponnistus +1 % per taso.', max: 5, cost: [45, 90, 150, 240, 360], f: (s, l) => { s.instab *= Math.pow(.93, l); s.power += .01 * l; } },
   { id: 'gym', n: 'Voimasali', d: 'Ponnistusvoima +3 % per taso.', max: 3, cost: [60, 135, 240], f: (s, l) => s.power += .03 * l },
-  { id: 'tun', n: 'Tuulitunneli', d: 'Kantovoima +0,8 % per taso.', max: 3, cost: [90, 180, 300], f: (s, l) => s.lift += .008 * l },
+  { id: 'tun', n: 'Tuulitunneli', d: 'Kantovoima +1 % per taso.', max: 3, cost: [90, 180, 300], f: (s, l) => s.lift += .01 * l },
   { id: 'bal', n: 'Tasapainolauta', d: 'Tasapaino horjuu 8 % hitaammin per taso.', max: 3, cost: [60, 120, 210], f: (s, l) => s.instab *= Math.pow(.92, l) },
   { id: 'tim', n: 'Ajoitusvalmentaja', d: 'Ponnistusikkuna +20 % per taso.', max: 2, cost: [75, 165], f: (s, l) => s.window *= 1 + .2 * l },
   { id: 'val', n: 'Valmentajan koulutus', d: 'Valmentaja löytää paremman tuuliraon ja heilauttaa lippua oikeaan aikaan.', max: 3, cost: [60, 135, 240], f: (s, l) => s.coach = l },
@@ -810,7 +810,9 @@ function newRun() {
   const year = meta.seasons + 1, plan = seasonPlan(year); COMPS = fromPlan(plan);
   run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], v: 3, year, plan, stake: Math.min(meta.stake || 0, meta.stakeMax || 0), rival: { n: RIVAL_N[Math.floor(Math.random() * RIVAL_N.length)], c: 'FIN', s: .8, l: 'skw' }, duel: [0, 0], ser: 's', xp: 0, lvl: 1, lvUp: 0, cnt: { tel: 0 }, hurt: 0, mvBad: false, cup: { s: {}, k: {}, w: {} }, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null, jumped: 0, money: 0, bag: [], fx: [], quests: [], seen: [], path: makePath(), L: 0, trail: [], cal: 0, node: null };
   if (run.stake >= 3) run.hearts = run.maxHearts = 2;
+  const v0 = { speed: run.speed, lift: run.lift, power: run.power };
   for (const it of SHOP) { const l = meta.lv[it.id] || 0; if (l) it.f(run, l); }
+  run.vk = { speed: run.speed - v0.speed, lift: run.lift - v0.lift, power: run.power - v0.power }; // training's share, outside the cards' ceiling
   const hid = HEROES[meta.hero] && open_(HEROES[meta.hero]) ? meta.hero : 'nuori', hero = HEROES[hid]; hero.f(run); run.hero = hero.n; run.heroId = hid; run.base = statsOf(run);
   for (const q in run.cup) { for (const r of fieldOf(q)) run.cup[q][r.n] = 0; run.cup[q][ME] = 0; }
   run.note = `Kausi ${year}${run.stake ? ` (panostaso ${run.stake}: ${STAKES[run.stake].n})` : ''} alkaa Suomen cupista. Cupin top 5 nostaa Kontinental cupiin, sen top 5 maailmancupiin. Kauden ${goalOf(year)}. Rivaalisi on ${run.rival.n}.`;
@@ -981,7 +983,7 @@ function showLevel(next) {
   const lv = hx().lvl - run.lvUp + 1, card = heroNext(run.heroId), opts = card ? [card] : [];
   $('lvTitle').textContent = `Taso ${lv}!`;
   const done = () => { run.lvUp--; saveMeta(); saveRun('cards'); if (run.lvUp > 0) showLevel(next); else next(); };
-  if (!opts.length) { meta.maine += 15; $('lvText').textContent = `${run.hero} nousi tasolle ${lv}. Kaikki kortit ovat jo auki, joten saat 15 mainetta.`; $('lvList').innerHTML = `<button class="opt" data-i="0">${pxIcon('star')}<span><b>+15 mainetta</b></span></button>`; $('lvList').querySelector('.opt').onclick = done; show('sLevel'); SND.soi('taso'); return; }
+  if (!opts.length) { meta.maine += 15; $('lvText').textContent = `${run.hero} nousi tasolle ${lv}. Kaikki kortit ovat jo auki, joten saat 15 mainetta.`; $('lvList').innerHTML = ''; $('lvFoot').hidden = false; $('bLevel').onclick = () => { $('lvFoot').hidden = true; done(); }; show('sLevel'); SND.soi('taso'); return; }
   const after = heroNext(run.heroId, 1);
   $('lvText').textContent = `${run.hero} nousi tasolle ${lv} ja avasi kortin, joka lisätään pysyvästi tämän hahmon korttipakkaan. Se voi tulla tarjolle kisojen välissä.${after ? ` Seuraavalla tasolla avautuu: ${after.n}.` : ' Kaikki tasokortit ovat nyt auki.'}`;
   $('lvList').innerHTML = cardHtml(card, 0); $('lvFoot').hidden = false;
@@ -1054,7 +1056,7 @@ function aiJump(r) {
   const j = eff(run.i), rust = 1.2 * Math.pow(Math.max(0, .97 - r.s), 2) * Math.max(0, 1 - j / 9); // the weaker half starts the season out of shape, so an ordinary jump still gets through the qualification
   // the field gets stronger during the season, more in the higher series and faster after the first six competitions, so the cards and levels
   // the player collects do not make the end of the season easier than its start
-  const form = j * .0045 + ({ s: 0, k: .011, w: .021 }[hill.def.ser] || 0) + .0035 * Math.max(0, j - 6) + (hill.def.ev && EVENTS[hill.def.ev].big ? .015 : 0) + .0026 * Math.max(0, Math.min(run.i, 22) - 4) + stakeAi(); // the last term keeps up with the cards a long career collects
+  const form = j * .0045 + ({ s: 0, k: .03, w: .06 }[hill.def.ser] || 0) + .0035 * Math.max(0, j - 6) + (hill.def.ev && EVENTS[hill.def.ev].big ? .015 : 0) + .0026 * Math.max(0, Math.min(run.i, 22) - 4) + stakeAi(); // the last term keeps up with the cards a long career collects
   if (Math.random() < .015) { const d = Math.round(hill.HS * rnd(.6, .85) * 2) / 2; return { d, pts: Math.max(0, Math.round((hill.base + (d - hill.K) * hill.mv + rnd(24, 33)) * 10) / 10), fell: true }; }
   let d = hill.HS * (0.538 + 0.37 * r.s + form - rust + gauss() * .028) + (hill.mod === 'head' ? hill.HS * .02 : hill.mod === 'tail' ? -hill.HS * .02 : 0);
   d = Math.round(Math.min(d, hill.HS * 1.08) * 2) / 2;
@@ -1128,8 +1130,18 @@ function newJump() {
   J = { stickY: 0, startT: 0, s: 3.2, v: 0, x: 0, y: 0, t: 0, q: -1, p: 0, n: 0, pAbs: 0, pN: 0, landT: null, landKind: null, wind: 0, pose: 'tuck', ang: 0, spin: 0, readyT: 12, light: 'red', okT: 0, lightT: 0, go: false, goT: 0, goAt: 0, res: null, outV: 0, extT: -1, freezeT: 0, finger: false, vOpen: 0, dist: 0 };
   parts = []; releaseStick(); pads.nudge = null; crowdWarm = 0;
   phase = 'ready';
-  setHint('Odota lähtölupaa');
+  gateFor();
+  setHint(hill.gate < 1 ? `Lähtöä laskettiin: +${String(hill.gateP).replace(".", ",")} p korvausta` : 'Odota lähtölupaa');
   const nl = needLine(); J.need = nl;
+}
+// Start gate: if a perfect jump in calm air would go over HS * 1.02, the jury lowers the gate for the player (less speed),
+// and the lost metres are paid back as points (80 %), as in real ski jumping. So training never carries the jumper into a crash.
+function gateFor() {
+  hill.gate = 1; hill.gateP = 0; const J0 = J; J = { q: 1 };
+  const mods = { lift: liftMul(), drag: run.drag, wind: 0, landing: 0 }, sm = speedMul(), pm = powerMul(), lim = hill.HS * 1.02;
+  const dist = g => simulate(hill, 1, () => 0, mods, sm * g, pm).d, d1 = dist(1);
+  if (d1 > lim) { let lo = .85, hi = 1; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (dist(m) > lim) hi = m; else lo = m; } hill.gate = lo; hill.gateP = Math.round((d1 - lim) * hill.mv * .8 * 10) / 10; }
+  J = J0;
 }
 const WIND_MAX = 2; // m/s: no permission to start above this
 function curWind(t) { let w = hill.windMean + hill.windVar * (Math.sin(t * .45 + hill.K) * .6 + Math.sin(t * 1.13 + 2) * .4); if (phase !== 'ready') w = clamp(w, -WIND_MAX - .4, WIND_MAX + .4); return fx('takki') ? Math.abs(w) : w; }
@@ -1137,8 +1149,12 @@ function effWind(w) { let e = w * (hill.flying ? .35 : 1); if (run.windKeeper) e
 // Bonuses pile up with diminishing returns, so gear and cards cannot double the length of a jump. Half of the effect on the flying hill.
 const gain = (x, max) => x <= 0 ? x : max * (1 - Math.exp(-x / max)) * (hill.flying ? .5 : 1);
 const merit = () => J && J.q >= 0 ? .25 + .75 * J.q : 1; // a failed takeoff gets only a quarter of the power and lift bonuses
-const powerMul = () => 1 + gain(run.power - 1, .2) * merit(), liftMul = () => 1 + gain(run.lift + run.vetLift - 1, .09) * merit();
-function speedMul() { return (1 + gain(run.speed - 1, .05)) * (fx('voide') ? 1.02 : 1) * (hill.mod === 'ice' ? 1.025 : hill.mod === 'snow' ? .98 : 1); }
+// Training (Valmennuskeskus, run.vk) comes first; cards fill the room above it, but alone they reach only a lower ceiling (cardCap).
+// Together they stop at the old ceiling (allCap), so full training does not carry the jumper over the hill.
+const gain0 = (x, max) => x <= 0 ? x : max * (1 - Math.exp(-x / max));
+const mix = (tot, k, cardCap, allCap) => { const vk = (run.vk || {})[k] || 0; return (vk + gain0(tot - vk, Math.max(.002, Math.min(cardCap, allCap - vk)))) * (hill.flying ? .5 : 1); };
+const powerMul = () => 1 + mix(run.power - 1, 'power', .07, .22) * merit(), liftMul = () => 1 + mix(run.lift + run.vetLift - 1, 'lift', .03, .1) * merit();
+function speedMul() { return (hill.gate || 1) * (1 + mix(run.speed - 1, 'speed', .012, .055)) * (fx('voide') ? 1.02 : 1) * (hill.mod === 'ice' ? 1.025 : hill.mod === 'snow' ? .98 : 1); }
 function inrunPos(s) {
   const i = clamp(s / .5, 0, hill.ix.length - 1.001), k = Math.floor(i), f = i - k;
   return { x: lerp(hill.ix[k], hill.ix[k + 1], f), y: lerp(hill.iy[k], hill.iy[k + 1], f), ang: Math.atan2(hill.iy[k + 1] - hill.iy[k], hill.ix[k + 1] - hill.ix[k]) };
@@ -1353,7 +1369,7 @@ function judge() {
   const sorted = [...judges].sort((a, b) => a - b);
   const style = sorted[1] + sorted[2] + sorted[3];
   const lo = judges.indexOf(sorted[0]); let hi = judges.lastIndexOf(sorted[4]); if (hi === lo) hi = judges.indexOf(sorted[4], lo + 1);
-  const dp = Math.max(0, hill.base + (J.dist - hill.K) * hill.mv);
+  const dp = Math.max(0, hill.base + (J.dist - hill.K) * hill.mv) + (hill.gateP || 0); // gate compensation
   const points = Math.round((dp + style) * run.pts * 10) / 10;
   return { crashed: false, judges, lo, hi, style, dp, points };
 }
@@ -2529,7 +2545,7 @@ function compResults() {
   run.quests = [];
   const bill = (n, v) => { v = v < 0 ? -Math.min(run.money, -v) : v; run.money += v; news += `<br><span style="color:${v > 0 ? '#5ee08a' : '#ff6b6b'}">${esc(n)}: ${v > 0 ? '+' : '−'}${Math.abs(v)} mk</span>`; };
   if (owned('panti')) bill(perkOf('panti').n, Math.random() < .5 ? 60 : -25);
-  if (owned('kymp') && !(pos > 0 && pos <= 3)) bill(perkOf('kymp').n, -25);
+  if (owned('kymp') && !(pos > 0 && pos <= 3)) bill(perkOf('kymp').n, -40);
   if (!hit) { comp.heartLost = true; run.hurt = (run.hurt || 0) + 1; run.hearts -= run.doubleCrash ? 2 : 1; comp.lossWhy = `tähtiä ${comp.stars} / ${comp.target}`; }
   $('cKick').textContent = `${hill.def.city} · ${hill.def.land}${evLabel(hill.def) ? ' · ' + evLabel(hill.def) : ''}`;
   $('cTitle').textContent = teams ? (pos <= 3 ? `Suomi ${pos}. – mitali!` : `Suomi ${pos}.`) : pos === 1 ? 'Voitto!' : pos > 0 && pos <= 3 ? `${pos}. sija: palkintopallilla!` : pos > 0 ? `${pos}. sija` : 'Ulos kisasta';

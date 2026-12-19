@@ -9,6 +9,10 @@
 # --ponnistus = metriä ennen nokkaa, jolloin botti ponnistaa; --hajonta = ihmismäinen virhe siihen (m, keskihajonta).
 # Valmennuskeskuksen kehitys alkaa joka kaudella alusta (uusi selainprofiili), ellei anneta --kehitys-lukua (mainetta käytettäväksi).
 import argparse, asyncio, pathlib, statistics, sys, time
+import json
+# card values from the card analysis (points + stars / 12 per competition); hearts are worth more than the analysis shows
+SCORE = json.loads((pathlib.Path(__file__).parent / 'korttiarvot.json').read_text(encoding='utf8'))
+PEN = {'Lasikanuuna': -40, 'Pyhä uhkapeli': -15, 'Velkakirja': -5, 'Vaativa valmentaja': -12, 'Neulansilmä': -8}
 from playwright.async_api import async_playwright
 
 PAGE = pathlib.Path(__file__).resolve().parent.parent.joinpath('index.html').as_uri() + '?debug'
@@ -22,16 +26,19 @@ async def season(br, k, a, out):
     shot = lambda name: pg.screenshot(path=f'k{k + 1}_{name}.png') if a.kuvat else asyncio.sleep(0)
     E = lambda code: pg.evaluate('c => __eval(c)', code)
     await pg.goto(PAGE); await pg.wait_for_timeout(200)
-    await E(f"__fast({a.nopeus}); __auto({a.ponnistus}, {a.hajonta}); SND.musiikki = () => {{}}; 1")
+    await E(f"__fast({a.nopeus}); __auto({a.ponnistus}, {a.hajonta}, {a.ohjaus}); SND.musiikki = () => {{}}; 1")
+    # --taso 0..1: osuus Valmennuskeskuksen tasoista ja hahmon tasokorteista (0 = ei mitään, 1 = kaikki ostettu)
+    if a.taso: await E(f"for (const it of SHOP) meta.lv[it.id] = Math.round(it.max * {a.taso}); const n = Math.round(PERKS.filter(p => p.hl).length * {a.taso}); meta.hu = {{ nuori: heroDeck('nuori').slice(0, n).map(p => p.id) }}; meta.hx = {{ nuori: {{ xp: 0, lvl: n + 1 }} }}; saveMeta(); 1")
     if a.kehitys: await E(f"meta.maine = {a.kehitys}; saveMeta(); 1")
     await pg.click('#bStart')
     try:
         for step in range(a.askeleet):
             on = await pg.evaluate("(document.querySelector('.scr.on') || {}).id || ''")
+            res.setdefault('ons', []).append(on)
             if on == '':  # hyppy käynnissä: autopilotti hoitaa
                 await pg.wait_for_function("document.querySelector('.scr.on')", timeout=120000); continue
             if on == 'sEnd':
-                await shot('end'); res['end'] = (await pg.inner_text('#eKick')) + ' · ' + (await pg.inner_text('#eTitle')); break
+                await shot('end'); res['end'] = (await pg.inner_text('#eKick')) + ' · ' + (await pg.inner_text('#eTitle')) + f" · mainetta {await E('meta.maine')}"; break
             if on in ('sIntro', 'sResult'):
                 bag = pg.locator(('#iBag' if on == 'sIntro' else '#rBag') + ' [data-k]:not([disabled])')
                 if await bag.count() and await E("comp.round !== 'qual'"): await bag.first.click()
@@ -52,7 +59,10 @@ async def season(br, k, a, out):
                 if (await pg.inner_text('#kCards')).startswith('Heikennys'):
                     k = await pg.evaluate("(()=>{const o=['Sakko','Varkaus','Polvivaiva','Tiukat tuomarit','Huono päivä','Hermostus'],n=[...document.querySelectorAll('#cList .card h3, #cList .card b')].map(e=>e.textContent);for(const w of o){const i=n.findIndex(x=>x.includes(w));if(i>=0)return i}return 0})()")
                     await pg.click(f'#cList .card >> nth={k}')
-                else: await pg.click('#cList .card')
+                else:  # bonus card: the best one by the card analysis (tools/korttiarvot.json), like a sensible player
+                    names = await pg.evaluate("[...document.querySelectorAll('#cList .card')].map(c => (c.querySelector('h3, b') || c).textContent.trim())")
+                    best = max(range(len(names)), key=lambda i: SCORE.get(names[i], 0) + PEN.get(names[i], 0))
+                    await pg.click(f'#cList .card >> nth={best}')
             elif on == 'sMap':
                 opts = pg.locator('#mOpts .opt'); n = await opts.count()
                 if n:
@@ -73,6 +83,7 @@ async def season(br, k, a, out):
             await pg.wait_for_timeout(30)
     except Exception as ex:
         res['end'] = 'VIRHE: ' + str(ex).split('\n')[0][:200]; await shot('virhe')
+    if res['end'] is None: res['end'] = 'askeleet loppuivat, viimeiset näkymät: ' + ' '.join(res.get('ons', [])[-8:])
     print(tag, 'LOPPU', res['end'], ('VIRHEET: ' + ' | '.join(errs)) if errs else '', flush=True)
     out.append(res); await ctx.close()
 
@@ -84,6 +95,8 @@ async def main():
     ap.add_argument('--ponnistus', type=float, default=2.2)
     ap.add_argument('--hajonta', type=float, default=0.0)
     ap.add_argument('--kehitys', type=int, default=0)
+    ap.add_argument('--taso', type=float, default=0, help='kehitystaso 0..1 (Valmennuskeskus ja tasokortit)')
+    ap.add_argument('--ohjaus', type=float, default=.1, help='asennon korjausväli sekunteina (0,25 = ihmismäisempi)')
     ap.add_argument('--askeleet', type=int, default=3000)
     ap.add_argument('--nakyva', action='store_true'); ap.add_argument('--kuvat', action='store_true')
     a = ap.parse_args(); total = a.kaudet or a.rinn; t0 = time.time(); out = []

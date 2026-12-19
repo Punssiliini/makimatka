@@ -168,7 +168,7 @@
     }
     const hd = add(sho, pose === 'fly' ? dir(-.82 - .1, S.hr * 1.3) : [1.5, -S.hr * 1.15]);
     // skis: far one first, a little darker; in flight they open into a V
-    const far = pose === 'fly' ? [[-20, -1.2], [30, -9]] : [[-23, -1], [30, -1]], sr = .75 / Math.max(.5, sc) ** .2;
+    const far = pose === 'fly' ? [[-20, -1.2], [30, -9]] : [[-23, -1], [30, -1]], sr = Math.max(.75 / Math.max(.5, sc) ** .2, .55 / sc);
     C(far[0], far[1], sr, sr, ski, -.3); C(far[1], [far[1][0] + 3, far[1][1] - 2.5], sr, sr, ski, -.3);
     C([-24, 0], [30, 0], sr, sr, ski); C([30, 0], [33, -2.6], sr, sr, ski);
     C(a2, k2, S.lr * .85, S.lr, suit, -.15); C(k2, hip, S.lr, S.lr * 1.05, suit, -.15); C([a2[0] - 1.5, a2[1] + .6], [a2[0] + 2.5, a2[1] + .6], S.lr * .8, S.lr * .8, RP.black, -.1);
@@ -206,6 +206,8 @@
     R(g, o.tx - 12, o.ty - 12, 14, 12, wood ? '#8a3a2a' : '#c8d0dc'); R(g, o.tx - 14, o.ty - 14, 18, 3, wood ? '#4a2a1a' : '#5a6a8a'); R(g, o.tx - 9, o.ty - 8, 4, 4, ST.stars ? '#ffe9a0' : '#9acaff');
     if (!wood) { R(g, o.tx - 10, o.ty, 2, groundY(o, o.tx) - o.ty, beam); R(g, o.tx - 2, o.ty, 2, groundY(o, o.tx) - o.ty, beam); for (let y = o.ty + 4; y < groundY(o, o.tx); y += 8) pline(g, o.tx - 10, y, o.tx - 1, y + 8, beamL); }
   }
+  // snow under the mountains, so that nothing behind the hill is left empty
+  function snowBase(g, y0) { for (let y = y0; y < H; y++) for (let x = 0; x < W; x++) P(g, x, y, pick(ST.snow, .6 + (vn(x * .04, y * .1, 13) - .5) * .3, x, y)); }
   function floodMast(g, x, y0, top, on) { R(g, x, top, 2, y0 - top, '#2a3050'); R(g, x - 7, top - 4, 16, 6, '#3a4470'); for (let i = 0; i < 4; i++) R(g, x - 5 + i * 4, top - 2, 2, 2, on ? '#fffbe0' : '#8a94a8'); }
   function beams(g, list) { light(g, (x, y) => { let v = 0; for (const [mx, my, dx] of list) { if (y < my) continue; const cx = mx + (y - my) * dx, wdt = 3 + (y - my) * .3; v = Math.max(v, 1 - Math.abs(x - cx) / wdt); } return v * .55; }, '#a8c8ff'); }
 
@@ -240,7 +242,7 @@
     const T = TIER[d.laji] || TIER.big; ST = SAA[d.saa] || SAA.paiva; const ol = d.laji === 'ol', top = d.top.slice(0, 3), kind = d.palkinto || 'medal', night = !!ST.stars || d.saa === 'ilta';
     const gy = 160, cx = 150, bw = 30, X = [cx, cx - bw, cx + bw], H3 = T.pod, baseY = r => gy - H3[r], hy = 173, seed = 11 + (d.siemen || 0);
     // background: sky, mountains, forest, the ski jump, grandstand and floodlights
-    const [bg, b] = mk(W, H); sky(b, W, 120); landscape(b, W, d.maisema, 104, seed); forestBand(b, W, 114, 34, seed + 2, 9, 18, .35);
+    const [bg, b] = mk(W, H); sky(b, W, 120); landscape(b, W, d.maisema, 104, seed); snowBase(b, 104); forestBand(b, W, 114, 34, seed + 2, 9, 18, .35);
     jumpHill(b, T.hill, seed);
     for (let y = T.hill.by; y < H; y++) for (let x = 0; x < W; x++) P(b, x, y, pick(ST.snow, .66 + (vn(x * .03, y * .08, seed) - .5) * .4 + (y - 122) / 54 * .2, x, y));
     if (T.stand) { const x0 = 228, n = T.stand; for (let j = 0; j < n; j++) { const y = 122 - j * 5, xs = x0 + j * 3; R(b, xs, y - 5, W - xs, 5, j % 2 ? '#3a4460' : '#465274'); R(b, xs, y - 1, W - xs, 1, '#8a94b0'); } R(b, x0 - 2, 122 - n * 5 - 3, W - x0 + 2, 3, '#2a3048'); }
@@ -308,26 +310,27 @@
     const to = d.kohde; ST = SAA[to === 'k' ? 'paiva' : to === 'w' ? 'lumisade' : 'ilta'];
     const nimi = (d.nimi || 'Nuori lupaus').toUpperCase(), suit = ['blue', 'white'];
     const o = { tx: -40, ty: -30, kx: 26, ky: 50, bx: 236, by: 128, gd: 20, st: 'steel' };
-    const [bg, b] = mk(W, H); sky(b, W, 118); landscape(b, W, to === 'w' ? 'alpit' : 'tunturi', 100, 41); forestBand(b, W, 112, 30, 9, 9, 18, .35); jumpHill(b, o, 5);
+    const [bg, b] = mk(W, H); sky(b, W, 118); landscape(b, W, to === 'w' ? 'alpit' : 'tunturi', 100, 41); snowBase(b, 100); forestBand(b, W, 112, 30, 9, 9, 18, .35); jumpHill(b, o, 5);
     for (let y = o.by; y < H; y++) for (let x = 0; x < W; x++) P(b, x, y, pick(ST.snow, .66 + (vn(x * .03, y * .08, 7) - .5) * .4, x, y));
     adBoards(b, 134, ['MÄKIMATKA', d.kisa || 'SUOMEN CUP', 'HOPPAA!']);
     // spectators seen from behind in the stands below us
     const backs = Array.from({ length: 16 }, (_, i) => { const r = rng(i + 70); return { x: 8 + i * 20 + (r() - .5) * 8, y: 160 + r() * 10, c: COATS[(r() * COATS.length) | 0], h: HATS[(r() * HATS.length) | 0], hair: HAIRS[(r() * HAIRS.length) | 0], ph: r() * 6, sp: 4 + r() * 3 }; });
     const back = (g, p, t, cheer) => { const up = cheer && Math.sin(t * p.sp + p.ph) > -.2, y = p.y - (cheer && Math.sin(t * p.sp * 2 + p.ph) > 0 ? 1 : 0); caps(g, p.x - 7, y + 12, p.x + 7, y + 12, 7, 7, RP[p.c]); if (up) { caps(g, p.x - 7, y + 6, p.x - 10, y - 8, 2, 2, RP[p.c]); caps(g, p.x + 7, y + 6, p.x + 10, y - 8, 2, 2, RP[p.c]); sphere(g, p.x - 10, y - 9, 2, RP.skin); sphere(g, p.x + 10, y - 9, 2, RP.skin); } sphere(g, p.x, y, 5, p.h === 'none' ? RP[p.hair] : RP[p.h]); if (p.h !== 'none') sphere(g, p.x, y - 5, 1.4, RP.white); };
     // the jump: flight from the take-off down to the landing, then gliding out and waving
-    const T0 = .4, T1 = 2.9, path = u => { const x = o.kx + 4 + (o.kx + (o.bx - o.kx) * .74 - o.kx - 4) * u, hgt = 26 * Math.pow(Math.sin(Math.PI * Math.min(1, u * .98 + .02)), .7) * (1 - u * .15); return [x, hillY(o, x) - hgt - 2]; };
+    const JS = .27; // size of the jumper: far away, smaller than the trees behind the hill
+    const T0 = .4, T1 = 2.9, path = u => { const x = o.kx + 4 + (o.kx + (o.bx - o.kx) * .74 - o.kx - 4) * u, hgt = 18 * Math.pow(Math.sin(Math.PI * Math.min(1, u * .98 + .02)), .7) * (1 - u * .15); return [x, hillY(o, x) - hgt - 2]; };
     const xLand = path(1)[0], fly = {}, ang = x => Math.atan2(hillY(o, x + 2) - hillY(o, x - 2), 4);
-    const flyAt = u => { const [x, y] = path(u), [x2, y2] = path(Math.min(1, u + .02)), a = Math.atan2(y2 - y, x2 - x) - .12, k = Math.round(a * 20); return fly[k] || (fly[k] = skier({ pose: 'fly', ang: k / 20, suit: suit[0], acc: suit[1], sc: .72 })); };
-    const tel = {}, telAt = (p, x) => { const k = p + Math.round(ang(x) * 20); return tel[k] || (tel[k] = skier({ pose: p, ang: Math.round(ang(x) * 20) / 20, suit: suit[0], acc: suit[1], sc: .72 })); };
+    const flyAt = u => { const [x, y] = path(u), [x2, y2] = path(Math.min(1, u + .02)), a = Math.atan2(y2 - y, x2 - x) - .12, k = Math.round(a * 20); return fly[k] || (fly[k] = skier({ pose: 'fly', ang: k / 20, suit: suit[0], acc: suit[1], sc: JS })); };
+    const tel = {}, telAt = (p, x) => { const k = p + Math.round(ang(x) * 20); return tel[k] || (tel[k] = skier({ pose: p, ang: Math.round(ang(x) * 20) / 20, suit: suit[0], acc: suit[1], sc: JS })); };
     const slide = t => { const u = sm((t - T1) / 2.2); return lerp(xLand, 292, u); };
     const draw = (g, t) => {
       g.drawImage(bg, 0, 0); const landed = t >= T1;
-      if (t >= T0 && !landed) { const u = (t - T0) / (T1 - T0), [x, y] = path(u); putS(g, flyAt(u), x, y); for (let i = 1; i < 5; i++) { const [px, py] = path(Math.max(0, u - i * .04)); P(g, px - 8, py - 3, '#ffffff'); } }
-      if (landed) { const x = slide(t), y = hillY(o, x) - 1, p = t < T1 + .9 ? 'tel' : t > T1 + 1.8 ? 'wave' : 'glide'; putS(g, telAt(p, x), x, y); if (t < T1 + 1) for (let i = 0; i < 12; i++) { const q = (t - T1) * 1.2, r2 = hs(i, 3); P(g, x - 12 - q * 16 * r2, y - 2 - Math.sin(r2 * 3) * 6 * q + q * q * 6, '#ffffff'); } }
+      if (t >= T0 && !landed) { const u = (t - T0) / (T1 - T0), [x, y] = path(u); putS(g, flyAt(u), x, y); for (let i = 1; i < 5; i++) { const [px, py] = path(Math.max(0, u - i * .04)); P(g, px - 4, py - 2, '#ffffff'); } }
+      if (landed) { const x = slide(t), y = hillY(o, x) - 1, p = t < T1 + .9 ? 'tel' : t > T1 + 1.8 ? 'wave' : 'glide'; putS(g, telAt(p, x), x, y); if (t < T1 + 1) for (let i = 0; i < 12; i++) { const q = (t - T1) * 1.2, r2 = hs(i, 3); P(g, x - 5 - q * 9 * r2, y - 1 - Math.sin(r2 * 3) * 4 * q + q * q * 4, '#ffffff'); } }
       for (const p of backs) back(g, p, t, landed);
     };
     // the photo for the paper: the same jump mid-flight, black and white
-    const [ph, PH] = mk(W, H); draw(PH, T0 + (T1 - T0) * .45); const [x0, y0] = path(.45), photo = (() => { const w = 96, h = 60, [c, q] = mk(w, h), src = PH.getImageData(Math.round(x0 - w * .45), Math.round(y0 - h * .55), w, h).data; const ink = ['#1a1a1a', '#5a5a56', '#9a9890', '#d8d4c8']; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, l = (src[i] * .3 + src[i + 1] * .59 + src[i + 2] * .11) / 255; P(q, x, y, ink[Math.max(0, Math.min(3, Math.floor(l * 3.2 + bay(x, y) - .3)))]); } return c; })();
+    const [ph, PH] = mk(W, H); draw(PH, T0 + (T1 - T0) * .45); const [x0, y0] = path(.45), photo = (() => { const w = 96, h = 60, [c, q] = mk(w, h), cw = w / 2, chh = h / 2, sd = PH.getImageData(Math.round(x0 - cw * .5), Math.round(y0 - chh * .55), cw, chh).data, src = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, j = ((y >> 1) * cw + (x >> 1)) * 4; for (let k = 0; k < 4; k++) src[i + k] = sd[j + k]; } const ink = ['#1a1a1a', '#5a5a56', '#9a9890', '#d8d4c8']; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, l = (src[i] * .3 + src[i + 1] * .59 + src[i + 2] * .11) / 255; P(q, x, y, ink[Math.max(0, Math.min(3, Math.floor(l * 3.2 + bay(x, y) - .3)))]); } return c; })();
     // the newspaper page
     const paper = (() => { const w = 232, h = 150, [c, q] = mk(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) P(q, x, y, vn(x * .2, y * .2, 3) > .72 ? '#e2dac4' : '#eee8d6'); R(q, 0, 0, w, 1, '#c8bea4'); R(q, 0, h - 1, w, 1, '#a89e84'); R(q, w - 1, 0, 1, h, '#a89e84');
       Tx(q, 'MÄKISANOMAT', w / 2, 6, 2, '#141414', null, 'c'); R(q, 8, 23, w - 16, 1, '#141414'); Tx(q, `KAUSI ${d.kausi || 1} · URHEILU · 2 MK`, w / 2, 26, 1, '#4a4a46', null, 'c'); R(q, 8, 35, w - 16, 1, '#141414');

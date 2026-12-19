@@ -45,7 +45,7 @@ async def season(br, k, a, out):
             elif on == 'sCere': await shot('cere'); await pg.click('#bCere')
             elif on == 'sTrip': await pg.click('#bTrip')
             elif on == 'sGift': await pg.click('#bGift')
-            elif on == 'sLevel': await pg.click('#lvList .opt')
+            elif on == 'sLevel': await pg.click('#lvList .opt, #lvList .card >> nth=0')
             elif on == 'sCards': await pg.click('#cList .card')
             elif on == 'sMap':
                 opts = pg.locator('#mOpts .opt'); n = await opts.count()
@@ -89,8 +89,8 @@ async def main():
             while q: await season(br, q.pop(0), a, out)
         await asyncio.gather(*[worker() for _ in range(min(a.rinn, total))])
         await br.close()
-    full = sum(1 for r in out if r['end'] and 'loppuun' in r['end'])
-    print(f'\n== {total} kautta, {time.time() - t0:.0f} s. Loppuun asti: {full}/{total}. Virheitä: {sum(len(r["errs"]) for r in out)}')
+    full = sum(1 for r in out if r['end'] and 'olympialaisiin' in r['end'])
+    print(f'\n== {total} kautta, {time.time() - t0:.0f} s. Olympialaisiin asti: {full}/{total}. Virheitä: {sum(len(r["errs"]) for r in out)}')
     for s, n in (('s', 'Suomen cup'), ('k', 'Kontinental cup'), ('w', 'Maailmancup')):
         c = [r for x in out for r in x['comps'] if r[1] == s]
         if c: print(f'   {n:<16} {len(c):>3} kisaa, sijan mediaani {statistics.median(r[2] or 99 for r in c):>4}, tavoitteeseen {sum(r[3] >= r[4] for r in c) / len(c):.0%}, pisteet / 5. sija {statistics.median(r[7] for r in c)} %')

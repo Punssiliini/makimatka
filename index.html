@@ -149,8 +149,8 @@ h2{text-shadow:3px 3px 0 #061226}
   <div id="tStake"></div>
   <div class="chips snd"><button class="chip" data-snd="musiikki"></button><button class="chip" data-snd="tehosteet"></button></div>
   <details class="help" id="tHelp"><summary>Näin pelaat</summary><div>
-  <p class="muted">Kausi alkaa Suomen cupista, jatkuu Kontinental cupissa ja nousee maailmancupiin. Taso kovenee sarja sarjalta ja kauden mittaan. Maailmancupissa hypätään Mäkiviikko ja vuoden arvokisat: vuorovuosin hiihdon ja lentomäen MM-kisat, ja joka neljäs kausi lisäksi olympialaiset. Kausi päättyy maailmancupin finaaliin lentomäessä. Kisapaikat arvotaan joka kaudelle. Jokaisessa kisassa on tähtitavoite: tähdet = (pisteet + bonukset) × kerroin (korttien kertoimet lasketaan yhteen), ja lisäksi saat tähtiä sijoituksesta (voitosta eniten). Tavoitteet kasvavat kisa kisalta, joten tarvitset kortteja, joiden kertoimet kasautuvat. Jos tavoite jää saavuttamatta, menetät sydämen. Sydämiä on kolme.</p>
-  <p class="muted">Jokaisella kaudella on rivaali, joka kehittyy kauden mittaan, ja lehdistö kysyy välillä tavoitettasi: lupaus tuo lisää tähtiä, mutta pettäminen maksaa. Kun hyppäät kauden loppuun, avautuu kovempi panostaso. Hypyistä ja sijoituksista kertyy kokemusta. Jokaisella tasolla valitset pienen palkinnon, joka tulee voimaan heti. Haasteet avaavat Valmennuskeskukseen uusia hahmoja, pukuja ja kortteja.</p>
+  <p class="muted">Kausi on ura neljässä vaiheessa. Suomen cupissa on kuusi kisaa, ja viimeisenä ovat Suomen mestaruuskisat tuplapisteillä. Jos olet cupissa viiden parhaan joukossa, nouset Kontinental cupiin (kuusi kisaa). Sen top 5 nostaa maailmancupiin, jossa on 15 kisaa: Mäkiviikko, MM-kisat puolivälissä ja finaali lentomäessä. Jos olet maailmancupissa kymmenen parhaan joukossa tai MM-kisoissa kuuden parhaan joukossa, pääset lopuksi olympialaisiin. Taso kovenee koko ajan. Kisapaikat arvotaan joka kaudelle. Jokaisessa kisassa on tähtitavoite: tähdet = (pisteet + bonukset) × kerroin (korttien kertoimet lasketaan yhteen), ja lisäksi saat tähtiä sijoituksesta (voitosta eniten). Tavoitteet kasvavat kisa kisalta, joten tarvitset kortteja, joiden kertoimet kasautuvat. Jos tavoite jää saavuttamatta, menetät sydämen. Sydämiä on kolme.</p>
+  <p class="muted">Jokaisella kaudella on rivaali, joka kehittyy kauden mittaan, ja lehdistö kysyy välillä tavoitettasi: lupaus tuo lisää tähtiä, mutta pettäminen maksaa. Kun hyppäät kauden loppuun, avautuu kovempi panostaso. Hypyistä ja sijoituksista kertyy hahmollesi kokemusta, joka säilyy kaudesta toiseen. Jokaisella tasolla valitset uuden kortin, joka lisätään sen hahmon korttipakkaan: se voi tulla tarjolle kisojen välissä. Haasteet avaavat Valmennuskeskukseen uusia hahmoja, pukuja ja kortteja.</p>
   <p class="muted">Kisojen välissä valitset reitin: voit hypätä lisäkisan, käydä kaupassa tai harjoitusleirillä, levätä tai katsoa, mitä matkalla tapahtuu. Palkintorahoilla (mk) ostat kortteja ja reppuun kertakäyttöisiä esineitä. Esineet otat käyttöön itse ennen hyppyä. Kauden lopussa jokaisesta säästetystä 20 markasta tulee yksi maine.</p>
   <ul class="steps">
     <li><b>1</b><span>Odota <strong>vihreää valoa</strong> ja valmentajan lippua. <strong>Napauta</strong>, kun tuuli on hyvä, niin lähdet liikkeelle. Jos tuulee yli 2 m/s, lupaa pitää odottaa.</span></li>
@@ -512,7 +512,7 @@ const f1 = v => v.toFixed(1);
 // ---------- Season content ----------
 // g = genitive. cup: a series with cup points of its own; len without cup: a tour decided by the points of the jumps; big: a championship
 const EVENTS = {
-  sc: { n: 'Suomen cup', g: 'Suomen cupin', len: 3, cup: true }, kc: { n: 'Kontinental cup', g: 'Kontinental cupin', len: 3, cup: true }, mv: { n: 'Mäkiviikko', g: 'Mäkiviikon', len: 4 },
+  sc: { n: 'Suomen cup', g: 'Suomen cupin', len: 6, cup: true, fn: 'Suomen mestaruuskisat' }, kc: { n: 'Kontinental cup', g: 'Kontinental cupin', len: 6, cup: true, fn: 'Kontinental cupin finaali' }, mv: { n: 'Mäkiviikko', g: 'Mäkiviikon', len: 4 },
   mm: { n: 'Hiihdon MM-kisat', big: true }, lm: { n: 'Lentomäen MM-kisat', big: true }, ol: { n: 'Olympialaiset', big: true }, fin: { n: 'Maailmancupin finaali' }
 };
 const SERIES = { s: { n: 'Suomen cup', g: 'Suomen cupin' }, k: { n: 'Kontinental cup', g: 'Kontinental cupin', to: 'Kontinental cupiin' }, w: { n: 'Maailmancup', g: 'Maailmancupin', to: 'maailmancupiin' } };
@@ -544,14 +544,15 @@ const HILLS = [
   { city: 'Paha Mitterndorf', hill: 'Kulmin kurvi (lentomäki)', c: 'AUT', land: 'Itävalta', K: 200, HS: 235, sky: 'clear', g: 'a', mx: 160, my: 91, ramp: 'ground' },
   { city: 'Viisla', hill: 'Malinkan mäki', c: 'POL', land: 'Puola', K: 120, HS: 134, sky: 'dawn', g: 'a', mx: 238, my: 46, ramp: 'steel' },
   { city: 'Sankt Moritsi', hill: 'Olympiaschanze Ylämaa', c: 'SUI', land: 'Sveitsi', K: 105, HS: 120, sky: 'clear', g: 'a', mx: 81, my: 125, ramp: 'wood' },
-  { city: 'Hakupaa', hill: 'Hakuban hyppyri', c: 'JPN', land: 'Japani', K: 120, HS: 131, sky: 'clear', g: 'j', mx: 151, my: 108, ramp: 'modern' }
+  { city: 'Hakupaa', hill: 'Hakuban hyppyri', c: 'JPN', land: 'Japani', K: 120, HS: 131, sky: 'clear', g: 'j', mx: 151, my: 108, ramp: 'modern' },
+  { city: 'Jyväskylmä', hill: 'Laajavuoren lautanen', c: 'FIN', land: 'Suomi', K: 90, HS: 100, sky: 'dusk', g: 'p', mx: 192, my: 97, ramp: 'steel' },
+  { city: 'Vuokattava', hill: 'Hiidenportin hyppyri', c: 'FIN', land: 'Suomi', K: 100, HS: 112, sky: 'clear', g: 'p', mx: 210, my: 76, ramp: 'wood' }
 ];
-// A season climbs from the Suomen cup through the Kontinental cup to the World Cup. The venues are drawn for every season (seeded, so a saved
-// season can be rebuilt). Order: Suomen cup 3, Kontinental cup 3, World Cup 2 (one optional), Mäkiviikko 4, World Cup 1, the championships of the year
-// (ski championships in odd seasons, ski flying championships in even ones), World Cup 1 (optional), the Olympics every fourth season,
-// and the World Cup final on a ski flying hill every season. The ceremonies come at different times, not all at the end.
+// A season is a career in four stages, always the same shape: Suomen cup 6 → Kontinental cup 6 → World Cup 15 (Mäkiviikko and the world
+// championships in the middle, the final on a ski flying hill) → the Olympics. Moving up needs a top 5 in the cup, the Olympics a top 10 in the
+// World Cup or a top 6 in the championships. Only the venues are drawn (seeded, so a saved season can be rebuilt).
 const POOL = {
-  s: ['Kuusamaa', 'Kuoppio', 'Hollola', 'Rovaniemmi'],
+  s: ['Kuusamaa', 'Kuoppio', 'Hollola', 'Rovaniemmi', 'Jyväskylmä', 'Vuokattava'],
   k: ['Lillehamari', 'Faaluni', 'Örnsköldsviikki', 'Otepäätä', 'Trontheimi', 'Liperetsi', 'Kilinkenthal', 'Viisla', 'Titityy-Neustadt', 'Villinki', 'Sankt Moritsi', 'Enkelinperä'],
   w: ['Osslo', 'Sappooro', 'Hakupaa', 'Sakkopane', 'Viisla', 'Villinki', 'Titityy-Neustadt', 'Kilinkenthal', 'Enkelinperä', 'Lillehamari', 'Trontheimi', 'Faaluni', 'Liperetsi', 'Sankt Moritsi'],
   fly: ['Plänikkä', 'Vikersunti', 'Paha Mitterndorf'],
@@ -560,24 +561,39 @@ const POOL = {
 };
 const MV = ['Oberstorppa', 'Karmis-Parttenkinker', 'Inssibrykki', 'Pispanhofen'];
 // plan of a season: [city, series, event, number in the event, optional]
+// the championships: a normal hill, a large hill and at the Olympics a team event
+const NH = { sub: 'normaalimäki', K: 95, HS: 106 }, LH = { sub: 'suurmäki' };
 function seasonPlan(y) {
-  const R = rng(y * 7919 + (meta.salt || 1)), used = new Set(MV), take = (list, n = 1) => { const a = list.filter(c => !used.has(c)); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } const o = a.slice(0, n); o.forEach(c => used.add(c)); return o; };
+  const R = rng(y * 7919 + (meta.salt || 1)), shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (used, list, n = 1) => { const o = shuf(list.filter(c => !used.has(c))).slice(0, n); o.forEach(c => used.add(c)); return o; };
   const reg = c => HILLS.find(h => h.city === c).g, byReg = a => a.sort((p, q) => (reg(p) === 'p' ? 0 : 1) - (reg(q) === 'p' ? 0 : 1)); // fewer flights
-  const L = [], fly = y % 2 === 0;
-  take(POOL.s, 3).forEach((c, i) => L.push([c, 's', 'sc', i + 1]));
-  byReg(take(POOL.k, 3)).forEach((c, i) => L.push([c, 'k', 'kc', i + 1]));
-  const host = fly ? take(POOL.fly)[0] : take(POOL.mm)[0], fin = take(POOL.fly)[0], ol = y % 4 === 0 ? take(POOL.ol)[0] : null;
-  const wc = take(POOL.w, 4);
-  L.push([wc[0], 'w'], [wc[1], 'w', 0, 0, 1]);
+  const L = [], uK = new Set(), uW = new Set(MV);
+  // 1. Suomen cup: six competitions, the last is the Finnish championships (double points)
+  pick(new Set(), POOL.s, 6).forEach((c, i) => L.push([c, 's', 'sc', i + 1, i === 2 ? 1 : 0]));
+  // 2. Kontinental cup: six, the last is the final (double points)
+  byReg(pick(uK, POOL.k, 6)).forEach((c, i) => L.push([c, 'k', 'kc', i + 1, i === 3 ? 1 : 0]));
+  // 3. World Cup: 15 competitions, the Mäkiviikko and the world championships in the middle, the final on a ski flying hill
+  const mm = pick(uW, POOL.mm)[0], fly = pick(uW, POOL.fly, 2), wc = pick(uW, POOL.w, 8);
+  L.push([wc[0], 'w'], [wc[1], 'w'], [wc[2], 'w', 0, 0, 1]);
   MV.forEach((c, i) => L.push([c, 'w', 'mv', i + 1]));
-  L.push([wc[2], 'w'], [host, 'w', fly ? 'lm' : 'mm'], [wc[3], 'w', 0, 0, 1]);
-  if (ol) L.push([ol, 'w', 'ol']);
-  L.push([fin, 'w', 'fin']);
+  L.push([mm, 'w', 'mm', 1, 0, NH], [mm, 'w', 'mm', 2, 0, LH], [wc[3], 'w'], [wc[4], 'w', 0, 0, 1], [wc[5], 'w'], [fly[0], 'w'], [wc[6], 'w'], [wc[7], 'w', 0, 0, 1], [fly[1], 'w', 'fin']);
+  // 4. the Olympics, if the World Cup and the championships went well enough
+  const ol = pick(new Set(), POOL.ol)[0]; L.push([ol, 'w', 'ol', 1, 0, NH], [ol, 'w', 'ol', 2, 0, LH], [ol, 'w', 'ol', 3, 0, { sub: 'joukkuekilpailu', team: 1 }]);
   return L;
 }
-const fromPlan = L => L.map(([city, ser, ev, en, opt], i) => ({ ...HILLS.find(h => h.city === city), ser, ...(ev ? { ev } : {}), ...(en ? { en } : {}), ...(opt ? { opt: 1 } : {}), ...(i === L.length - 1 ? { final: true } : {}) }));
+const fromPlan = L => L.map(([city, ser, ev, en, opt, x], i) => ({ ...HILLS.find(h => h.city === city), ...(x || {}), ser, ...(ev ? { ev } : {}), ...(en ? { en } : {}), ...(opt ? { opt: 1 } : {}), ...(i === L.length - 1 ? { final: true } : {}) }));
 const season = y => fromPlan(seasonPlan(y));
-const goalOf = y => { const L = seasonPlan(y), b = L.find(q => q[2] === 'mm' || q[2] === 'lm'), o = L.find(q => q[2] === 'ol'); return `${EVENTS[b[2]].n} (${b[0]})${o ? `, olympialaiset (${o[0]})` : ''}`; };
+const goalOf = y => { const L = seasonPlan(y), b = L.find(q => q[2] === 'mm'), o = L.find(q => q[2] === 'ol'); return `MM-kisat ${b[0]}, olympialaiset ${o[0]}`; };
+// the double-point finals of the cups
+const dblOf = d => !!d && (d.ev === 'fin' || !!d.ev && !!EVENTS[d.ev].cup && d.en === EVENTS[d.ev].len);
+// is this the last competition of its series (championships not counted)?
+const lastOfSer = i => !COMPS.slice(i + 1).some(c => c.ser === COMPS[i].ser && !(c.ev && EVENTS[c.ev].big));
+// difficulty index: the career is mapped onto the old 16-competition scale (Suomen cup 0–3, Kontinental cup 3–6, World Cup 6–16)
+function eff(i) {
+  const d = COMPS[i]; if (!d) return i;
+  const same = COMPS.filter(c => c.ser === d.ser), k = same.indexOf(d), [b, l] = { s: [0, 3], k: [3, 3], w: [6, 10] }[d.ser];
+  return b + l * k / Math.max(1, same.length - 1) * (d.ser === 'w' ? 1 : (same.length - 1) / same.length);
+}
 let COMPS = []; // the competitions of the season being jumped
 // The letters tell the series a jumper takes part in: s = Suomen cup, k = Kontinental cup, w = World Cup and championships.
 // The weaker half of the World Cup jumps the Kontinental cup too, and so do the best of the Suomen cup.
@@ -646,45 +662,45 @@ const PERKS = [
   { id: 'vai', n: 'Iskunvaimentimet', d: 'Alastulo kestää 20 % kovemman iskun, ja pystyt alastuloon vielä 4 % pidemmästä hypystä.', r: 1, ic: 'shield', f: s => { s.crashThr *= 1.2; s.farTol += .04; } },
   { id: 'syd', n: 'Varasydän', d: '+1 sydän (enintään 5).', r: 1, ic: 'heart', max: 2, f: s => { s.maxHearts = Math.min(5, s.maxHearts + 1); s.hearts = Math.min(s.maxHearts, s.hearts + 1); } },
   { id: 'jaa', n: 'Jäätynyt hetki', d: 'Kun lopetat naputtelun, asento pysyy hallinnassa 1 sekunnin (tavallisesti 0,5 s).', r: 1, ic: 'clock', f: s => s.freeze = 1.0, max: 1 },
-  { id: 'suo', n: 'Tuomarien suosikki', d: 'Jokainen tuomari antaa +1 pisteen.', r: 2, ic: 'star', f: s => s.style += 1, max: 2 },
-  { id: 'tuu', n: 'Tuulensieppaaja', d: 'Vastatuuli kantaa 50 % enemmän, myötätuuli haittaa puolet vähemmän.', r: 2, ic: 'wind', f: s => s.windKeeper = true, max: 1 },
+  { id: 'suo', n: 'Tuomarien suosikki', d: 'Jokainen tuomari antaa +1 pisteen.', hl: 1, r: 2, ic: 'star', f: s => s.style += 1, max: 2 },
+  { id: 'tuu', n: 'Tuulensieppaaja', d: 'Vastatuuli kantaa 50 % enemmän, myötätuuli haittaa puolet vähemmän.', hl: 1, r: 2, ic: 'wind', f: s => s.windKeeper = true, max: 1 },
   { id: 'kul', n: 'Kultainen kypärä', d: 'Kaikki pisteesi +6 %.', r: 2, ic: 'crown', max: 1, f: s => s.pts += .06, lock: 60 },
   { id: 'pel', n: 'Suojelusenkeli', d: 'Seuraava kaatuminen muuttuu horjahdukseksi.', r: 2, ic: 'shield', f: s => s.saves++, max: 3 },
   { id: 'vet', n: 'Ikuinen veteraani', d: 'Jokaisen kisan jälkeen kantovoima +1 % loppukauden ajan.', r: 2, ic: 'up', max: 1, f: s => s.veteran++, lock: 70 },
   { id: 'kot', n: 'Mäkikotkan siivet', d: 'Kantovoima +4 %.', r: 2, ic: 'wing', max: 1, f: s => s.lift += .04, lock: 90 },
-  { id: 'las', n: 'Lasikanuuna', d: 'Kantovoima +6 %, mutta sydänten enimmäismäärä −1.', r: 3, ic: 'skull', max: 1, f: s => { s.lift += .06; s.maxHearts = Math.max(1, s.maxHearts - 1); s.hearts = Math.min(s.hearts, s.maxHearts); } },
+  { id: 'las', n: 'Lasikanuuna', d: 'Kantovoima +6 %, mutta sydänten enimmäismäärä −1.', hl: 1, r: 3, ic: 'skull', max: 1, f: s => { s.lift += .06; s.maxHearts = Math.max(1, s.maxHearts - 1); s.hearts = Math.min(s.hearts, s.maxHearts); } },
   { id: 'kii', n: 'Hurja vauhti', d: 'Vauhtia +3 %, mutta tasapaino horjuu 35 % nopeammin.', r: 3, ic: 'skull', max: 1, f: s => { s.speed += .03; s.instab *= 1.35; } },
   { id: 'uhk', n: 'Pyhä uhkapeli', d: '+0,4 kertoimeen joka hypystä, mutta tavoitteen alitus vie kaksi sydäntä.', r: 3, ic: 'skull', max: 1, f: s => { s.doubleCrash = true; }, sc: (c, a) => a.mult(.4) },
-  { id: 'tel2', n: 'Telemark-pakko', d: 'Telemarkin tyyli +2, mutta tasajalka antaa −2.', r: 3, ic: 'skull', max: 1, f: s => { s.telStyle += 2; s.twoStyle -= 2; }, lock: 40 },
+  { id: 'tel2', n: 'Telemark-pakko', d: 'Telemarkin tyyli +2, mutta tasajalka antaa −2.', hl: 1, r: 3, ic: 'skull', max: 1, f: s => { s.telStyle += 2; s.twoStyle -= 2; }, lock: 40 },
   { id: 'tma', n: 'Telemark-taide', d: '+15 ★ jokaisesta telemarkista.', r: 1, ic: 'land', max: 2, sc: (c, a) => { if (c.tel) a.chips(15); } },
   { id: 'kmet', n: 'K-pisteen metsästäjä', d: '+2 ★ jokaisesta metristä yli K-pisteen.', r: 1, ic: 'target', max: 2, sc: (c, a) => { if (c.overK > 0) a.chips(Math.round(c.overK * 2)); } },
   { id: 'sar', n: 'Sarjatyöläinen', d: '+25 ★ jokaiseen hyppyyn.', r: 1, ic: 'plus', max: 2, sc: (c, a) => a.chips(25) },
-  { id: 'myo', n: 'Myötätuulen sankari', d: '+0,4 kertoimeen, kun hyppäät myötätuulessa.', r: 1, ic: 'wind', max: 1, sc: (c, a) => { if (c.wind < -.2) a.mult(.4); } },
+  { id: 'myo', n: 'Myötätuulen sankari', d: '+0,4 kertoimeen, kun hyppäät myötätuulessa.', hl: 1, r: 1, ic: 'wind', max: 1, sc: (c, a) => { if (c.wind < -.2) a.mult(.4); } },
   { id: 'rau', n: 'Rauhallinen lento', d: '+0,3 kertoimeen, jos lentojälki pysyy vihreänä.', r: 1, ic: 'calm', max: 1, sc: (c, a) => { if (c.avgP < .15) a.mult(.3); } },
   { id: 'koti', n: 'Kotiyleisö', d: '+0,5 kertoimeen Suomen kisoissa.', r: 1, ic: 'flag', max: 1, sc: (c, a) => { if (c.home) a.mult(.5); } },
-  { id: 'yo', n: 'Yöhaukka', d: '+0,4 kertoimeen iltakisoissa.', r: 1, ic: 'moon', max: 1, sc: (c, a) => { if (c.night) a.mult(.4); } },
-  { id: 'perf', n: 'Täydellisyys', d: '+0,5 kertoimeen, jos ponnistus on täydellinen.', r: 2, ic: 'eye', max: 1, sc: (c, a) => { if (c.perfect) a.mult(.5); } },
-  { id: 'lum', n: 'Lumipallo', d: 'Jokainen peräkkäinen telemark tuo +0,1 kertoimeen (enintään +0,6). Muu alastulo nollaa.', r: 2, ic: 'snowball', max: 1, sc: (c, a, run) => { if (c.tel) { run.telStreak = (run.telStreak || 0) + 1; a.mult(Math.min(.6, .1 * run.telStreak)); } else run.telStreak = 0; } },
-  { id: 'arvo', n: 'Arvokisaguru', d: '+0,6 kertoimeen MM-kisoissa ja olympialaisissa.', r: 2, ic: 'trophy', max: 1, sc: (c, a) => { if (c.big) a.mult(.6); } },
-  { id: 'kasv', n: 'Kasvava itseluottamus', d: '+0,04 kertoimeen jokaisesta jo hypätystä kisasta.', r: 2, ic: 'up', max: 1, sc: (c, a, run) => a.mult(.04 * run.jumped) },
-  { id: 'hsk', n: 'Mäen kuningas', d: '+1 kertoimeen HS:n yli, mutta tähdet puolittuvat, jos jäät alle K-pisteen.', r: 3, ic: 'crown', max: 1, sc: (c, a) => { if (c.dist >= c.HS) a.mult(1); else if (c.dist < c.K) a.half(); } },
+  { id: 'yo', n: 'Yöhaukka', d: '+0,4 kertoimeen iltakisoissa.', hl: 1, r: 1, ic: 'moon', max: 1, sc: (c, a) => { if (c.night) a.mult(.4); } },
+  { id: 'perf', n: 'Täydellisyys', d: '+0,5 kertoimeen, jos ponnistus on täydellinen.', hl: 1, r: 2, ic: 'eye', max: 1, sc: (c, a) => { if (c.perfect) a.mult(.5); } },
+  { id: 'lum', n: 'Lumipallo', d: 'Jokainen peräkkäinen telemark tuo +0,1 kertoimeen (enintään +0,6). Muu alastulo nollaa.', hl: 1, r: 2, ic: 'snowball', max: 1, sc: (c, a, run) => { if (c.tel) { run.telStreak = (run.telStreak || 0) + 1; a.mult(Math.min(.6, .1 * run.telStreak)); } else run.telStreak = 0; } },
+  { id: 'arvo', n: 'Arvokisaguru', d: '+0,6 kertoimeen MM-kisoissa ja olympialaisissa.', hl: 1, r: 2, ic: 'trophy', max: 1, sc: (c, a) => { if (c.big) a.mult(.6); } },
+  { id: 'kasv', n: 'Kasvava itseluottamus', d: '+0,04 kertoimeen jokaisesta jo hypätystä kisasta.', hl: 1, r: 2, ic: 'up', max: 1, sc: (c, a, run) => a.mult(.04 * run.jumped) },
+  { id: 'hsk', n: 'Mäen kuningas', d: '+1 kertoimeen HS:n yli, mutta tähdet puolittuvat, jos jäät alle K-pisteen.', hl: 1, r: 3, ic: 'crown', max: 1, sc: (c, a) => { if (c.dist >= c.HS) a.mult(1); else if (c.dist < c.K) a.half(); } },
   { id: 'tas', n: 'Tasajalkataituri', d: '+35 ★ jokaisesta tasajalka-alastulosta.', r: 1, ic: 'land', max: 1, sc: (c, a) => { if (c.two) a.chips(35); } },
-  { id: 'taka', n: 'Takaa-ajaja', d: '+0,6 kertoimeen 2. kierroksella, jos olet 1. kierroksen jälkeen sijalla 6 tai huonompi.', r: 1, ic: 'up', max: 1, sc: (c, a) => { if (c.chase) a.mult(.6); } },
-  { id: 'sisu', n: 'Selkä seinää vasten', d: '+0,35 kertoimeen jokaisesta menetetystä sydämestä.', r: 2, ic: 'heart', max: 1, sc: (c, a, run) => a.mult(.35 * Math.max(0, run.maxHearts - run.hearts)) },
+  { id: 'taka', n: 'Takaa-ajaja', d: '+0,6 kertoimeen 2. kierroksella, jos olet 1. kierroksen jälkeen sijalla 6 tai huonompi.', hl: 1, r: 1, ic: 'up', max: 1, sc: (c, a) => { if (c.chase) a.mult(.6); } },
+  { id: 'sisu', n: 'Selkä seinää vasten', d: '+0,35 kertoimeen jokaisesta menetetystä sydämestä.', hl: 1, r: 2, ic: 'heart', max: 1, sc: (c, a, run) => a.mult(.35 * Math.max(0, run.maxHearts - run.hearts)) },
   // challenges: make the season harder, but pay well when you succeed
-  { id: 'neula', n: 'Neulansilmä', d: 'Ponnistusikkuna 30 % kapeampi, mutta täydellinen ponnistus tuo +0,9 kertoimeen.', r: 3, ic: 'target', max: 1, f: s => s.window *= .7, sc: (c, a) => { if (c.perfect) a.mult(.9); } },
+  { id: 'neula', n: 'Neulansilmä', d: 'Ponnistusikkuna 30 % kapeampi, mutta täydellinen ponnistus tuo +0,9 kertoimeen.', hl: 1, r: 3, ic: 'target', max: 1, f: s => s.window *= .7, sc: (c, a) => { if (c.perfect) a.mult(.9); } },
   { id: 'lyijy', n: 'Lyijymonot', d: 'Vauhtia −1,5 %, mutta +45 ★ jokaiseen hyppyyn.', r: 3, ic: 'skull', max: 1, f: s => s.speed -= .015, sc: (c, a) => a.chips(45) },
   { id: 'vaat', n: 'Vaativa valmentaja', d: '+0,6 kertoimeen joka hypystä, mutta tähtitavoitteet nousevat 20 %.', r: 3, ic: 'bell', max: 1, f: s => s.tm = (s.tm || 1) * 1.2, sc: (c, a) => a.mult(.6) },
   { id: 'velka', n: 'Velkakirja', d: 'Saat heti 130 mk, mutta tähtitavoitteet nousevat 10 % loppukaudeksi.', r: 3, ic: 'coin', max: 1, f: s => { s.money += 130; s.tm = (s.tm || 1) * 1.1; } },
-  { id: 'pitka', n: 'Kaikki tai ei mitään', d: '+5 ★ jokaisesta metristä yli K-pisteen, −5 ★ jokaisesta metristä sen alle.', r: 3, ic: 'target', max: 1, sc: (c, a) => a.chips(Math.round(c.overK * 5)) },
-  { id: 'kymp', n: 'Voittajan ylpeys', d: '+0,7 kertoimeen joka hypystä, mutta jos jäät palkintopallilta, maksat 25 mk.', r: 3, ic: 'crown', max: 1, sc: (c, a) => a.mult(.7) },
+  { id: 'pitka', n: 'Kaikki tai ei mitään', d: '+5 ★ jokaisesta metristä yli K-pisteen, −5 ★ jokaisesta metristä sen alle.', hl: 1, r: 3, ic: 'target', max: 1, sc: (c, a) => a.chips(Math.round(c.overK * 5)) },
+  { id: 'kymp', n: 'Voittajan ylpeys', d: '+0,7 kertoimeen joka hypystä, mutta jos jäät palkintopallilta, maksat 25 mk.', hl: 1, r: 3, ic: 'crown', max: 1, sc: (c, a) => a.mult(.7) },
   // luck
-  { id: 'noppa', n: 'Noppapeli', d: 'Jokaisessa hypyssä heität noppaa: kertoimeen tulee sattumalta jotain väliltä −0,3 ja +1,2.', r: 4, ic: 'quest', max: 1, sc: (c, a) => a.mult(Math.floor(Math.random() * 6) * .3 - .3) },
-  { id: 'kolik', n: 'Kolikonheitto', d: 'Jokaisessa hypyssä heität kolikkoa: kruunasta saat +70 ★, klaavasta menetät 25 ★.', r: 4, ic: 'coin', max: 1, sc: (c, a) => a.chips(Math.random() < .5 ? 70 : -25) },
+  { id: 'noppa', n: 'Noppapeli', d: 'Jokaisessa hypyssä heität noppaa: kertoimeen tulee sattumalta jotain väliltä −0,3 ja +1,2.', hl: 1, r: 4, ic: 'quest', max: 1, sc: (c, a) => a.mult(Math.floor(Math.random() * 6) * .3 - .3) },
+  { id: 'kolik', n: 'Kolikonheitto', d: 'Jokaisessa hypyssä heität kolikkoa: kruunasta saat +70 ★, klaavasta menetät 25 ★.', hl: 1, r: 4, ic: 'coin', max: 1, sc: (c, a) => a.chips(Math.random() < .5 ? 70 : -25) },
   { id: 'yllat', n: 'Yllätyspaketti', d: 'Saat heti kaksi satunnaista korttia. Mukana voi olla myös riskikortteja.', r: 4, ic: 'bag', max: 1, f: s => { const q = offer(drawCards(2, 0, ['yllat'])); q.forEach(addPerk); s.gift = q.map(p => p.id); } },
-  { id: 'panti', n: 'Vedonlyöntikuponki', d: 'Jokaisen kisan jälkeen veto ratkeaa: joko voitat 60 mk tai häviät 25 mk, yhtä todennäköisesti.', r: 4, ic: 'quest', max: 1 },
+  { id: 'panti', n: 'Vedonlyöntikuponki', d: 'Jokaisen kisan jälkeen veto ratkeaa: joko voitat 60 mk tai häviät 25 mk, yhtä todennäköisesti.', hl: 1, r: 4, ic: 'quest', max: 1 },
   // ev: only from events, never in the card draws
-  { id: 'kult', n: 'Kultaiset sukset', d: 'Vauhtia +2 % ja +20 ★ jokaiseen hyppyyn.', r: 2, ic: 'ski', ev: 1, f: s => s.speed += .02, sc: (c, a) => a.chips(20) }
+  { id: 'kult', n: 'Kultaiset sukset', d: 'Vauhtia +2 % ja +20 ★ jokaiseen hyppyyn.', hl: 1, r: 2, ic: 'ski', ev: 1, f: s => s.speed += .02, sc: (c, a) => a.chips(20) }
 ];
 // one-use items; the effect lasts for the next jump (run.fx)
 const BAG = 3;
@@ -743,7 +759,7 @@ const SHOP = [
 ];
 
 // ---------- Persistence ----------
-const newMeta = () => ({ maine: 0, lv: {}, un: [], best: 0, bestRank: 0, seasons: 0, pb: {}, ch: {}, hero: 'nuori', suit: 'pun', salt: 1 + Math.floor(Math.random() * 1e6), stake: 0, stakeMax: 0 });
+const newMeta = () => ({ hx: {}, hu: {}, maine: 0, lv: {}, un: [], best: 0, bestRank: 0, seasons: 0, pb: {}, ch: {}, hero: 'nuori', suit: 'pun', salt: 1 + Math.floor(Math.random() * 1e6), stake: 0, stakeMax: 0 });
 let meta = newMeta();
 try { const m = JSON.parse(localStorage.getItem('makimatka-meta') || 'null'); if (m) meta = Object.assign(meta, m); if (!m || !m.salt) saveMeta(); } catch (e) {}
 function saveMeta() { try { localStorage.setItem('makimatka-meta', JSON.stringify(meta)); } catch (e) {} }
@@ -753,12 +769,12 @@ let run, comp, hill, J, phase = 'title', cam = { x: 0, y: 0, s: 0 }, parts = [],
 
 function newRun() {
   const year = meta.seasons + 1, plan = seasonPlan(year); COMPS = fromPlan(plan);
-  run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], year, plan, stake: Math.min(meta.stake || 0, meta.stakeMax || 0), rival: { n: RIVAL_N[Math.floor(Math.random() * RIVAL_N.length)], c: 'FIN', s: .8, l: 'skw' }, duel: [0, 0], ser: 's', xp: 0, lvl: 1, lvUp: 0, cnt: { tel: 0 }, hurt: 0, mvBad: false, cup: { s: {}, k: {}, w: {} }, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null, jumped: 0, money: 0, bag: [], fx: [], quests: [], seen: [], path: makePath(), L: 0, trail: [], cal: 0, node: null };
+  run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], v: 3, year, plan, stake: Math.min(meta.stake || 0, meta.stakeMax || 0), rival: { n: RIVAL_N[Math.floor(Math.random() * RIVAL_N.length)], c: 'FIN', s: .8, l: 'skw' }, duel: [0, 0], ser: 's', xp: 0, lvl: 1, lvUp: 0, cnt: { tel: 0 }, hurt: 0, mvBad: false, cup: { s: {}, k: {}, w: {} }, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null, jumped: 0, money: 0, bag: [], fx: [], quests: [], seen: [], path: makePath(), L: 0, trail: [], cal: 0, node: null };
   if (run.stake >= 3) run.hearts = run.maxHearts = 2;
   for (const it of SHOP) { const l = meta.lv[it.id] || 0; if (l) it.f(run, l); }
-  const hero = HEROES[meta.hero] && open_(HEROES[meta.hero]) ? HEROES[meta.hero] : HEROES.nuori; hero.f(run); run.hero = hero.n;
+  const hid = HEROES[meta.hero] && open_(HEROES[meta.hero]) ? meta.hero : 'nuori', hero = HEROES[hid]; hero.f(run); run.hero = hero.n; run.heroId = hid;
   for (const q in run.cup) { for (const r of fieldOf(q)) run.cup[q][r.n] = 0; run.cup[q][ME] = 0; }
-  run.note = `Kausi ${year}${run.stake ? ` (panostaso ${run.stake}: ${STAKES[run.stake].n})` : ''} alkaa Suomen cupista. Kauden arvokisat: ${goalOf(year)}. Rivaalisi on ${run.rival.n}.`;
+  run.note = `Kausi ${year}${run.stake ? ` (panostaso ${run.stake}: ${STAKES[run.stake].n})` : ''} alkaa Suomen cupista. Cupin top 5 nostaa Kontinental cupiin, sen top 5 maailmancupiin. Kauden ${goalOf(year)}. Rivaalisi on ${run.rival.n}.`;
 }
 // ---------- Season route ----------
 // Layers of stops: one stop = everybody goes there, several = the player picks one.
@@ -778,7 +794,7 @@ function makePath() {
   COMPS.forEach((d, i) => {
     const after = P.length && P[P.length - 1].length > 1, must = [...(noShop >= 1 ? ['shop'] : []), ...(i >= COMPS.length - 3 ? ['rest'] : [])];
     if (d.opt && !after) { const a = some(2, ...must.slice(0, 2)); P.push(free(i, a)); noShop = a.includes('shop') ? 0 : noShop + 1; run2 = 0; return; }
-    if (i && !after && run2 >= 2) { const a = some(3, ...must); P.push(only(a)); noShop = a.includes('shop') ? 0 : noShop + 1; run2 = 0; }
+    if (i && !after && run2 >= 2 && !(d.ev && d.ev === COMPS[i - 1].ev && EVENTS[d.ev].big)) { const a = some(3, ...must); P.push(only(a)); noShop = a.includes('shop') ? 0 : noShop + 1; run2 = 0; }
     P.push(comp(i)); run2++;
   });
   return placeStops(P);
@@ -832,18 +848,10 @@ const PRESS = {
 
 // ---------- Experience (stage 3) ----------
 // Jumps and results give experience during the season; every level gives a small bonus at once (pick one of three).
-const xpNeed = l => 30 + 20 * l;
-const LVLS = [
-  { id: 'syd', n: 'Lepohetki', d: '+1 sydän.', ic: 'heart', need: s => s.hearts < s.maxHearts, f: () => heal() },
-  { id: 'mk', n: 'Sponsori', d: '+30 mk.', ic: 'coin', f: () => pay(30) },
-  { id: 'vau', n: 'Liukkaat sukset', d: 'Vauhtia +0,5 % loppukaudeksi.', ic: 'ski', f: s => s.speed += .005 },
-  { id: 'kan', n: 'Lentotuntuma', d: 'Kantovoima +0,8 % loppukaudeksi.', ic: 'wing', f: s => s.lift += .008 },
-  { id: 'voi', n: 'Räjähtävyys', d: 'Ponnistusvoima +4 % loppukaudeksi.', ic: 'spring', f: s => s.power += .04 },
-  { id: 'aj', n: 'Rytmitaju', d: 'Ponnistusikkuna 10 % leveämpi loppukaudeksi.', ic: 'eye', f: s => s.window *= 1.1 },
-  { id: 'tyy', n: 'Tyylitaju', d: 'Jokainen tuomari antaa +0,3 pistettä loppukaudeksi.', ic: 'star', f: s => s.style += .3 },
-  { id: 'kerr', n: 'Itseluottamus', d: '+0,1 kertoimeen loppukaudeksi.', ic: 'mult', f: s => s.lvMult = (s.lvMult || 0) + .1 },
-  { id: 'esi', n: 'Huoltajan lahja', d: 'Satunnainen esine reppuun.', ic: 'bag', need: s => s.bag.length < BAG, f: s => s.bag.push(ITEMS[Math.floor(Math.random() * ITEMS.length)].id) }
-];
+const xpNeed = l => 40 + 25 * l;
+// Levels belong to the hero and stay from season to season: meta.hx[hero] = { xp, lvl }. Every level opens one new card (hl) into that hero's pack (meta.hu[hero]).
+const hx = () => { const id = run && run.heroId || 'nuori'; meta.hx = meta.hx || {}; return meta.hx[id] = meta.hx[id] || { xp: 0, lvl: 1 }; };
+const heroUn = (id = run && run.heroId || 'nuori') => { meta.hu = meta.hu || {}; return meta.hu[id] = meta.hu[id] || []; };
 // ---------- Challenges, characters and suits ----------
 // k = when the challenge is checked: jump, comp, tour (a cup or the Mäkiviikko decided), level, season. r = reward (maine, card = a locked card opened for free).
 const CHALS = [
@@ -860,9 +868,9 @@ const CHALS = [
   { id: 'mitali', n: 'Mitalisti', d: 'Voita mitali MM-kisoista tai olympialaisista.', k: 'comp', t: c => c.big && c.pos >= 1 && c.pos <= 3, r: { maine: 30 } },
   { id: 'ol_kulta', n: 'Olympiavoittaja', d: 'Voita olympiakulta.', k: 'comp', t: c => c.ev === 'ol' && c.pos === 1, r: { maine: 60 } },
   { id: 'rivaali', n: 'Rivaalin kesyttäjä', d: 'Ole rivaaliasi edellä kymmenessä kisassa saman kauden aikana.', k: 'comp', t: () => run.duel && run.duel[0] >= 10, r: { maine: 30 } },
-  { id: 'lvl10', n: 'Kokenut konkari', d: 'Nouse yhden kauden aikana tasolle 10.', k: 'level', t: () => run.lvl >= 10, r: {} },
-  { id: 'ehja', n: 'Sydän kestää', d: 'Hyppää kausi loppuun menettämättä sydäntä.', k: 'season', t: c => c.done && !run.hurt, r: { maine: 50 } },
-  { id: 'kristalli', n: 'Kristallipallo', d: 'Voita maailmancup.', k: 'season', t: c => c.done && c.pos === 1, r: { maine: 60 } }
+  { id: 'lvl10', n: 'Kokenut konkari', d: 'Nosta jokin hahmo tasolle 10.', k: 'level', t: () => hx().lvl >= 10, r: {} },
+  { id: 'ehja', n: 'Sydän kestää', d: 'Hyppää koko ura olympialaisiin asti menettämättä sydäntä.', k: 'season', t: c => c.done && !run.hurt, r: { maine: 50 } },
+  { id: 'kristalli', n: 'Kristallipallo', d: 'Voita maailmancup.', k: 'tour', t: c => c.ev === 'wc' && c.tp === 1, r: { maine: 60 } }
 ];
 // ch = the challenge that unlocks it
 const HEROES = {
@@ -921,17 +929,20 @@ function jumpXp(r) {
 }
 function gainXp(g) {
   g = g.filter(x => x[0] > 0); if (!g.length) return '';
-  const v = Math.round(g.reduce((a, x) => a + x[0], 0) * (run.xpMul || 1)), up0 = run.lvUp;
-  run.xp += v; while (run.xp >= xpNeed(run.lvl)) { run.xp -= xpNeed(run.lvl); run.lvl++; run.lvUp++; }
+  const v = Math.round(g.reduce((a, x) => a + x[0], 0) * (run.xpMul || 1)), H = hx(), up0 = run.lvUp;
+  H.xp += v; while (H.xp >= xpNeed(H.lvl)) { H.xp -= xpNeed(H.lvl); H.lvl++; run.lvUp++; }
+  saveMeta();
   if (run.lvUp > up0) { SND.soi('taso'); chal('level', {}); }
-  return `<br><span style="color:#9fd3ff">+${v} kokemusta: ${g.map(x => x[1]).join(', ')}${run.lvUp > up0 ? ` · nousit tasolle ${run.lvl}!` : ''}</span>`;
+  return `<br><span style="color:#9fd3ff">+${v} kokemusta: ${g.map(x => x[1]).join(', ')}${run.lvUp > up0 ? ` · ${run.hero} nousi tasolle ${H.lvl}!` : ''}</span>`;
 }
 function showLevel(next) {
-  const opts = shuffle(LVLS.filter(o => !o.need || o.need(run))).slice(0, 3);
-  $('lvTitle').textContent = `Taso ${run.lvl - run.lvUp + 1}!`;
-  $('lvText').textContent = run.lvUp > 1 ? `Nousit ${run.lvUp} tasoa. Valitse ensimmäinen palkinto.` : 'Kokemus karttui. Valitse pieni palkinto, joka tulee voimaan heti.';
-  $('lvList').innerHTML = opts.map((o, i) => optHtml(o, i)).join('');
-  $('lvList').querySelectorAll('.opt').forEach(b => b.onclick = () => { opts[+b.dataset.i].f(run); run.lvUp--; SND.soi('kortti'); if (run.lvUp > 0) showLevel(next); else next(); });
+  const lv = hx().lvl - run.lvUp + 1, opts = shuffle(PERKS.filter(p => p.hl && !heroUn().includes(p.id))).slice(0, 3);
+  $('lvTitle').textContent = `Taso ${lv}!`;
+  const done = () => { run.lvUp--; saveMeta(); saveRun('cards'); if (run.lvUp > 0) showLevel(next); else next(); };
+  if (!opts.length) { meta.maine += 15; $('lvText').textContent = `${run.hero} nousi tasolle ${lv}. Kaikki kortit ovat jo auki, joten saat 15 mainetta.`; $('lvList').innerHTML = `<button class="opt" data-i="0">${pxIcon('star')}<span><b>+15 mainetta</b></span></button>`; $('lvList').querySelector('.opt').onclick = done; show('sLevel'); SND.soi('taso'); return; }
+  $('lvText').textContent = `${run.hero} nousi tasolle ${lv}. Valitse kortti, joka lisätään pysyvästi tämän hahmon korttipakkaan. Se voi tulla tarjolle kisojen välissä.`;
+  $('lvList').innerHTML = opts.map((p, i) => cardHtml(p, i)).join('');
+  $('lvList').querySelectorAll('.card').forEach(b => b.onclick = () => { heroUn().push(opts[+b.dataset.i].id); SND.soi('kortti'); done(); });
   show('sLevel'); SND.soi('taso');
 }
 
@@ -986,10 +997,10 @@ function buildScenery() {
 
 // ---------- Competition / AI ----------
 function aiJump(r) {
-  const rust = 1.2 * Math.pow(Math.max(0, .97 - r.s), 2) * Math.max(0, 1 - run.i / 9); // the weaker half starts the season out of shape, so an ordinary jump still gets through the qualification
+  const j = eff(run.i), rust = 1.2 * Math.pow(Math.max(0, .97 - r.s), 2) * Math.max(0, 1 - j / 9); // the weaker half starts the season out of shape, so an ordinary jump still gets through the qualification
   // the field gets stronger during the season, more in the higher series and faster after the first six competitions, so the cards and levels
   // the player collects do not make the end of the season easier than its start
-  const form = run.i * .0045 + ({ s: 0, k: .007, w: .018 }[hill.def.ser] || 0) + .0035 * Math.max(0, run.i - 6) + (hill.def.ev && EVENTS[hill.def.ev].big ? .015 : 0) + stakeAi();
+  const form = j * .0045 + ({ s: 0, k: .011, w: .021 }[hill.def.ser] || 0) + .0035 * Math.max(0, j - 6) + (hill.def.ev && EVENTS[hill.def.ev].big ? .015 : 0) + .0026 * Math.max(0, Math.min(run.i, 22) - 4) + stakeAi(); // the last term keeps up with the cards a long career collects
   if (Math.random() < .015) { const d = Math.round(hill.HS * rnd(.6, .85) * 2) / 2; return { d, pts: Math.max(0, Math.round((hill.base + (d - hill.K) * hill.mv + rnd(24, 33)) * 10) / 10), fell: true }; }
   let d = hill.HS * (0.538 + 0.37 * r.s + form - rust + gauss() * .028) + (hill.mod === 'head' ? hill.HS * .02 : hill.mod === 'tail' ? -hill.HS * .02 : 0);
   d = Math.round(Math.min(d, hill.HS * 1.08) * 2) / 2;
@@ -1004,10 +1015,24 @@ function newComp() {
   comp.res.qual = {}; comp.target = compTarget(run.i, hill); comp.stars = 0; run.cal = run.i + 1;
   comp.pressQ = run.jumped >= 1 && Math.random() < .35 ? [...shuffle(['voitto', 'palli', 'rivaali']).slice(0, 2), 'ei'] : null; comp.press = null; comp.quote = RIVAL_Q[Math.floor(Math.random() * RIVAL_Q.length)];
   if (comp.prequal) comp.round = 'r1';
+  if (hill.def.team) { comp.teams = makeTeams(); comp.prequal = true; comp.round = 'r1'; }
+}
+// The team event: four jumpers a nation, every one jumps both rounds, and the points are added up. You jump for Finland.
+const NATN = { USA: 'Yhdysvallat', RUS: 'Venäjä' }, landOf = c => NATN[c] || (HILLS.find(h => h.c === c) || {}).land || c;
+function makeTeams() {
+  const by = {}; for (const r of fieldOf('w')) (by[r.c] = by[r.c] || []).push(r);
+  const T = [['FIN', [ME, ...(by.FIN || []).sort((a, b) => b.s - a.s).slice(0, 3).map(r => r.n)]]];
+  for (const [c, rs] of Object.entries(by)) if (c !== 'FIN' && rs.length >= 4) T.push([c, rs.sort((a, b) => b.s - a.s).slice(0, 4).map(r => r.n)]);
+  return T.slice(0, 10);
+}
+function teamRows(fin) {
+  const pts = Object.fromEntries(fin.map(e => [e[0], e[1]]));
+  return comp.teams.map(([c, m]) => Object.assign([m[0], Math.round(m.reduce((a, n) => a + (pts[n] || 0), 0) * 10) / 10], { lab: landOf(c), c, m })).sort((a, b) => b[1] - a[1]);
 }
 function prepRound() {
   // compute AI results for current round & field
   const rd = comp.round;
+  if (comp.teams) { comp.field = comp.teams.flatMap(t => t[1]).filter(n => n !== ME); const R = {}; for (const n of comp.field) R[n] = aiJump(rival(n)); comp.res[rd] = R; return; }
   if (rd === 'qual') { comp.field = fieldOf(hill.def.ser).map(r => r.n); }
   else if (rd === 'r1') {
     if (!comp.res.qual || !Object.keys(comp.res.qual).length || comp.prequal) { comp.res.qual = {}; for (const r of fieldOf(hill.def.ser)) comp.res.qual[r.n] = aiJump(r); }
@@ -1426,6 +1451,43 @@ const RAMPS = {
   ground: { cols: ['#c4ccd8', '#8a94a6', '#4a5264'], ground: 1, hut: 'small' }
 };
 
+// Every venue looks like itself (loosely after the real hill): structure type, colours (rc), the start building (hutC) and a landmark on the
+// start tower (top): tower = an observation tower beside it (Puijo), lahti = a tall white lift tower, steel = a tall steel start tower (Lugnet),
+// canti = a cantilevered inrun (Garmisch), kollen = cantilever and a tall mast (Holmenkollen), cafe = a slim tower with a café head (Bergisel).
+const LOOK = {
+  Kuusamaa: { ramp: 'steel', rc: ['#a8bcd8', '#5f7ea8', '#2e4468'], hutC: '#c8302c' },
+  Kuoppio: { ramp: 'concrete', top: 'tower', rc: ['#e6e8ec', '#b4bac4', '#747c88'] },
+  Hollola: { ramp: 'concrete', top: 'lahti' },
+  Rovaniemmi: { ramp: 'steel', rc: ['#c8a070', '#8a6a44', '#4a3826'], hutC: '#8a3a2a' },
+  'Jyväskylmä': { ramp: 'steel', rc: ['#b8c4d4', '#7c8ca4', '#46546c'], hutC: '#2b6cb0' },
+  Vuokattava: { ramp: 'wood', hutC: '#a83a2e' },
+  Lillehamari: { ramp: 'ground', hutC: '#7a3020' },
+  Faaluni: { ramp: 'steel', top: 'steel', rc: ['#eef0f4', '#b4bcc8', '#6c7482'], hutC: '#c8a040' },
+  'Örnsköldsviikki': { ramp: 'wood', rc: ['#d4a070', '#9a6a40', '#5a3a22'], hutC: '#b03a2e' },
+  'Otepäätä': { ramp: 'concrete', rc: ['#d8dce4', '#a0a8b4', '#5c6470'], hutC: '#1d4fa0' },
+  Trontheimi: { ramp: 'ground', hutC: '#5a6a7a' },
+  Liperetsi: { ramp: 'concrete', rc: ['#cfd3da', '#959daa', '#59616e'] },
+  Kilinkenthal: { ramp: 'modern', rc: ['#ffffff', '#d4dae4', '#8a92a2'], hutC: '#e8edf5' },
+  Viisla: { ramp: 'modern', rc: ['#e8ecf4', '#b0bccc', '#5a6a82'], hutC: '#c8102e' },
+  'Titityy-Neustadt': { ramp: 'steel', rc: ['#8ea0b4', '#5a6c84', '#2c3a50'], hutC: '#3a6a4a' },
+  Villinki: { ramp: 'steel', rc: ['#c4ccd8', '#7c8aa0', '#3e4a5e'], hutC: '#e8a030' },
+  'Sankt Moritsi': { ramp: 'wood', rc: ['#b07a4a', '#7a4e2c', '#42281a'], hutC: '#8a5a3a' },
+  Enkelinperä: { ramp: 'concrete', rc: ['#e4e6ea', '#aeb4be', '#6c7480'], hutC: '#b23a32' },
+  Oberstorppa: { ramp: 'modern', rc: ['#f0f2f6', '#c4cad4', '#7c8292'], hutC: '#2b6cb0' },
+  'Karmis-Parttenkinker': { ramp: 'modern', top: 'canti' },
+  Inssibrykki: { ramp: 'modern', top: 'cafe', rc: ['#dfe4ec', '#a8b0be', '#5e6676'] },
+  Pispanhofen: { ramp: 'wood' },
+  Sakkopane: { ramp: 'concrete', rc: ['#e2e4e8', '#b0b4bc', '#6a6e78'], hutC: '#c8102e' },
+  Osslo: { ramp: 'modern', top: 'kollen', rc: ['#e8ecf2', '#a8b4c4', '#56647a'] },
+  'Plänikkä': { ramp: 'ground', hutC: '#3a6a4a' },
+  Vikersunti: { ramp: 'ground', hutC: '#b03a2e' },
+  'Paha Mitterndorf': { ramp: 'ground', hutC: '#8a5a3a' },
+  Sappooro: { ramp: 'ground', hutC: '#c8102e' },
+  Hakupaa: { ramp: 'ground', hutC: '#56688a' },
+  Pretassi: { ramp: 'concrete', hutC: '#2b6cb0' }
+};
+for (const [c, l] of Object.entries(LOOK)) Object.assign(HILLS.find(h => h.city === c), l);
+
 const SCENES = {
   Kuusamaa: { moon: [.78, .1, 6], far: { amp: .09, rough: .3, snow: 99 }, near: { amp: .05, rough: .35, snow: 99 }, forest: 1.3, feats: ['kota'], aurora: true, reindeer: true },
   Kuoppio: { far: { amp: .05, rough: .35, snow: 99 }, near: { amp: .08, rough: .4, snow: 3, f: 1 }, forest: 1.2, feats: ['puijo'], water: true },
@@ -1453,9 +1515,28 @@ const SCENES = {
   'Paha Mitterndorf': { far: { amp: .38, rough: .55, snow: 18, sharp: 1.3 }, near: { amp: .15, rough: .5, snow: 8 }, forest: .9, feats: ['chalet', 'onion'] },
   Viisla: { cloudsN: 4, far: { amp: .18, rough: .55, snow: 20 }, near: { amp: .09, rough: .5, snow: 4, f: 1 }, forest: 1.2, feats: ['wooden', 'cross'] },
   'Sankt Moritsi': { far: { amp: .4, rough: .6, snow: 14, sharp: 1.4 }, near: { amp: .12, rough: .5, snow: 8 }, forest: .8, feats: ['chalet', 'gondola'], water: true },
+  'Jyväskylmä': { far: { amp: .04, rough: .35, snow: 99 }, near: { amp: .06, rough: .4, snow: 3, f: 1 }, forest: 1.3, feats: ['village'], water: true },
+  Vuokattava: { far: { amp: .09, rough: .35, snow: 99 }, near: { amp: .07, rough: .4, snow: 4, f: 1 }, forest: 1.3, feats: ['kota'] },
   Hakupaa: { far: { amp: .36, rough: .55, snow: 16, sharp: 1.3 }, near: { amp: .1, rough: .45, snow: 5, f: 1 }, forest: 1, feats: ['torii', 'chalet'] },
   'Plänikkä': { far: { amp: .42, rough: .5, snow: 16, sharp: 1.3 }, near: { amp: .16, rough: .5, snow: 8 }, forest: .8, feats: ['twin'] }
 };
+
+// the backgrounds, venue by venue
+Object.assign(SCENES.Kuoppio, { forest: 2.1, feats: ['church'], water: true });
+Object.assign(SCENES.Hollola, { forest: 1.6 });
+Object.assign(SCENES.Lillehamari, { feats: ['stave', 'redhouses'] });
+Object.assign(SCENES.Trontheimi, { feats: ['nidaros', 'redhouses'] });
+Object.assign(SCENES.Liperetsi, { far: { amp: .16, rough: .42, snow: 30 }, feats: ['jested', 'village'] });
+Object.assign(SCENES.Sappooro, { cityGlow: 1, feats: ['tvtower', 'torii'] });
+Object.assign(SCENES.Hakupaa, { feats: ['pagoda', 'twin'] });
+Object.assign(SCENES['Örnsköldsviikki'], { feats: ['highcoast', 'redhouses'] });
+Object.assign(SCENES['Sankt Moritsi'], { feats: ['grandhotel', 'gondola'] });
+Object.assign(SCENES['Otepäätä'], { feats: ['church', 'village'], forest: 1.6 });
+Object.assign(SCENES['Jyväskylmä'], { feats: ['church', 'city'], forest: 1.7 });
+Object.assign(SCENES.Vuokattava, { forest: 2, feats: ['kota', 'church'] });
+Object.assign(SCENES.Osslo, { feats: ['city', 'fjord'] });
+Object.assign(SCENES['Titityy-Neustadt'], { forest: 2.2 });
+Object.assign(SCENES.Villinki, { forest: 1.8, feats: ['village', 'bavaria'] });
 const FLAGS = { FIN: ['#ffffff', '#1d4fa0', '#ffffff'], NOR: ['#c8102e', '#ffffff', '#1d3a8a'], SUI: ['#d52b1e', '#ffffff', '#d52b1e'], GER: ['#1a1a1a', '#dd0000', '#ffce00'], AUT: ['#c8102e', '#ffffff', '#c8102e'], POL: ['#ffffff', '#ffffff', '#dc143c'], SLO: ['#ffffff', '#1d4fa0', '#d0102e'], SWE: ['#006aa7', '#fecc02', '#006aa7'], ITA: ['#009246', '#ffffff', '#ce2b37'], JPN: ['#ffffff', '#bc002d', '#ffffff'], CZE: ['#ffffff', '#d7141a', '#11457e'], RUS: ['#ffffff', '#1c3578', '#d52b1e'], EST: ['#0072ce', '#1a1a1a', '#ffffff'], USA: ['#b22234', '#ffffff', '#3c3b6e'] };
 // colour of one flag pixel: u, v = column and row in a flag of w x h pixels
 function flagPx(c, u, v, w, h) {
@@ -1613,6 +1694,50 @@ const FEATS = {
   torii(L, x, b, p) { const r = '#c8102e', d = '#8a0a20'; F_rect(L, x, b - 14, 2, 14, r); F_rect(L, x + 12, b - 14, 2, 14, r); F_rect(L, x - 3, b - 16, 20, 2, '#1a1a1a'); lput(L, x - 4, b - 17, cu('#1a1a1a')); lput(L, x + 17, b - 17, cu('#1a1a1a')); F_rect(L, x - 1, b - 12, 16, 1, d); F_rect(L, x + 6, b - 14, 2, 2, r); },
   mine(L, x, b, p) { const c = p.st[2]; for (let i = 0; i < 26; i++) { lput(L, x + (i * .35 | 0), b - i, cu(c)); lput(L, x + 18 - (i * .35 | 0), b - i, cu(c)); if (i % 6 === 0) F_rect(L, x + (i * .35 | 0), b - i, 18 - 2 * (i * .35 | 0), 1, p.st[1]); } for (let a = 0; a < 24; a++) lput(L, x + 9 + Math.round(Math.cos(a / 24 * 6.283) * 4), b - 28 + Math.round(Math.sin(a / 24 * 6.283) * 4), cu(c)); F_rect(L, x + 20, b - 10, 14, 10, '#8a3a2a'); for (let i = 0; i < 4; i++) F_rect(L, x + 19 + i, b - 11 - i, 16 - i * 2, 1, p.snow[0]); },
   torch(L, x, b, p) { F_rect(L, x, b - 20, 5, 20, p.wall); F_rect(L, x + 4, b - 20, 1, 20, p.st[1]); F_rect(L, x - 3, b - 23, 11, 3, '#c8a040'); F_rect(L, x - 2, b - 20, 9, 1, '#8a6a20'); [[2, 6, '#ff9a3a'], [1, 4, '#ffd27a'], [3, 3, '#fff1c8']].forEach(([dx, h, c]) => F_rect(L, x + dx - 1, b - 23 - h, 3, h, c)); lput(L, x + 2, b - 31, cu('#ff6a2a')); },
+  church(L, x, b, p) { // a white wooden church with a tall steeple
+    F_rect(L, x, b - 10, 18, 10, '#f0ece4'); F_rect(L, x + 17, b - 10, 1, 10, p.st[1]); for (let i = 0; i < 6; i++) F_rect(L, x - 1 + i, b - 11 - i, 20 - i * 2, 1, i ? p.roof : p.snow[0]);
+    F_rect(L, x + 18, b - 20, 6, 20, '#f0ece4'); F_rect(L, x + 23, b - 20, 1, 20, p.st[1]); for (let i = 0; i < 12; i++) F_rect(L, x + 21 - (i / 4 | 0), b - 32 + i, 1 + 2 * (i / 4 | 0), 1, p.roof);
+    F_rect(L, x + 20, b - 35, 1, 3, '#c8a040'); F_rect(L, x + 20, b - 16, 2, 3, p.win); F_rect(L, x + 4, b - 7, 2, 3, p.win); F_rect(L, x + 10, b - 7, 2, 3, p.win);
+  },
+  stave(L, x, b, p) { // a stave church: dark tiers with dragon tips
+    const d = '#3a2418', m = '#5a3a24';
+    [[0, 22, 8], [3, 16, 6], [6, 10, 5]].forEach(([o, w, h], k) => { const y0 = b - 8 - k * 7; F_rect(L, x + o, y0, w, h, m); for (let i = 0; i < 4; i++) F_rect(L, x + o - 2 + i, y0 - 1 - i, w + 4 - i * 2, 1, i ? d : p.snow[0]); lput(L, x + o - 3, y0 - 3, cu(d)); lput(L, x + o + w + 2, y0 - 3, cu(d)); });
+    F_rect(L, x + 10, b - 34, 2, 6, d); F_rect(L, x, b - 8, 22, 8, m); F_rect(L, x + 9, b - 5, 4, 5, '#1a1010');
+  },
+  nidaros(L, x, b, p) { // the cathedral: long nave, west front with two towers, central spire
+    F_rect(L, x, b - 14, 46, 14, p.wall); F_rect(L, x, b - 15, 46, 1, p.roof); for (let k = 0; k < 7; k++) F_rect(L, x + 4 + k * 6, b - 11, 2, 5, p.win);
+    for (const tx of [x - 8, x - 1]) { F_rect(L, tx, b - 26, 7, 26, p.wall); F_rect(L, tx + 6, b - 26, 1, 26, p.st[1]); for (let i = 0; i < 6; i++) F_rect(L, tx + 3 - (i / 2 | 0), b - 32 + i, 1 + 2 * (i / 2 | 0), 1, '#3a6a5a'); }
+    F_rect(L, x + 26, b - 24, 6, 10, p.wall); for (let i = 0; i < 14; i++) F_rect(L, x + 29 - (i / 5 | 0), b - 38 + i, 1 + 2 * (i / 5 | 0), 1, '#3a6a5a');
+    for (let a = 0; a < 16; a++) lput(L, x - 5 + Math.round(Math.cos(a / 16 * 6.283) * 2), b - 18 + Math.round(Math.sin(a / 16 * 6.283) * 2), cu(p.win));
+  },
+  jested(L, x, b, p) { // a forested mountain with the hyperboloid TV tower on its summit
+    for (let i = -46; i <= 46; i++) { const h = Math.round(30 * Math.pow(1 - Math.abs(i) / 46, 1.1)); for (let y = b - h; y < b; y++) lput(L, x + i, y, cu(y < b - h + 2 ? p.snow[0] : p.hillF[i < -8 ? 2 : i < 10 ? 1 : 0])); }
+    const ty = b - 30; for (let i = 0; i < 20; i++) { const w = Math.max(1, Math.round(6 * Math.pow(1 - i / 20, .8))); F_rect(L, x - (w >> 1) - 1, ty - i, w + 2, 1, p.st[2]); F_rect(L, x - (w >> 1), ty - i, w, 1, i % 6 === 3 ? p.win : '#e8ecf2'); }
+    F_rect(L, x, ty - 27, 1, 7, p.st[2]); lput(L, x, ty - 28, cu('#e63946'));
+  },
+
+  tvtower(L, x, b, p) { // a red-white lattice TV tower over the city
+    for (let i = 0; i < 44; i++) { const w = Math.max(1, Math.round(9 * (1 - i / 44))); lput(L, x - (w >> 1), b - i, cu('#c8302c')); lput(L, x + (w >> 1), b - i, cu('#c8302c')); if (i % 5 === 0) F_rect(L, x - (w >> 1), b - i, w + 1, 1, '#e88080'); }
+    F_rect(L, x - 4, b - 30, 9, 3, p.st[1]); for (let i = -3; i <= 3; i += 2) lput(L, x + i, b - 29, cu(p.win)); F_rect(L, x, b - 52, 1, 8, '#c8302c');
+    const R = rng(3); for (let k = 0; k < 12; k++) { const X0 = x + 8 + k * 5, hh = 5 + (R() * 9 | 0); F_rect(L, X0, b - hh, 4, hh, p.st[2]); if (R() < .6) lput(L, X0 + 1, b - hh + 2, cu(p.win)); }
+  },
+  pagoda(L, x, b, p) { // a temple with curved roofs
+    for (let k = 0; k < 3; k++) { const y0 = b - 6 - k * 7, w = 18 - k * 4, o = k * 2; F_rect(L, x + o + 1, y0, w - 2, 6, '#8a2a20'); F_rect(L, x + o - 2, y0 - 1, w + 4, 1, '#2a2a30'); lput(L, x + o - 3, y0 - 2, cu('#2a2a30')); lput(L, x + o + w + 2, y0 - 2, cu('#2a2a30')); F_rect(L, x + o - 1, y0 - 2, w + 2, 1, p.snow[0]); }
+    F_rect(L, x + 8, b - 30, 1, 6, '#c8a040');
+  },
+  highcoast(L, x, b, p) { // steep forested cliffs dropping into the sea
+    for (let i = 0; i < 70; i++) { const h = Math.round(26 + 10 * Math.sin(i * .09) - (i > 52 ? (i - 52) * 1.5 : 0)); if (h <= 0) continue; for (let y = b - h; y < b; y++) { const rock = (i * 5 + y * 3) % 23 < 3 && y > b - h + 4; lput(L, x + i, y, cu(y < b - h + 2 ? p.snow[0] : rock ? p.far[2] : p.hillF[i < 20 ? 2 : 1])); } }
+    for (let i = 0; i < 90; i++) { lput(L, x - 10 + i, b, cu(p.water[0])); lput(L, x - 10 + i, b + 1, cu(p.water[1])); }
+  },
+
+  grandhotel(L, x, b, p) { // a big old hotel with a tower by the lake
+    F_rect(L, x, b - 16, 40, 16, '#e8dcc8'); F_rect(L, x, b - 17, 40, 1, p.roof); for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) F_rect(L, x + 2 + k * 4, b - 14 + r * 4, 2, 2, p.win);
+    F_rect(L, x + 14, b - 28, 10, 12, '#e8dcc8'); for (let i = 0; i < 5; i++) F_rect(L, x + 14 + i, b - 29 - i, 10 - i * 2, 1, p.roof); F_rect(L, x + 18, b - 24, 2, 3, p.win);
+  },
+  fjord(L, x, b, p) { // steep dark sides of a fjord
+    for (let i = 0; i < 80; i++) { const h = Math.round(22 + 8 * Math.sin(i * .2)); if (i > 30 && i < 50) continue; for (let y = b - h; y < b; y++) lput(L, x + i, y, cu(y < b - h + 2 ? p.snow[0] : p.near[2])); }
+    for (let i = 30; i < 50; i++) lput(L, x + i, b - 1, cu(p.water[0]));
+  },
   twin(L, x, b, p) { for (const [dx, h] of [[0, 40], [22, 36]]) { for (let i = 0; i < h; i++) { lput(L, x + dx + i * .7, b - h + i, cu(p.snow[0])); lput(L, x + dx + i * .7, b - h + i + 1, cu(p.st[1])); } F_rect(L, x + dx - 1, b - h - 2, 3, 2, p.st[1]); } }
 };
 let PX = 2, bw = 0, bh = 0, lastWH = '';
@@ -1766,13 +1891,13 @@ function render() {
   const hy0 = hill.hy[0], gIn = RS.ground ? (x => x < ix[0] ? iy[0] - 1.2 + (ix[0] - x) * .5 : iyAt(x) - 1.2) : (x => hy0 + (-x) * .42);
   // ground row of any screen column, also outside the screen (never clamp: objects would slide into place at the edge)
   const ground = wx => wx >= 0 ? hillY(hill, wx) : gIn(wx), TOP = sx => Y(ground((sx + .5 - hw - ox + cpx) / s));
-  const pk = LY.pk, rc = RS.cols ? (pk === 'night' ? RS.cols.map(c => mixH(c, '#141c30', .5)) : RS.cols) : p.st, [stL, stM, stD] = rc;
+  const pk = LY.pk, cols0 = hill.def.rc || RS.cols, rc = cols0 ? (pk === 'night' ? cols0.map(c => mixH(c, '#141c30', .5)) : cols0) : p.st, [stL, stM, stD] = rc;
   const birches = ['FIN', 'SWE', 'NOR', 'POL'].includes(hill.def.c);
   // trees and the inrun are painted first and the snow on top of them, so every foot is buried in the ground
   for (const tr of scenery.trees) { if (tr.side && tr.x > hill.HS) continue; const sx = X(tr.x), hpx = Math.max(8, tr.h * (W / sTreeW / PX) * .8), vr = Math.abs(Math.round(tr.x * 7)) % 5, spr = pineSprite(hpx, pk, vr === 4 && !birches ? 1 : vr); if (sx < -spr.width || sx > bw + spr.width) continue; bg.drawImage(spr, sx - (spr.width >> 1), TOP(sx) + 6 - spr.height); }
   // ----- inrun structure: truss, deck with thickness, rail, start hut -----
   const TH = Math.max(3, Math.round(1.5 * s));
-  const tw = stillLayer('tower', s, ix[0] - 12, 3, hy0 - 3, iy[0] + 16, ({ bg, X, Y, bw, bh, cpx, cpy, colX, out }) => {
+  const tw = stillLayer('tower', s, ix[0] - 22, 3, hy0 - 3, iy[0] + 34, ({ bg, X, Y, bw, bh, cpx, cpy, colX, out }) => {
   const TH = Math.max(3, Math.round(1.5 * s)), railH = Math.max(3, Math.round(1.1 * s)), x0s = Math.max(0, X(ix[0])), x1s = Math.min(bw - 1, X(0));
   const night = pk === 'night', dkk = mixH(stD, '#05070e', .35), hi = mixH(stL, '#ffffff', .35), R1 = (x, y, w, h, c) => { bg.fillStyle = c; bg.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
   const dy = wx => Y(iyAt(wx)), gyAt = wx => Y(gIn(wx)), M1 = v => Math.max(1, Math.round(v * s));
@@ -1835,7 +1960,7 @@ function render() {
       // shaft down to the ground
       if (gy0 > yb && style !== 'ground') { const sw = style === 'modern' ? w * .55 : w * .8, sx = x1 - sw - 2; if (style === 'steel' || style === 'wood') { const n2 = M1(3); for (let y = yb; y < gy0; y += n2) { const y2 = Math.min(gy0, y + n2); pline(sx, y, sx + sw, y2, 1, stD); pline(sx + sw, y, sx, y2, 1, stM); R1(sx, y2, sw, 1, stM); } R1(sx, yb, 2, gy0 - yb, stL); R1(sx + 2, yb, 1, gy0 - yb, stD); R1(sx + sw, yb, 2, gy0 - yb, stM); R1(sx + sw + 2, yb, 1, gy0 - yb, dkk); R1(sx + sw / 2 - 2, yb, 5, gy0 - yb, stM); R1(sx + sw / 2 - 2, yb, 1, gy0 - yb, stL); for (let y = yb + 4; y < gy0 - 3; y += 8) R1(sx + sw / 2, y, 2, 3, win); } else { for (let i = 0; i < sw; i++) R1(sx + i, yb, 1, gy0 - yb, i < 2 ? hi : i < sw * .45 ? stL : i < sw * .8 ? stM : stD); for (let y = yb + 5; y < gy0 - 4; y += 10) R1(sx + sw * .4, y, 3, 5, win); } }
       // building body
-      const body = style === 'wood' ? '#9a5a34' : style === 'ground' ? '#a83a2e' : style === 'steel' ? '#b23a32' : stL, b2 = mixH(body, '#0a1024', night ? .5 : .12), bsd = mixH(body, '#0a1024', night ? .68 : .42), bl = mixH(b2, '#ffffff', .22);
+      const body = hill.def.hutC || (style === 'wood' ? '#9a5a34' : style === 'ground' ? '#a83a2e' : style === 'steel' ? '#b23a32' : stL), b2 = mixH(body, '#0a1024', night ? .5 : .12), bsd = mixH(body, '#0a1024', night ? .68 : .42), bl = mixH(b2, '#ffffff', .22);
       R1(xL, yt, w, yb - yt, b2); R1(xL, yt, 1, yb - yt, bl); R1(x1 - 3, yt, 3, yb - yt, bsd); for (let y = yt + 2; y < yb; y += 3) R1(xL + 1, y, w - 4, 1, mixH(b2, bsd, .35));
       for (let f = 0; f < fl; f++) { const yy = yt + f * fh + Math.max(3, fh * .28 | 0), wh = Math.max(3, fh * .4 | 0); for (let xx = xL + 3; xx < x1 - 5; xx += 6) { R1(xx - 1, yy - 1, 6, wh + 2, stL); R1(xx, yy, 4, wh, win); R1(xx, yy, 4, 1, wd); R1(xx + 2, yy, 1, wh, wd); } R1(xL - 1, yt + (f + 1) * fh - 1, w + 2, 1, bsd); }
       R1(xL - 3, yb - 1, w + 5, 2, stD); R1(xL - 3, yb - 2, 2, 1, p.snow[0]);
@@ -1843,6 +1968,27 @@ function render() {
       if (RS.hut === 'flat' || RS.hut === 'tower') { R1(xL - 3, yt - 3, w + 6, 3, stD); R1(xL - 3, yt - 3, w + 6, 1, stM); for (let i = -4; i < w + 4; i++) { const q = 1 + (hsh(i >> 1, 5) * 2.2 | 0); R1(xL + i, yt - 3 - q, 1, q, p.snow[0]); } R1(xL - 4, yt - 3, w + 8, 1, p.snow[2]); }
       else { const rh = Math.round(w * .3); for (let i = 0; i < rh; i++) { const o = Math.round((i / rh) * (w / 2 + 3)), cx = xL + w / 2; R1(cx - o, yt - rh + i, o * 2, 1, p.snow[i < 2 ? 0 : 0]); R1(cx + o * .35, yt - rh + i, o * .65, 1, p.snow[1]); } R1(xL - 3, yt, w + 6, 1, p.snow[2]); R1(xL - 2, yt + 1, w + 4, 1, bsd); for (let i = -2; i < w + 2; i += 2) { const q = hsh(i, 9) * 3 | 0; if (q) R1(xL + i, yt + 1, 1, q, '#dff0ff'); } R1(xL + 3, yt - rh + 1, 3, rh - 5, bsd); R1(xL + 2, yt - rh, 5, 1, p.snow[0]); }
       const ry = yt - (RS.hut === 'flat' || RS.hut === 'tower' ? 4 : 0), fp = M1(3.4) + 6, fx = x1 - 2; R1(fx, ry - fp, 1, fp, stL); out.flag = [fx - 13, ry - fp - 1]; R1(fx, ry - fp - 1, 1, 1, '#ffc53d');
+      // the landmark of this venue on the start tower
+      const top = hill.def.top, cx = xL + w / 2;
+      if (top === 'tower') { // an observation tower beside the start (Puijo)
+        const tx = xL - M1(3), tw2 = M1(1.4), ttop = yt - M1(18); for (let y = ttop; y < gy0; y++) { R1(tx, y, tw2, 1, stL); R1(tx + tw2 - 1, y, 1, 1, stM); }
+        const dw = M1(5), dh = M1(1.6); R1(tx - dw / 2 + tw2 / 2, ttop - dh, dw, dh, stM); R1(tx - dw / 2 + tw2 / 2, ttop - dh, dw, 1, hi); for (let xx = tx - dw / 2 + tw2 / 2 + 2; xx < tx + dw / 2 + tw2 / 2 - 2; xx += 3) R1(xx, ttop - dh + 2, 2, Math.max(1, dh - 3), win);
+        R1(tx + (tw2 >> 1), ttop - dh - M1(5), 1, M1(5), stD); R1(tx + (tw2 >> 1), ttop - dh - M1(5) - 1, 1, 1, '#e63946');
+      } else if (top === 'lahti') { // a tall white lift tower
+        const tw2 = Math.round(w * .62), tx = xL + 2, tt = yt - M1(10); R1(tx, tt, tw2, yt - tt, '#f4f6f9'); R1(tx + tw2 - 2, tt, 2, yt - tt, stM); for (let y = tt + 3; y < yt - 2; y += 4) R1(tx + 2, y, tw2 - 5, 1, win);
+        R1(tx - 1, tt - 2, tw2 + 2, 2, stD); R1(tx + (tw2 >> 1), tt - M1(3) - 2, 1, M1(3), stD);
+      } else if (top === 'steel') { // a tall steel start tower with lattice legs (Lugnet)
+        const tw2 = Math.round(w * .7), tx = xL + 1, tt = yt - M1(12), n = M1(2.5); for (let y = tt; y < yt; y += n) { pline(tx, y, tx + tw2, Math.min(yt, y + n), 1, stD); pline(tx + tw2, y, tx, Math.min(yt, y + n), 1, stM); R1(tx, y, tw2, 1, stM); }
+        R1(tx, tt, 1, yt - tt, stL); R1(tx + tw2, tt, 1, yt - tt, stD); R1(tx - 2, tt - M1(2.2), tw2 + 5, M1(2.2), b2); R1(tx, tt - M1(1.6), tw2 + 1, 2, win); R1(tx - 2, tt - M1(2.2) - 1, tw2 + 5, 1, p.snow[0]);
+      } else if (top === 'canti' || top === 'kollen') { // a cantilevered inrun: a beam reaching out beyond the start, held by stays
+        const bx = xL - M1(9), by = yt - 1; R1(bx, by, x1 - bx, 2, stD); R1(bx, by - 1, x1 - bx, 1, stL);
+        for (let k = 1; k <= 3; k++) { const ax = bx + (xL - bx) * k / 4; pline(ax, by + 2, ax + M1(3), by + M1(5), 1, stM); }
+        if (top === 'kollen') { const mx = xL - M1(2), mt = yt - M1(16); R1(mx, mt, 2, yt - mt, stL); R1(mx + 1, mt, 1, yt - mt, stM); R1(mx - 3, mt - 2, 8, 2, stD); pline(mx, mt + 4, bx, by, 1, stM); pline(mx + 1, mt + 4, x1, Y(iyAt(ix[0] + 10)), 1, stM); R1(mx, mt - 4, 1, 2, '#e63946'); }
+      } else if (top === 'cafe') { // a slim tower with a café head (Bergisel)
+        const tx = Math.round(cx) - M1(.7), th2 = M1(9), hw2 = M1(4), hh2 = M1(2); R1(tx, yt - th2, M1(1.4), th2, stL); R1(tx + M1(1.4) - 1, yt - th2, 1, th2, stM);
+        for (let y = 0; y < hh2; y++) { const f = 1 - Math.pow((y - hh2 / 2) / (hh2 / 2 + .5), 2), ww = Math.round(hw2 * (.75 + .25 * f)); R1(tx + M1(.7) - ww, yt - th2 - hh2 + y, ww * 2, 1, y === 0 ? hi : y === hh2 - 1 ? stD : y === hh2 >> 1 ? win : stM); }
+        R1(tx + M1(.7), yt - th2 - hh2 - M1(2), 1, M1(2), stD);
+      }
     }
   }
   });
@@ -2075,7 +2221,7 @@ function show(id) { SND.musiikki(musicFor(id)); document.querySelectorAll('.scr'
 let paused = false, savedRun = null;
 try { savedRun = localStorage.getItem('makimatka-run'); } catch (e) {}
 // a season saved with an older calendar cannot go on: it is closed, and its maine is paid out
-try { const r = savedRun && JSON.parse(savedRun).run; if (r && !r.plan) { meta.maine += Math.round((r.cup ? Object.values(r.cup).reduce((a, c) => a + (c[ME] || 0), 0) : (r.wc || {})[ME] || 0) / 8) + (r.wins || 0) * 10 + (r.podiums || 0) * 4 + (r.bonus || 0) + Math.floor((r.money || 0) / 20); meta.seasons++; saveMeta(); clearRun(); } } catch (e) { clearRun(); }
+try { const r = savedRun && JSON.parse(savedRun).run; if (r && !(r.v >= 3)) { meta.maine += Math.round((r.cup ? Object.values(r.cup).reduce((a, c) => a + (c[ME] || 0), 0) : (r.wc || {})[ME] || 0) / 8) + (r.wins || 0) * 10 + (r.podiums || 0) * 4 + (r.bonus || 0) + Math.floor((r.money || 0) / 20); meta.seasons++; saveMeta(); clearRun(); } } catch (e) { clearRun(); }
 try { const d = JSON.parse(savedRun); if (d && d.run.path && !d.run.L && (d.at === 'map' || d.at === 'round' && !d.comp.res.qual)) clearRun(); } catch (e) {} // older versions saved a season before its first jump
 // at: 'map' | 'node' (shop, camp, event, rest) | 'round' (round not jumped yet) | 'results' (competition over) | 'cards' (results counted)
 function saveRun(at) {
@@ -2086,12 +2232,12 @@ function saveRun(at) {
   try { localStorage.setItem('makimatka-run', savedRun); } catch (e) {}
 }
 // the season is over, but its final screen (and the maine it gives) has not been seen yet
-function runOver() { try { const d = JSON.parse(savedRun); return d.at === 'cards' && (d.run.hearts <= 0 || d.run.i === d.run.plan.length - 1); } catch (e) { return false; } }
+function runOver() { try { const d = JSON.parse(savedRun); return d.at === 'cards' && (d.run.hearts <= 0 || !!d.run.over || d.run.i === d.run.plan.length - 1); } catch (e) { return false; } }
 function clearRun() { savedRun = null; try { localStorage.removeItem('makimatka-run'); } catch (e) {} }
 function loadRun() {
   const d = JSON.parse(savedRun); run = { ...d.run, perks: d.run.perks.map(id => PERKS.find(q => q.id === id)).filter(Boolean) };
   COMPS = fromPlan(run.plan); if (!COMPS[run.i]) throw new Error('bad save');
-  run = { xp: 0, lvl: 1, lvUp: 0, cnt: { tel: 0 }, hurt: 0, ...run }; // saved before the levels existed
+  run = { lvUp: 0, cnt: { tel: 0 }, hurt: 0, heroId: 'nuori', ...run }; // saved before the levels existed
   if (d.at === 'node') comp = null;
   else if (d.at !== 'map') { comp = d.comp; setupHill(run.i, d.mod); J = null; phase = 'title'; }
   return d.at;
@@ -2145,7 +2291,7 @@ function titleStats() {
   const sm = meta.stakeMax || 0; meta.stake = Math.min(meta.stake || 0, sm);
   $('tStake').innerHTML = sm ? `<div class="chips">${STAKES.slice(0, sm + 1).map((x, i) => `<button class="chip${i === meta.stake ? ' on' : ''}" data-k="${i}">Panos ${i}</button>`).join('')}</div><p class="muted" style="margin:4px 0 0">${esc(STAKES[meta.stake].n)}: ${esc(meta.stake ? STAKES.slice(1, meta.stake + 1).map(x => x.d.replace(/^Lisäksi /, '')).join(' ') : 'tavallinen kausi.')}${meta.stake ? ` Mainetta +${meta.stake * 25} %.` : ''}</p>` : '';
   $('tStake').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { meta.stake = +b.dataset.k; saveMeta(); titleStats(); });
-  $('tYear').textContent = `Kausi ${meta.seasons + 1} · arvokisat: ${goalOf(meta.seasons + 1)}`;
+  $('tYear').textContent = `Kausi ${meta.seasons + 1} · ${goalOf(meta.seasons + 1)}`;
 }
 function perkTags(el) {
   const ps = run.perks.filter((p, i) => p.id !== 'yllat' && run.perks.indexOf(p) === i); // an opened package is of no more interest
@@ -2172,8 +2318,13 @@ function showIntro() {
   $('iTgt').onclick = showTarget; $('iTgt').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); showTarget(); } };
   const info = []; // only what is out of the ordinary
   if (hill.mod !== 'calm') info.push(`<h3>${m.n}</h3><div class="muted" style="color:#f4f8fc">${m.d}</div>`);
-  if (comp.prequal) info.push('<div style="color:#5ee08a">Olet cupin top-10:ssä, joten ohitat karsinnan.</div>');
+  if (comp.prequal && !comp.teams) info.push('<div style="color:#5ee08a">Olet cupin top-10:ssä, joten ohitat karsinnan.</div>');
   for (const q of run.quests) info.push(`<div style="color:#ffc53d">${esc(q.n)}: ole ${q.top} parhaan joukossa.</div>`);
+  if (comp.teams) info.push(`<h3>Joukkuekilpailu</h3><div class="muted" style="color:#f4f8fc">Suomen joukkue: ${comp.teams[0][1].map(n => n === ME ? 'sinä' : esc(n)).join(', ')}. Jokainen hyppää kaksi kierrosta, ja pisteet lasketaan yhteen.</div>`);
+  { const me = wcSorted().findIndex(e => e[0] === ME) + 1, has = run.cup[d.ser][ME] > 0, now = has ? ` (olet nyt ${me}.)` : '';
+    if (dblOf(d)) info.push('<div style="color:#ffc53d">Tuplapisteet cupiin.</div>');
+    if (d.ser !== 'w') info.push(`<div style="color:#9fd3ff">Nousu ${SERIES[d.ser === 's' ? 'k' : 'w'].to}: ${SERIES[d.ser].g} top 5${now}.</div>`);
+    else if (d.ev !== 'ol') info.push(`<div style="color:#9fd3ff">Olympiapaikka: maailmancupin top 10${now} tai MM-kisojen top 6${run.mmPos ? ` (MM-kisoissa olit ${run.mmPos < 99 ? run.mmPos + '.' : 'ulkona'})` : ''}.</div>`); }
   if (run.rival) info.push(`<div style="color:#ff9f43">Rivaali ${esc(run.rival.n)}: ”${esc(comp.quote)}” <span style="color:#a9bdd4">· keskinäiset ${run.duel[0]}–${run.duel[1]}</span></div>`);
   if (comp.pressQ && !comp.press && !comp.res.r1) info.push(`<h3>Lehdistö</h3><div class="muted" style="color:#f4f8fc">Mäkiuutisten toimittaja kysyy tavoitettasi tälle kisalle.</div><div class="opts" id="iPress">${comp.pressQ.map((k, i) => optHtml({ n: `”${PRESS[k].n}”`, d: PRESS[k].d, ic: k === 'ei' ? 'calm' : k === 'rivaali' ? 'skull' : 'trophy' }, i)).join('')}</div>`);
   if (comp.press && comp.press !== 'ei') info.push(`<div style="color:#ffc53d">Lupasit: ”${PRESS[comp.press].n}” ${PRESS[comp.press].d}</div>`);
@@ -2214,7 +2365,7 @@ function jumpDoneAfter(r, st) {
   const R = comp.res[rd];
   const list = Object.entries(R).map(([n, v]) => [n, rd === 'r2' ? (comp.res.r1[n] ? comp.res.r1[n].pts : 0) + v.pts : v.pts, v.d]).sort((a, b) => b[1] - a[1]);
   const myPos = list.findIndex(e => e[0] === ME) + 1;
-  const cut = rd === 'qual' ? 30 : rd === 'r1' ? 20 : 0;
+  const cut = comp.teams ? 0 : rd === 'qual' ? 30 : rd === 'r1' ? 20 : 0;
   let verdict = '', ok = true;
   if (cut && myPos > cut) { ok = false; verdict = rd === 'qual' ? `Sija ${myPos}. Karsinta ei mennyt läpi.` : `Sija ${myPos}. Et päässyt toiselle kierrokselle.`; comp.out = true; }
   else verdict = rd === 'r2' ? `Kisan sijoitus: ${myPos}.` : `Sija ${myPos}. Jatkat ${rd === 'qual' ? 'ensimmäiselle kierrokselle' : 'toiselle kierrokselle'}!`;
@@ -2229,11 +2380,10 @@ function jumpDoneAfter(r, st) {
   comp.nextFn = null;
   if (comp.out || rd === 'r2') { $('bNext').textContent = 'Kisan tulokset'; comp.nextFn = compResults; saveRun('results'); }
   else { comp.round = rd === 'qual' ? 'r1' : 'r2'; $('bNext').textContent = RN[comp.round]; comp.nextFn = startRound; saveRun('round'); }
-  if (run.lvUp && comp.nextFn === startRound) $('bNext').textContent = `Taso ${run.lvl - run.lvUp + 1}! Valitse palkinto`;
   const bagR = () => { if (comp.nextFn === startRound) renderBag('rBag', bagR); else $('rBag').innerHTML = ''; }; bagR();
   show('sResult');
 }
-$('bNext').onclick = () => { const go = () => comp.nextFn && comp.nextFn(); if (!comp.practice && run.lvUp && comp.nextFn === startRound) showLevel(go); else go(); };
+$('bNext').onclick = () => { if (comp.nextFn) comp.nextFn(); };
 $('bNext2').onclick = () => comp.nextFn2 && comp.nextFn2();
 // ---------- Practice mode ----------
 const PMODS = ['calm', 'head', 'tail', 'gusty', 'storm', 'snow', 'fog', 'ice', 'random'];
@@ -2277,13 +2427,14 @@ function finishCompSim() {
   if (!comp.res.r2 || !Object.keys(comp.res.r2).length) { comp.round = 'r2'; prepRound(); }
   const fin = Object.keys(comp.res.r2).map(n => [n, comp.res.r1[n].pts + comp.res.r2[n].pts, comp.res.r2[n].d]).sort((a, b) => b[1] - a[1]);
   const ev = hill.def.ev, tour = ev && EVENTS[ev].len && !EVENTS[ev].cup, cup = run.cup[hill.def.ser], big = ev && EVENTS[ev].big; if (tour) run.tour[ev] = run.tour[ev] || {};
-  fin.forEach((e, i) => { if (i < 20 && !big) cup[e[0]] += WCP[i]; if (tour) run.tour[ev][e[0]] = (run.tour[ev][e[0]] || 0) + e[1]; });
+  const dbl = dblOf(hill.def) ? 2 : 1;
+  fin.forEach((e, i) => { if (i < 20 && !big) cup[e[0]] += WCP[i] * dbl; if (tour) run.tour[ev][e[0]] = (run.tour[ev][e[0]] || 0) + e[1]; });
   return fin;
 }
 function compResults() {
-  const fin = finishCompSim();
-  const pos = fin.findIndex(e => e[0] === ME) + 1;
-  const big = hill.def.ev && EVENTS[hill.def.ev].big, pts = !big && pos > 0 && pos <= 20 ? WCP[pos - 1] : 0;
+  const fin = finishCompSim(), teams = comp.teams ? teamRows(fin) : null;
+  const pos = teams ? teams.findIndex(e => e.c === 'FIN') + 1 : fin.findIndex(e => e[0] === ME) + 1;
+  const big = hill.def.ev && EVENTS[hill.def.ev].big, pts = !big && pos > 0 && pos <= 20 ? WCP[pos - 1] * (dblOf(hill.def) ? 2 : 1) : 0;
   if (pos === 1) run.wins++; if (pos > 0 && pos <= 3) run.podiums++;
   if (run.veteran) run.vetLift += .01 * run.veteran;
   comp.pos = pos;
@@ -2293,7 +2444,7 @@ function compResults() {
   const xpTxt = gainXp([[pos === 1 ? 25 : pos && pos <= 3 ? 12 : pos && pos <= 10 ? 5 : 0, pos === 1 ? 'voitto' : pos <= 3 ? 'palkintopalli' : 'kärkikymmenikkö'], [hit ? 8 : 0, 'tähtitavoite']]);
   chal('comp', { pos, big, ev: hill.def.ev });
   // the rival: who was ahead, and he trains harder after a loss
-  const rv = run.rival, rpos = rv ? fin.findIndex(e => e[0] === rv.n) + 1 || 99 : 0, ahead = pos > 0 && pos < rpos;
+  const rv = teams ? null : run.rival, rpos = rv ? fin.findIndex(e => e[0] === rv.n) + 1 || 99 : 0, ahead = pos > 0 && pos < rpos;
   if (rv && (pos || rpos < 99)) { run.duel[ahead ? 0 : 1]++; rv.s = Math.min(.985, rv.s + .009 + (ahead ? .007 : 0)); }
   let pressTxt = '';
   if (comp.press === 'voitto' && pos !== 1 && !hill.def.final) { run.hearts--; run.hurt = (run.hurt || 0) + 1; pressTxt = 'Lupasit voiton etkä voittanut: −1 sydän.'; }
@@ -2315,39 +2466,55 @@ function compResults() {
   if (owned('kymp') && !(pos > 0 && pos <= 3)) bill(perkOf('kymp').n, -25);
   if (!hit) { comp.heartLost = true; run.hurt = (run.hurt || 0) + 1; run.hearts -= run.doubleCrash ? 2 : 1; comp.lossWhy = `tähtiä ${comp.stars} / ${comp.target}`; }
   $('cKick').textContent = `${hill.def.city} · ${hill.def.land}${evLabel(hill.def) ? ' · ' + evLabel(hill.def) : ''}`;
-  $('cTitle').textContent = pos === 1 ? 'Voitto!' : pos > 0 && pos <= 3 ? `${pos}. sija: palkintopallilla!` : pos > 0 ? `${pos}. sija` : 'Ulos kisasta';
+  $('cTitle').textContent = teams ? (pos <= 3 ? `Suomi ${pos}. – mitali!` : `Suomi ${pos}.`) : pos === 1 ? 'Voitto!' : pos > 0 && pos <= 3 ? `${pos}. sija: palkintopallilla!` : pos > 0 ? `${pos}. sija` : 'Ulos kisasta';
   $('cVerdict').innerHTML = hit ? `<span style="color:#ffc53d">★ ${comp.stars} / ${comp.target}</span> <span style="color:#5ee08a">Tavoite saavutettu!</span>` : `<span style="color:#ff6b6b">★ ${comp.stars} / ${comp.target}: tavoite jäi saavuttamatta, −${run.doubleCrash ? 2 : 1} sydän</span>`;
   if (place) $('cVerdict').innerHTML += `<br><span style="color:#ffc53d">Sijoituksesta +${place} ★</span>`;
   $('cVerdict').innerHTML += news + xpTxt + (rv ? `<br><span style="color:#ff9f43">${ahead ? `Olit rivaalia ${esc(rv.n)} edellä` : `${esc(rv.n)} oli edelläsi`} (${rpos < 99 ? rpos + '.' : 'ei 2. kierroksella'}) · keskinäiset ${run.duel[0]}–${run.duel[1]}</span>` : '') + (pressTxt ? `<br><span style="color:#ffc53d">${pressTxt}</span>` : '');
   const wc = wcSorted(); const wcPos = wc.findIndex(e => e[0] === ME) + 1;
   $('cStats').innerHTML = (big ? statBox(pos ? pos + '.' : '–', 'arvokisassa') : statBox('+' + pts, 'cup-pisteitä')) + statBox(wcPos + '.', 'cup-sijasi') + statBox(`${Math.max(0, run.hearts)}/${run.maxHearts}`, 'sydämet');
-  let html = '<h3>Kisan tulokset</h3>' + (fin.length ? boardRows(fin, e => `<em>${f1(e[2])} m</em><i>${f1(e[1])}</i>`) : '');
-  let cereData = null; const ev = hill.def.ev;
-  if (ev && EVENTS[ev].len && hill.def.en === EVENTS[ev].len) { // a cup or the Mäkiviikko is decided
-    const E = EVENTS[ev], tl = E.cup ? wc : Object.entries(run.tour[ev] || {}).sort((a, b) => b[1] - a[1]), tp = tl.findIndex(e => e[0] === ME) + 1;
-    if (!E.cup) html += `<h3>${E.n}: kokonaiskilpailu</h3>` + boardRows(tl, e => `<em></em><i>${f1(e[1])}</i>`);
+  let html = teams ? '<h3>Joukkueet</h3>' + teams.map((e, i) => `<div class="${e.c === 'FIN' ? 'me' : ''}"><i style="text-align:left">${i + 1}.</i><span>${esc(e.lab)}<span class="cc">${e.c}</span></span><em></em><i>${f1(e[1])}</i></div>`).join('') + '<h3>Hyppääjät</h3>' + boardRows(fin, e => `<em>${f1(e[2])} m</em><i>${f1(e[1])}</i>`) : '<h3>Kisan tulokset</h3>' + (fin.length ? boardRows(fin, e => `<em>${f1(e[2])} m</em><i>${f1(e[1])}</i>`) : '');
+  // ceremonies: the size grows with the stage (Suomen cup flowers, Kontinental cup medals, World Cup trophies, the Olympics)
+  let cereData = null, upTxt = ''; const ev = hill.def.ev, ser = hill.def.ser;
+  if (ev && EVENTS[ev].len && !EVENTS[ev].cup && hill.def.en === EVENTS[ev].len) { // the Mäkiviikko is decided
+    const E = EVENTS[ev], tl = Object.entries(run.tour[ev] || {}).sort((a, b) => b[1] - a[1]), tp = tl.findIndex(e => e[0] === ME) + 1;
+    html += `<h3>${E.n}: kokonaiskilpailu</h3>` + boardRows(tl, e => `<em></em><i>${f1(e[1])}</i>`);
     chal('tour', { ev, tp });
-    if (tp && tp <= 3 && tl[tp - 1][1] > 0) run.bonus += { sc: [15, 8, 4], kc: [25, 14, 7], mv: [45, 28, 15] }[ev][tp - 1];
-    cereData = [E.cup ? 'local' : 'tour', tp === 1 ? `Voitit ${E.g}!` : `${E.g} voitti ${tl[0][0]}`, `${E.n} · kokonaiskilpailu${tp > 1 ? ` · sinä olit ${tp}.` : ''}`, tl.slice(0, 3)];
-    const up = COMPS[run.i + 1]; if (run.hearts > 0 && up && up.ser !== hill.def.ser) run.note = `Nousit ${SERIES[up.ser].to}! Vastus kovenee, ja cup-pisteet alkavat alusta.`;
+    if (tp && tp <= 3 && tl[tp - 1][1] > 0) run.bonus += [45, 28, 15][tp - 1];
+    cereData = ['big', tp === 1 ? `Voitit ${E.g}!` : `${E.g} voitti ${tl[0][0]}`, `${E.n} · kokonaiskilpailu${tp > 1 ? ` · sinä olit ${tp}.` : ''}`, tl.slice(0, 3), 'trophy'];
   }
-  if (big) cereData = ['medal', `${ev === 'ol' ? 'Olympiakultaa' : 'Maailmanmestari'}: ${fin[0][0]}`, `${EVENTS[ev].n} · ${hill.def.city}${pos ? ` · sinä olit ${pos}.` : ''}`, fin.slice(0, 3)];
-  if (ev && EVENTS[ev].big && pos > 0 && pos <= 3) {
+  if (!big && lastOfSer(run.i)) { // a cup is decided: move up, or the career ends here
+    const tp = wcSorted().findIndex(e => e[0] === ME) + 1, S = SERIES[ser];
+    chal('tour', { ev: { s: 'sc', k: 'kc', w: 'wc' }[ser], tp });
+    if (tp && tp <= 3) run.bonus += { s: [15, 8, 4], k: [25, 14, 7], w: [60, 35, 20] }[ser][tp - 1];
+    cereData = [{ s: 'local', k: 'kc', w: 'big' }[ser], tp === 1 ? `Voitit ${S.g}!` : `${S.g} voitti ${wc[0][0]}`, `${S.n} · kokonaiskilpailu${tp > 1 ? ` · sinä olit ${tp}.` : ''}`, wc.slice(0, 3), { s: 'flower', k: 'medal', w: 'trophy' }[ser]];
+    if (ser !== 'w') {
+      const up = COMPS[run.i + 1];
+      if (tp >= 1 && tp <= 5) { if (run.hearts > 0) { heal(); run.note = `Nousit ${SERIES[up.ser].to}! Sait sydämen takaisin. Vastus kovenee, ja cup-pisteet alkavat alusta.`; } }
+      else run.over = `${S.n}: sija ${tp || '–'}, nousuun tarvittiin top 5`;
+    } else if (tp >= 1 && tp <= 10 || run.mmPos >= 1 && run.mmPos <= 6) { if (run.hearts > 0) { heal(); run.note = 'Sait olympiapaikan! Edessä on uran suurin kisa.'; } }
+    else run.over = `Olympiapaikka jäi saamatta: maailmancupissa sija ${tp || '–'}${run.mmPos ? `, MM-kisoissa ${run.mmPos}.` : ''}`;
+    if (run.over) upTxt = `<br><span style="color:#ff6b6b">${esc(run.over)}. Ura päättyy tähän.</span>`;
+    else if (run.hearts > 0) upTxt = `<br><span style="color:#5ee08a">${ser === 'w' ? 'Olympiapaikka varmistui!' : `Nousit ${SERIES[COMPS[run.i + 1].ser].to}!`}</span>`;
+  }
+  if (ev === 'mm') run.mmPos = Math.min(run.mmPos || 99, pos || 99);
+  if (ev === 'ol' && !teams) run.olPos = Math.min(run.olPos || 99, pos || 99);
+  if (big) cereData = [ev === 'ol' ? 'ol' : 'big', `${ev === 'ol' ? 'Olympiakultaa' : 'Maailmanmestari'}: ${teams ? teams[0].lab : fin[0][0]}`, `${evLabel(hill.def)} · ${hill.def.city}${pos ? ` · ${teams ? 'Suomi oli' : 'sinä olit'} ${pos}.` : ''}`, (teams || fin).slice(0, 3), 'medal'];
+  if (big && pos > 0 && pos <= 3) {
     const med = ['Kultaa', 'Hopeaa', 'Pronssia'][pos - 1];
     run.medals.push({ ev, pos }); run.bonus += (ev === 'ol' ? [60, 40, 25] : [40, 25, 15])[pos - 1];
     meta.medals = meta.medals || { g: 0, s: 0, b: 0 }; meta.medals['gsb'[pos - 1]]++; saveMeta();
-    cereData = ['medal', `${med}!`, `${EVENTS[ev].n} · ${hill.def.city}`, fin.slice(0, 3)];
+    cereData = [ev === 'ol' ? 'ol' : 'big', `${med}!`, `${evLabel(hill.def)} · ${hill.def.city}`, (teams || fin).slice(0, 3), 'medal'];
   }
   html += `<h3>${SERIES[run.ser].n}</h3>` + boardRows(wc, e => `<em></em><i>${e[1]}</i>`);
-  $('cBoard').innerHTML = html;
-  $('bComp').textContent = run.hearts <= 0 ? 'Kausi päättyi' : hill.def.final ? 'Kauden päätös' : 'Valitse kortti';
+  $('cBoard').innerHTML = html; $('cVerdict').innerHTML += upTxt;
+  $('bComp').textContent = run.hearts <= 0 || run.over ? 'Kausi päättyi' : hill.def.final ? 'Kauden päätös' : 'Valitse kortti';
   saveRun('cards');
   const fin2 = () => { show('sComp'); SND.soi(!hit ? 'sydan_pois' : pos === 1 ? 'voitto' : 'tavoite'); };
-  if (cereData) showCeremony(cereData[0], cereData[1], cereData[2], cereData[3], fin2); else fin2();
+  if (cereData) showCeremony(cereData[0], cereData[1], cereData[2], cereData[3], fin2, cereData[4]); else fin2();
 }
-const afterComp = () => { if (run.hearts <= 0) endSeason(false); else if (run.lvUp > 0) showLevel(afterComp); else if (hill.def.final) endSeason(true); else showCards(); };
+const afterComp = () => { if (run.lvUp > 0) showLevel(afterComp); else if (run.hearts <= 0) endSeason(false); else if (run.over) endSeason(false, false, run.over); else if (hill.def.final) endSeason(true); else showCards(); };
 $('bComp').onclick = () => afterComp();
-function unlocked(p) { return !p.lock || meta.un.includes(p.id); }
+function unlocked(p) { return (!p.lock || meta.un.includes(p.id)) && (!p.hl || heroUn().includes(p.id)); }
 const RW = { 1: .45, 2: .25, 3: .17, 4: .17 }, RLBL = { 1: 'Tavallinen', 2: 'Harvinainen', 3: 'Haaste', 4: 'Sattuma' };
 const owned = id => run.perks.filter(q => q.id === id).length;
 // random cards the player can still get; rare = only this rarity (or a list), skip = ids already on offer
@@ -2405,12 +2572,12 @@ function renderBag(el, redraw) {
 }
 function wallet(el) {
   const me = wcSorted().findIndex(e => e[0] === ME) + 1;
-  $(el).innerHTML = `<span>${heartsHtml()}</span><span style="color:#ffc53d">${pxIcon('coin')}${run.money} mk</span><span>${pxIcon('bag')}${run.bag.length}/${BAG}</span><span class="xp">Taso ${run.lvl || 1}<i><b style="width:${Math.round(100 * (run.xp || 0) / xpNeed(run.lvl || 1))}%"></b></i></span>${run.cup[run.ser][ME] ? `<span>Cup ${me}.</span>` : ''}`;
+  $(el).innerHTML = `<span>${heartsHtml()}</span><span style="color:#ffc53d">${pxIcon('coin')}${run.money} mk</span><span>${pxIcon('bag')}${run.bag.length}/${BAG}</span><span class="xp">Taso ${hx().lvl}<i><b style="width:${Math.round(100 * hx().xp / xpNeed(hx().lvl))}%"></b></i></span>${run.cup[run.ser][ME] ? `<span>Cup ${me}.</span>` : ''}`;
 }
 
 // ---------- Stops between competitions ----------
 // prices go up 4 % for every competition held
-const PRICE = { 1: 65, 2: 120, 3: 70, 4: 70 }, HEAL = 90, cost = v => Math.round(v * (1 + .04 * run.cal) / 5) * 5;
+const PRICE = { 1: 65, 2: 120, 3: 70, 4: 70 }, HEAL = 90, cost = v => Math.round(v * (1 + .04 * eff(Math.min(run.cal, COMPS.length - 1))) / 5) * 5;
 // a competition the player leaves out is still held: the rivals collect their points
 function simSkipped(upTo) {
   const won = [], i0 = run.i, c0 = comp;
@@ -2422,7 +2589,7 @@ function simSkipped(upTo) {
 }
 function enterNode(col) {
   const n = run.path[run.L][col]; run.trail[run.L] = col;
-  if (n.t === 'comp') { simSkipped(n.i); run.i = n.i; if (COMPS[n.i].ev === 'ol') showTrip(introComp); else introComp(); return; }
+  if (n.t === 'comp') { simSkipped(n.i); run.i = n.i; const d = COMPS[n.i]; if (d.ev && EVENTS[d.ev].big && d.en === 1) showTrip(introComp, d.ev); else introComp(); return; }
   const c = run.path[run.L].find(m => m.t === 'comp'), N = run.node = { t: n.t, news: c ? simSkipped(c.i + 1) : [], done: null };
   comp = null;
   if (n.t === 'shop') stockShop(N);
@@ -2486,7 +2653,7 @@ function renderStore(N) {
   e.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (!armed(b, 'Varma?')) return; pay(Math.floor(itemOf(run.bag[+b.dataset.v]).c / 2)); run.bag.splice(+b.dataset.v, 1); again(); });
 }
 $('bNode').onclick = advance;
-function endSeason(done, quit) {
+function endSeason(done, quit, why) {
   clearRun();
   const wc = wcSorted(), pos = wc.findIndex(e => e[0] === ME) + 1, myPts = Object.values(run.cup).reduce((a, c) => a + c[ME], 0), wcp = run.cup.w[ME];
   const gain = Math.round(myPts / 8) + run.wins * 10 + run.podiums * 4 + (done ? 15 : 0) + run.bonus + Math.floor(run.money / 20) + (done && pos === 1 ? 50 : 0);
@@ -2495,14 +2662,14 @@ function endSeason(done, quit) {
   if (myPts > meta.best) meta.best = myPts;
   if (wcp > 0 && (!meta.bestRank || pos < meta.bestRank)) meta.bestRank = pos; // only the World Cup counts
   saveMeta();
-  $('eKick').textContent = `Kausi ${run.year} · ` + (done ? 'hypätty loppuun' : quit ? `lopetit, ${run.jumped} kisaa hypätty` : `sydämet loppuivat, ${COMPS[run.i].city}`);
-  $('eTitle').textContent = done ? (pos === 1 ? 'Maailmancupin voittaja!' : `Cupin ${pos}. sija`) : 'Kausi katkesi';
+  $('eKick').textContent = `Kausi ${run.year} · ` + (done ? 'ura huipentui olympialaisiin' : quit ? `lopetit, ${run.jumped} kisaa hypätty` : why || `sydämet loppuivat, ${COMPS[run.i].city}`);
+  $('eTitle').textContent = done ? (run.olPos === 1 ? 'Olympiavoittaja!' : run.olPos <= 3 ? 'Olympiamitalisti!' : run.olPos < 99 ? `Olympialaisten ${run.olPos}. sija` : 'Olympialaiset jäivät karsintaan') : 'Kausi katkesi';
   $('eStats').innerHTML = statBox(myPts, 'cup-pisteet') + statBox(run.best ? f1(run.best) : '–', 'pisin hyppy, m') + statBox('+' + gain2, 'mainetta');
   $('eBoard').innerHTML = `<h3>${SERIES[run.ser].g} kokonaistilanne</h3>` + boardRows(wc, e => `<em></em><i>${e[1]}</i>`);
   perkTags($('ePerks'));
   if (run.medals.length) $('ePerks').insertAdjacentHTML('afterbegin', run.medals.map(m => `<span style="background:#3a2a10;border-color:#ffc53d;color:#ffc53d">${['Kulta', 'Hopea', 'Pronssi'][m.pos - 1]} · ${EVENTS[m.ev].n}</span>`).join(''));
   makeBackdrop(run.i);
-  if (done) showCeremony('cup', pos === 1 ? 'Voitit maailmancupin!' : `Maailmancupin voitti ${wc[0][0]}`, `Maailmancup · kokonaistilanne${pos > 1 ? ` · sinä olit ${pos}.` : ''}`, wc.slice(0, 3), () => show('sEnd')); else show('sEnd');
+  show('sEnd');
 }
 $('bAgain').onclick = () => { titleStats(); show('sTitle'); };
 let shopFrom = 'sTitle';
@@ -2510,7 +2677,7 @@ function renderShop() {
   $('shMaine').textContent = `${meta.maine} mainetta`;
   const chN = id => CHALS.find(c => c.id === id).n, sub = t => `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${t}</h3>`;
   let h = sub('Hahmo');
-  for (const [id, x] of Object.entries(HEROES)) { const ok = open_(x), on = meta.hero === id || !open_(HEROES[meta.hero] || {}) && id === 'nuori'; h += `<div${ok ? '' : ' class="ch"'}><span><h3>${esc(x.n)}</h3><p>${esc(ok ? x.d : `Avautuu haasteesta ${chN(x.ch)}.`)}</p></span>${on ? '<span class="done">Valittu</span>' : `<button class="ghost" data-h="${id}" ${ok ? '' : 'disabled'}>Valitse</button>`}</div>`; }
+  for (const [id, x] of Object.entries(HEROES)) { const ok = open_(x), on = meta.hero === id || !open_(HEROES[meta.hero] || {}) && id === 'nuori'; const L = (meta.hx || {})[id] || { lvl: 1 }; h += `<div${ok ? '' : ' class="ch"'}><span><h3>${esc(x.n)} <small style="color:#9fd3ff;font-size:12px;display:block;font-weight:400">taso ${L.lvl} · kortteja avattu ${heroUn(id).length}/${PERKS.filter(p => p.hl).length}</small></h3><p>${esc(ok ? x.d : `Avautuu haasteesta ${chN(x.ch)}.`)}</p></span>${on ? '<span class="done">Valittu</span>' : `<button class="ghost" data-h="${id}" ${ok ? '' : 'disabled'}>Valitse</button>`}</div>`; }
   h += sub('Puku') + '<div class="suits" style="background:none;padding:0">' + Object.entries(SUITS).map(([id, x]) => `<button data-c="${id}" class="ghost${suitC() === x.c ? ' on' : ''}" ${open_(x) ? '' : 'disabled'} aria-label="${esc(x.n)}"><i style="background:${x.c[0]};border-bottom:5px solid ${x.c[1]}"></i>${open_(x) ? esc(x.n) : 'Lukittu'}</button>`).join('') + '</div>';
   h += '<p class="muted" style="font-size:13px;margin:0">Lukitut puvut ja hahmot avautuvat haasteista (lista alempana).</p>';
   for (const [cat, title] of [['gear', 'Varusteet'], [undefined, 'Harjoittelu']]) { h += `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${title}</h3>`;
@@ -2594,6 +2761,7 @@ function pxIcon(k) {
 }
 // ---------- Star score: (FIS points + bonus) x multiplier ----------
 function compTarget(i, h) {
+  i = eff(i);
   const big = h.def.ev && EVENTS[h.def.ev].big;
   return Math.round(2 * (h.base + 55) * .84 * Math.pow(1.06, i) * (1 + .05 * Math.max(0, i - 4)) * (big ? 1.15 : 1) * (run && run.tm || 1) * stakeTgt() / 5) * 5; // steeper from the 6th competition on
 }
@@ -2782,8 +2950,8 @@ function drawMap(now) {
   const line = (a, b, col, dash, w = 2) => { const n = Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1]) | 0); g.fillStyle = col; for (let j = 0; j <= n; j++) if (!dash || j % 6 < 3) g.fillRect(Math.round(lerp(a[0], b[0], j / n)), Math.round(lerp(a[1], b[1], j / n)), w, w); };
   const hop = (a, b, col, dash, dy = 0) => { const p = a.r === r ? [a.x, a.y + dy] : b.r === r && GATE[b.r + a.r], q = b.r === r ? [b.x, b.y + dy] : a.r === r && GATE[a.r + b.r]; if (p && q) line(p, q, col, dash); };
   const been = run.trail.slice(0, run.L).map((c, l) => nodeXY(run.path[l][c]));
-  for (let i = 1; i < been.length; i++) hop(been[i - 1], been[i], '#7a5200', false, 1);
-  for (let i = 1; i < been.length; i++) hop(been[i - 1], been[i], '#ffc53d');
+  // the road travelled: only a faint grey line, so a whole season does not turn the map into a tangle
+  g.globalAlpha = .28; for (let i = 1; i < been.length; i++) { const p = been[i - 1], q = been[i]; if (p.r === r && q.r === r) line([p.x, p.y], [q.x, q.y], '#b9c6da', false, 1); } g.globalAlpha = 1;
   if (been.length) for (const c of open) hop(been[been.length - 1], nodeXY(run.path[run.L][c]), '#e63946', true);
   const dot = (x, y, R, fl, ring) => {
     const disc = (k, col) => { g.fillStyle = col; g.fillRect(x - k, y - k + 2, 2 * k + 1, 2 * k - 3); g.fillRect(x - k + 1, y - k + 1, 2 * k - 1, 2 * k - 1); g.fillRect(x - k + 2, y - k, 2 * k - 3, 2 * k + 1); };
@@ -2834,7 +3002,7 @@ function selectNode(c) {
   $('mInfo').innerHTML = race && n.t !== 'comp' ? `Väliin jää ${esc(COMPS[race.i].city)}: muut keräävät sieltä cup-pisteet.` : nodeInfo(n);
 }
 function mapTitle(s) { const e = $('mTitle'); e.textContent = s; e.style.fontSize = s.length > 15 ? '21px' : '29px'; }
-function evLabel(d) { if (!d.ev) return d.ser ? SERIES[d.ser].n : ''; const e = EVENTS[d.ev]; return e.len ? `${e.n} ${d.en}/${e.len}` : e.n; }
+function evLabel(d) { if (!d.ev) return d.ser ? SERIES[d.ser].n : ''; const e = EVENTS[d.ev], b = e.fn && d.en === e.len ? e.fn : e.len ? `${e.n} ${d.en}/${e.len}` : e.n; return d.sub ? `${b} · ${d.sub}` : b; }
 function showMap() {
   const lay = run.path[run.L], open = openCols(), many = open.length > 1, now = performance.now();
   let next = run.L; while (!run.path[next].some(n => n.t === 'comp')) next++;
@@ -2888,59 +3056,76 @@ function showJudges(r, st, done) {
   jTimers.push(setTimeout(jFinish, t));
 }
 // ---------- Medal / trophy ceremony ----------
-// The mayor of the town walks in front of the podium and hangs the medals: bronze, silver, then gold.
-function drawMayor(g, t) {
-  const W = [[0, 212], [1.3, 140], [2.0, 140], [3.4, 60], [4.1, 60], [4.9, 100], [99, 100]];
-  let k = 0; while (t > W[k + 1][0]) k++;
-  const [t0, x0] = W[k], [t1, x1] = W[k + 1], walk = x0 !== x1, x = Math.round(lerp(x0, x1, clamp((t - t0) / (t1 - t0), 0, 1))), y = 128, st = walk ? (t * 8 | 0) % 2 : 0;
-  const give = !walk && k > 0;
-  g.fillStyle = '#10182a'; g.fillRect(x - 2, y - 3 + st, 2, 3); g.fillRect(x + 1, y - 3 + (1 - st), 2, 3); // legs
-  g.fillStyle = '#2b3040'; g.fillRect(x - 2, y - 12, 5, 9); // suit
-  g.fillStyle = '#f4f8fc'; g.fillRect(x, y - 12, 1, 3);
-  g.fillStyle = '#ffc53d'; g.fillRect(x - 2, y - 12, 1, 2); g.fillRect(x + 2, y - 12, 1, 2); g.fillRect(x - 1, y - 10, 1, 1); g.fillRect(x + 1, y - 10, 1, 1); g.fillRect(x, y - 9, 1, 1); // chain of office
-  g.fillStyle = '#f0c8a0'; g.fillRect(x - 1, y - 16, 3, 4); g.fillStyle = '#8a8f9c'; g.fillRect(x - 1, y - 17, 3, 1); // head, grey hair
-  g.fillStyle = '#2b3040'; if (give) { g.fillRect(x + 3, y - 17, 1, 6); g.fillStyle = '#ffc53d'; g.fillRect(x + 3, y - 19, 2, 2); } else g.fillRect(x + 3, y - 11, 1, 5);
-}
 const ceCv = $('ceCv'), ceg = ceCv.getContext('2d');
 let cere = null;
 function cereColor(n) { if (n === ME) return '#e63946'; const r = rival(n); const f = FLAGS[r.c] || ['#ffffff', '#2b6cb0', '#ffffff']; return f.find(c => c !== '#ffffff') || '#2b6cb0'; }
 function drawCere(now) {
   if (!cere) return;
-  const t = (now - cere.t0) / 1000, g = ceg; g.imageSmoothingEnabled = false;
-  const p = PAL[cere.sky] || PAL.day;
+  const t = (now - cere.t0) / 1000, g = ceg, C = cere.C, ol = cere.kind === 'ol'; g.imageSmoothingEnabled = false;
+  const p = PAL[cere.sky] || PAL.day, B = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   for (let y = 0; y < 150; y++) { const k = y / 110 * (p.sky.length - 1), i = Math.min(p.sky.length - 2, k | 0); for (let x = 0; x < 200; x += 1) { g.fillStyle = (k - i) > thr(x, y) ? p.sky[i + 1] : p.sky[i]; g.fillRect(x, y, 1, 1); } }
+  if (ol) { // the ski stadium at night, fireworks and the Olympic flame
+    if (t > 1) fireworks((x, y, c) => B(x, y, 1, 1, c), 200, 150, t, 4, .55);
+    for (const mx of [44, 132]) { B(mx, 18, 1, 96, '#2a3660'); B(mx - 3, 16, 7, 3, '#fff4c8'); B(mx - 2, 19, 5, 1, '#c8b070'); }
+    B(14, 24, 9, 90, '#1e2a52'); B(12, 22, 13, 3, '#2a3a6a'); for (let y = 30; y < 110; y += 8) B(17, y, 3, 2, '#ffe9a0'); // the tower
+    for (let x = 22; x < 80; x++) { const y = 24 + (x - 22) * .95; B(x, y, 1, 3, '#2c3c6c'); if (x % 6 === 0) B(x, y - 1, 1, 1, '#ffe9a0'); } // the inrun
+    for (let x = 80; x < 150; x++) { const u = (x - 80) / 70, y = 82 + 26 * Math.sin(u * Math.PI / 2); B(x, y, 1, 118 - y, '#2a3a6a'); B(x, y, 1, 1, '#5a70a8'); } // the landing hill
+    B(176, 62, 5, 56, '#8a94b4'); B(179, 62, 2, 56, '#56648c'); B(169, 57, 19, 5, '#d8a848'); B(171, 62, 15, 1, '#8a6a20');
+    for (let k = 0; k < 13; k++) { const hh = Math.round((6 + 9 * hsh(k, t * 9 | 0)) * (1 - Math.abs(k - 6) / 8)), X0 = 172 + k; B(X0, 57 - hh, 1, hh, '#ff9a3a'); B(X0, 57 - (hh * .6 | 0), 1, hh * .6 | 0, '#ffd27a'); if (k > 4 && k < 8) B(X0, 57 - (hh * .3 | 0), 1, hh * .3 | 0, '#fff4c8'); }
+  }
   g.fillStyle = p.snow[1]; g.fillRect(0, 118, 200, 32); g.fillStyle = p.snow[0]; g.fillRect(0, 118, 200, 2);
-  // crowd strip
-  for (let x = 0; x < 200; x += 2) { g.fillStyle = ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a'][(x * 7) % 5]; g.fillRect(x, 112 + ((x / 2 + (t * 6 | 0)) % 2), 1, 2); }
+  const blocks = C.pod.map((h, r) => { const cx = r === 0 ? 100 : r === 1 ? 100 - C.w : 100 + C.w; return [cx - C.w / 2, C.w, h, cx]; });
+  const S = cere.stops, giveT = r => S ? S[2 - r].a + .6 : .6 + (2 - r) * .55, cheer = giveT(0);
+  // the crowd: more rows and people the bigger the competition
+  const rows = C.crowd, gap = [0, 7, 4, 2, 2][rows];
+  for (let r = 0; r < rows; r++) for (let x = (r * 3) % gap; x < 200; x += gap) {
+    const q = hsh(x, r + 3), y = 113 - r * 4 - (t > cheer && Math.sin(t * 8 + q * 30) > .3 ? 1 : 0);
+    B(x, y, 1, 2, ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a'][(q * 5) | 0]); B(x, y - 1, 1, 1, '#f0c8a0');
+    if (rows >= 4 && hsh(x + r * 50, t * 5 | 0) > .993) B(x - 1, y - 2, 3, 3, '#ffffff'); // camera flashes
+  }
   // flags rising on poles (gold centre highest)
-  const order = [1, 0, 2], poleX = [60, 100, 140];
-  if (!cere.local) order.forEach((rank, k) => {
-    const px = poleX[k], top = 22 + rank * 8; g.fillStyle = '#c8d0e0'; g.fillRect(px, top - 4, 1, 112 - top + 4);
-    const rise = clamp((t - 2.2 - rank * .1) / 2, 0, 1), fy = Math.round(lerp(100, top, sm(rise)));
+  if (C.flags) [1, 0, 2].forEach((rank, k) => {
+    const px = [60, 100, 140][k], top = 22 + rank * 8, t1 = ol ? 7.4 : 2.2; B(px, top - 4, 1, 112 - top + 4, '#c8d0e0');
+    const rise = clamp((t - t1 - rank * .1) / 2, 0, 1), fy = Math.round(lerp(100, top, sm(rise)));
     const n = cere.top[rank]; if (!n) return; const fl = flagCv(cc(n[0]), 19, 11);
     for (let q = 0; q < 19; q++) g.drawImage(fl, q, 0, 1, 11, px + 1 + q, fy + Math.round(Math.sin(q * .4 - t * 4) * .8 * Math.min(1, q / 5)), 1, 11);
   });
   // podium
-  const blocks = [[80, 40, 36, '1'], [40, 40, 26, '2'], [120, 40, 18, '3']];
-  blocks.forEach(([x, w, h, lab]) => { g.fillStyle = '#e8edf5'; g.fillRect(x, 118 - h, w, h); g.fillStyle = '#b9c6da'; g.fillRect(x + w - 3, 118 - h, 3, h); g.fillStyle = '#ffffff'; g.fillRect(x, 118 - h, w, 1); ptext(g, x + w / 2 - 1, 118 - h + 5, lab, '#56688a'); });
+  blocks.forEach(([x, w, h], r) => { B(x, 118 - h, w, h, '#e8edf5'); B(x + w - 3, 118 - h, 3, h, '#b9c6da'); B(x, 118 - h, w, 1, '#ffffff'); if (h >= 6) ptext(g, x + w / 2 - 1, 118 - h + Math.min(5, h - 5), String(r + 1), '#56688a'); else B(x + w / 2, 118 - h + 2, 1, 1, '#56688a'); });
   // athletes
-  const medalCol = ['#ffc53d', '#c8d0e0', '#d08a4a'];
   [0, 1, 2].forEach(rank => {
-    const n = cere.top[rank]; if (!n) return; const [x, w, h] = blocks[rank]; const cx = x + w / 2, base = 118 - h;
-    const given = cere.local ? t > [5.3, 3.9, 1.7][rank] : t > .6 + (2 - rank) * .55, arms = given && ((t * 3 | 0) % 2 === 0 || rank === 0);
-    const col = cereColor(n[0]), bob = given && rank === 0 ? Math.round(Math.abs(Math.sin(t * 6))) : 0;
-    g.fillStyle = '#1b1f2a'; g.fillRect(cx - 2, base - 2 - bob, 2, 2); g.fillRect(cx + 1, base - 2 - bob, 2, 2);
-    g.fillStyle = col; g.fillRect(cx - 2, base - 12 - bob, 5, 10);
-    g.fillStyle = '#ffffff'; g.fillRect(cx - 2, base - 9 - bob, 5, 1);
-    g.fillStyle = '#f0c8a0'; g.fillRect(cx - 1, base - 16 - bob, 3, 3); g.fillStyle = '#f4f8fc'; g.fillRect(cx - 2, base - 17 - bob, 5, 2);
-    g.fillStyle = col; if (arms) { g.fillRect(cx - 4, base - 17 - bob, 1, 6); g.fillRect(cx + 4, base - 17 - bob, 1, 6); } else { g.fillRect(cx - 3, base - 11 - bob, 1, 6); g.fillRect(cx + 3, base - 11 - bob, 1, 6); }
-    if (given) { g.fillStyle = medalCol[rank]; g.fillRect(cx, base - 8 - bob, 2, 2); g.fillStyle = '#2b6cb0'; g.fillRect(cx, base - 11 - bob, 1, 3); }
-    if (n[0] === ME) { g.fillStyle = '#ffc53d'; g.fillRect(cx, base - 22 - bob - Math.round(Math.abs(Math.sin(t * 4)) * 2), 1, 3); }
+    const n = cere.top[rank]; if (!n) return; const [, , h, cx] = blocks[rank], base = 118 - h;
+    const given = t > giveT(rank), raise = cere.prize === 'trophy' && rank === 0 && given, arms = raise || given && ((t * 3 | 0) % 2 === 0 || rank === 0);
+    const col = cereColor(n[0]), bob = given && rank === 0 && !raise ? Math.round(Math.abs(Math.sin(t * 6))) : 0;
+    B(cx - 2, base - 2 - bob, 2, 2, '#1b1f2a'); B(cx + 1, base - 2 - bob, 2, 2, '#1b1f2a');
+    B(cx - 2, base - 12 - bob, 5, 10, col); B(cx - 2, base - 9 - bob, 5, 1, '#ffffff');
+    B(cx - 1, base - 16 - bob, 3, 3, '#f0c8a0'); B(cx - 2, base - 17 - bob, 5, 2, '#f4f8fc');
+    g.fillStyle = col; if (arms) { g.fillRect(cx - 3, base - 19 - bob, 1, 7); g.fillRect(cx + 3, base - 19 - bob, 1, 7); } else { g.fillRect(cx - 3, base - 11 - bob, 1, 6); g.fillRect(cx + 3, base - 11 - bob, 1, 6); }
+    if (given) { if (raise) prizeAt(g, 'trophy', 0, cx, base - 23); else if (cere.prize === 'flower') prizeAt(g, 'flower', rank, cx + 3, base - 10 - bob); else if (cere.prize === 'trophy') prizeAt(g, 'trophy', rank, cx, base - 9 - bob); else prizeAt(g, 'medal', rank, cx, base - 8 - bob); }
+    if (n[0] === ME) B(cx, base - 26 - bob - Math.round(Math.abs(Math.sin(t * 4)) * 2), 1, 3, '#ffc53d');
   });
-  if (cere.local) drawMayor(g, t);
-  // confetti after gold
-  const c0 = cere.local ? 5.4 : 1.8;
-  if (t > c0) { for (const c of cere.conf) { const y = (c.y + (t - c0) * c.v) % 150, x = c.x + Math.sin(t * 3 + c.p) * 3; g.fillStyle = c.c; g.fillRect(x | 0, y | 0, 1, 2); } }
+  // the host: the mayor, or the presenter with three helpers carrying the medals on cushions
+  if (S) {
+    const H = hostAt(t), y = 132, step = H.walk ? (t * 8 | 0) % 2 : 0, rankAt = k => 2 - k;
+    if (ol) for (let j = 0; j < 3; j++) { // helpers walk behind; helper j carries the medal of stop j
+      const hx = Math.min(214, H.x + 10 + j * 8), st = H.walk ? ((t * 8 | 0) + j) % 2 : 0, has = H.k < j || H.k === j && H.t0 < .15;
+      person(g, hx, y + 2, '#2b6cb0', '#3a2a1a', st); B(hx - 3, y - 11, 7, 2, '#c8303c'); B(hx - 3, y - 9, 1, 1, '#ffc53d'); B(hx + 3, y - 9, 1, 1, '#ffc53d');
+      if (has) prizeAt(g, 'medal', rankAt(j), hx, y - 13);
+    }
+    person(g, H.x, y, ol ? '#1b1f2a' : '#2b3040', '#8a8f9c', step);
+    B(H.x, y - 12, 1, 3, '#f4f8fc');
+    if (!ol) { B(H.x - 2, y - 12, 1, 2, '#ffc53d'); B(H.x + 2, y - 12, 1, 2, '#ffc53d'); B(H.x - 1, y - 10, 1, 1, '#ffc53d'); B(H.x + 1, y - 10, 1, 1, '#ffc53d'); B(H.x, y - 9, 1, 1, '#ffc53d'); } // chain of office
+    else B(H.x, y - 11, 1, 2, '#c8303c'); // tie
+    const giving = H.k >= 0 && !H.walk && H.t0 < .9;
+    B(H.x + 3, giving ? y - 17 : y - 11, 1, giving ? 6 : 5, ol ? '#1b1f2a' : '#2b3040');
+    if (!ol && (H.k < 0 || H.walk) && (H.k < 2)) prizeAt(g, cere.prize, rankAt(H.k + 1), H.x + 4, y - 7); // carried to the next one
+    if (H.k >= 0 && H.t0 > .1 && H.t0 < .6) { // the prize on its way up
+      const r = rankAt(H.k), [, , h, cx] = blocks[r], q = sm((H.t0 - .1) / .5), base = 118 - h;
+      prizeAt(g, cere.prize, r, Math.round(lerp(H.x + 4, cx + (cere.prize === 'flower' ? 3 : 0), q)), Math.round(lerp(y - 18, base - 9, q) - Math.sin(q * Math.PI) * 6));
+    }
+  }
+  // confetti after gold in the big ceremonies
+  if (C.flags && t > cheer) { for (const c of cere.conf) { const y = (c.y + (t - cheer) * c.v) % 150, x = c.x + Math.sin(t * 3 + c.p) * 3; B(x, y, 1, 2, c.c); } }
   if ($('sCere').classList.contains('on')) requestAnimationFrame(drawCere);
 }
 // ---------- The trip to the Olympics: flight over the Alps and the opening ceremony ----------
@@ -2962,7 +3147,7 @@ function drawTrip(now) {
     g.drawImage(flagCv('FIN', 11, 8), Math.round(px - 2), Math.round(py - 8)); B(px - 2, py - 1, 12, 2, '#f4f8fc');
     for (let k = 0; k < 6; k++) B(px + 11 + k * 1.5 - 6, py + 5 + k, 10, 1, k < 2 ? '#c8d0e0' : '#8a98b4'); B(px + 12, py + 9, 5, 2, '#56688a');
     for (let k = 0; k < 4; k++) { const cx = ((k * 67 + 220 - t * (40 + k * 9)) % 260 + 260) % 260 - 40, cy = 30 + k * 23; B(cx, cy, 30, 4, '#fff4ea'); B(cx + 5, cy - 3, 16, 3, '#ffffff'); B(cx + 3, cy + 4, 22, 1, '#dcc2cc'); }
-    ptext(g, 6, 6, 'MATKALLA PRETASSIIN', '#ffffff');
+    ptext(g, 6, 6, trip.kind === 'ol' ? 'MATKALLA OLYMPIALAISIIN' : 'MATKALLA MM-KISOIHIN', '#ffffff');
   } else {
     const u = t - TRIP_AIR, lit = t > TRIP_LIT; g.drawImage(trip.night, 0, 0);
     if (lit) fireworks((x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); }, 200, 150, t, 6, .6);
@@ -2970,9 +3155,11 @@ function drawTrip(now) {
     // stands full of people, some with flashing cameras
     B(0, 88, 200, 32, '#182440'); for (let r = 0; r < 6; r++) for (let x = (r % 2) * 2; x < 200; x += 4) { const q = hsh(x, r), hop = lit && Math.sin(t * 9 + q * 40) > 0 ? 1 : 0, fl = hsh(x + r * 50, t * 5 | 0) > .992; B(x, 90 + r * 5 - hop, 2, 1, '#f0c8a0'); B(x, 91 + r * 5 - hop, 2, 2, ['#e63946', '#2b6cb0', '#ffc53d', '#f4f8fc', '#3a8a5a'][q * 5 | 0]); if (fl) B(x - 1, 89 + r * 5, 4, 3, '#ffffff'); }
     B(0, 119, 200, 2, '#c8303c'); B(0, 121, 200, 29, PAL.night.snow[1]); for (let x = 0; x < 200; x += 3) B(x, 122 + hsh(x, 1) * 26, 2, 1, PAL.night.snow[0]);
-    // the cauldron
+    // the cauldron (the world championships have a big banner instead)
+    if (trip.kind !== 'ol') { B(140, 52, 50, 22, '#1d4fa0'); B(140, 52, 50, 2, '#ffc53d'); B(140, 72, 50, 2, '#ffc53d'); ptext(g, 149, 59, 'MM-KISAT', '#ffffff'); B(150, 74, 2, 50, '#8a94b4'); B(178, 74, 2, 50, '#8a94b4'); } else {
     B(163, 70, 7, 54, '#8a94b4'); B(168, 70, 2, 54, '#56648c'); B(157, 65, 19, 5, '#d8a848'); B(159, 70, 15, 1, '#8a6a20');
     if (lit) { const f = Math.min(1, (t - TRIP_LIT) * 2); for (let k = 0; k < 13; k++) { const hh = Math.round((6 + 9 * hsh(k, t * 9 | 0)) * (1 - Math.abs(k - 6) / 8) * f), X0 = 160 + k; B(X0, 65 - hh, 1, hh, '#ff9a3a'); B(X0, 65 - (hh * .6 | 0), 1, hh * .6 | 0, '#ffd27a'); B(X0, 65 - (hh * .25 | 0), 1, hh * .25 | 0, '#ffffff'); } }
+    }
     // parade: you carry the flag of Finland
     const team = [['FIN', '#e63946', 0], ['NOR', '#c8102e', 1], ['GER', '#1a1a1a', 2], ['JPN', '#f4f8fc', 3], ['ITA', '#2b6cb0', 4]];
     for (const [c, suit, k] of [...team].reverse()) {
@@ -2983,26 +3170,67 @@ function drawTrip(now) {
     ptext(g, 6, 6, lit ? 'KISAT VOIVAT ALKAA' : 'AVAJAISET', '#ffffff');
   }
   if (t > TRIP_AIR && trip.step < 1) { trip.step = 1; $('trTitle').textContent = 'Kannat Suomen lippua'; }
-  if (t > TRIP_LIT && trip.step < 2) { trip.step = 2; $('trTitle').textContent = 'Olympiatuli syttyy!'; SND.soi('raketti'); SND.soi('hurraa'); }
+  if (t > TRIP_LIT && trip.step < 2) { trip.step = 2; $('trTitle').textContent = trip.kind === 'ol' ? 'Olympiatuli syttyy!' : 'MM-kisat on avattu!'; SND.soi('raketti'); SND.soi('hurraa'); }
   if (t > TRIP_END && trip.step < 3) { trip.step = 3; $('bTrip').textContent = 'Kisapaikalle'; }
   if (trip.step >= 2 && Math.floor(t / 1.9) !== trip.pop && t < 20) { trip.pop = Math.floor(t / 1.9); SND.soi('raketti'); }
   requestAnimationFrame(drawTrip);
 }
-function showTrip(done) {
-  trip = { t0: performance.now(), done, step: 0, air: tripSky('dusk', 0), night: tripSky('night', 60) };
-  $('trTitle').textContent = 'Olympialaiset kutsuvat'; $('bTrip').textContent = 'Ohita'; show('sTrip'); requestAnimationFrame(drawTrip);
+function showTrip(done, kind = 'ol') {
+  trip = { t0: performance.now(), done, kind, step: 0, air: tripSky('dusk', 0), night: tripSky('night', 60) };
+  const d = COMPS[run.i]; document.querySelector('#sTrip .kick').textContent = `${kind === 'ol' ? 'Olympiamatka' : 'MM-kisamatka'} · ${d.city}`;
+  $('trTitle').textContent = kind === 'ol' ? 'Olympialaiset kutsuvat' : 'MM-kisat kutsuvat'; $('bTrip').textContent = 'Ohita'; show('sTrip'); requestAnimationFrame(drawTrip);
 }
 $('bTrip').onclick = () => { const f = trip && trip.done; trip = null; if (f) f(); };
-function showCeremony(kind, title, kick, top, done) {
-  const R = rng(5);
-  cere = { t0: performance.now(), top, sky: hill.def.sky, conf: Array.from({ length: 70 }, () => ({ x: R() * 200, y: R() * 150, v: 20 + R() * 30, p: R() * 6, c: ['#ffc53d', '#e63946', '#5ee08a', '#9fd3ff', '#ffffff'][R() * 5 | 0] })) };
+// Ceremony tiers: local = Suomen cup (a low step side by side, the mayor brings flowers), kc = Kontinental cup (the mayor brings medals,
+// more people), big = World Cup, Mäkiviikko and world championships (high podium, flags, anthem, trophies or medals), ol = the Olympics
+// (the ski stadium at night, the Olympic flame and fireworks; a presenter in a suit hangs the medals from cushions carried by three helpers).
+const CERE = {
+  local: { pod: [6, 4, 3], w: 22, crowd: 1, host: 'mayor' },
+  kc: { pod: [14, 10, 7], w: 30, crowd: 2, host: 'mayor' },
+  big: { pod: [36, 26, 18], w: 40, crowd: 3, flags: 1 },
+  ol: { pod: [30, 22, 16], w: 36, crowd: 4, flags: 1, host: 'ol' }
+};
+function showCeremony(kind, title, kick, top, done, prize) {
+  kind = CERE[kind] ? kind : 'big';
+  const R = rng(5), C = CERE[kind];
+  cere = { t0: performance.now(), top, kind, C, prize: prize || 'medal', sky: kind === 'ol' ? 'night' : hill.def.sky, conf: Array.from({ length: 70 }, () => ({ x: R() * 200, y: R() * 150, v: 20 + R() * 30, p: R() * 6, c: ['#ffc53d', '#e63946', '#5ee08a', '#9fd3ff', '#ffffff'][R() * 5 | 0] })) };
+  cere.stops = C.host ? hostPlan(C.w) : null;
   $('ceKick').textContent = kick; $('ceTitle').textContent = title;
-  const med = ['Kulta', 'Hopea', 'Pronssi'];
-  $('ceBoard').innerHTML = top.map((e, i) => `<div class="${e[0] === ME ? 'me' : ''}"><i style="text-align:left">${kind === 'medal' ? med[i] : (i + 1) + '.'}</i><span>${esc(e[0])}<span class="cc">${cc(e[0])}</span></span><em></em><i>${kind === 'cup' || kind === 'local' ? e[1] : f1(e[1])}</i></div>`).join('');
+  const med = ['Kulta', 'Hopea', 'Pronssi'], medals = cere.prize === 'medal' && C.flags;
+  $('ceBoard').innerHTML = top.map((e, i) => `<div class="${e[0] === ME ? 'me' : ''}"><i style="text-align:left">${medals ? med[i] : (i + 1) + '.'}</i><span>${esc(e.lab || e[0])}<span class="cc">${cc(e[0])}</span></span><em></em><i>${Number.isInteger(e[1]) ? e[1] : f1(e[1])}</i></div>`).join('');
   cere.done = done; show('sCere'); requestAnimationFrame(drawCere);
+  if (!C.flags) { $('ceKick').textContent = `${kick} · kunnanjohtaja jakaa ${cere.prize === 'flower' ? 'kukat' : 'mitalit'}`; return; } // no anthem in the national and continental cups
   // the winner's national anthem starts when the flags go up
-  cere.local = kind === 'local'; if (cere.local) { $('ceKick').textContent = `${kick} · kunnanjohtaja jakaa mitalit`; return; } // no anthem in the national and continental cups
-  const me = cere, land = cc(top[0][0]); setTimeout(() => { if (cere !== me || !$('sCere').classList.contains('on')) return; const n = SND.laulu(land); if (n) $('ceKick').textContent = `${kick} · ♪ ${n}`; }, 1800);
+  const me = cere, land = cc(top[0][0]); setTimeout(() => { if (cere !== me || !$('sCere').classList.contains('on')) return; const n = SND.laulu(land); if (n) $('ceKick').textContent = `${kick} · ♪ ${n}`; }, (kind === 'ol' ? 7.6 : 1.8) * 1000);
+}
+// where the host stops: bronze, silver, gold. Returns [{ x, a (arrives), b (leaves) }]
+function hostPlan(w) {
+  const xs = [100 + w, 100 - w, 100], out = []; let x = 214, t = .3;
+  for (const nx of xs) { t += Math.abs(nx - x) / 55; out.push({ x: nx, a: t, b: t + 1.1 }); t += 1.1; x = nx; }
+  return out;
+}
+function hostAt(t) {
+  const S = cere.stops; let px = 214, pb = .3;
+  if (t < pb) return { x: 214, walk: false, k: -1, t0: 9 };
+  for (let i = 0; i < S.length; i++) {
+    const s = S[i];
+    if (t < s.a) return { x: Math.round(lerp(px, s.x, (t - pb) / (s.a - pb))), walk: true, k: i - 1, t0: 9 };
+    if (t < s.b || i === S.length - 1) return { x: s.x, walk: false, k: i, t0: t - s.a };
+    px = s.x; pb = s.b;
+  }
+}
+// a person standing or walking: feet at y
+function person(g, x, y, body, hair, step, skin = '#f0c8a0') {
+  g.fillStyle = '#10182a'; g.fillRect(x - 2, y - 3 + step, 2, 3 - step); g.fillRect(x + 1, y - 3 + (step ? 0 : 0), 2, 3);
+  g.fillStyle = body; g.fillRect(x - 2, y - 12, 5, 9);
+  g.fillStyle = skin; g.fillRect(x - 1, y - 16, 3, 4); g.fillStyle = hair; g.fillRect(x - 1, y - 17, 3, 1);
+}
+// the prize as a small picture, centred at x, y
+function prizeAt(g, kind, rank, x, y) {
+  const col = ['#ffc53d', '#c8d0e0', '#d08a4a'][rank];
+  if (kind === 'flower') { g.fillStyle = '#3a8a5a'; g.fillRect(x, y, 1, 3); g.fillStyle = '#ff6a8a'; g.fillRect(x - 1, y - 1, 1, 1); g.fillStyle = '#ffd27a'; g.fillRect(x + 1, y - 1, 1, 1); g.fillStyle = '#ffffff'; g.fillRect(x, y - 2, 1, 1); g.fillStyle = '#e63946'; g.fillRect(x, y - 1, 1, 1); }
+  else if (kind === 'trophy') { g.fillStyle = col; g.fillRect(x - 1, y - 2, 4, 3); g.fillRect(x - 2, y - 2, 1, 2); g.fillRect(x + 3, y - 2, 1, 2); g.fillRect(x, y + 1, 2, 1); g.fillRect(x - 1, y + 2, 4, 1); g.fillStyle = '#ffffff'; g.fillRect(x, y - 2, 1, 1); }
+  else { g.fillStyle = '#2b6cb0'; g.fillRect(x, y - 3, 1, 3); g.fillStyle = col; g.fillRect(x, y, 2, 2); }
 }
 $('bCere').onclick = () => { const f = cere && cere.done; cere = null; if (f) f(); };
 

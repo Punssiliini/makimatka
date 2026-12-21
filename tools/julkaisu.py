@@ -15,8 +15,8 @@ mutta kaverikisan tulokset eivät tallennu yhteiseen taulukkoon.
 import shutil, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'julkaisu'
-FILES = ['index.html', 'tekstit.js']
-DIRS = ['aanet', 'kohtaukset']
+FILES = ['index.html', 'tekstit.js', 'manifest.json']
+DIRS = ['aanet', 'kohtaukset', 'kuvake']
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir()
 for f in FILES: shutil.copy2(ROOT / f, OUT / f)

@@ -2710,19 +2710,19 @@ function startPractice(keepLog) {
   cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
 }
 // ---------- Friend tournament (2026-12-21) ----------
-// A tournament = 1–6 competitions (hill + conditions), 0–30 bot jumpers and their level, and a seed for the winds.
+// A tournament = 1–10 competitions (hill + conditions), 0–30 bot jumpers and their level, and a seed for the winds.
 // It fits in a short code (tCode), e.g. K7Q2-M9XA-3BHC, so the code alone is enough to jump the same tournament in the same winds
 // against the same bots, even without a connection. Results and ghosts go to a small result service (/api/tulos: tools/palvelin.py
 // at home, netlify/functions/tulos.mjs on Netlify), where everybody with the same code sees the same table.
 // Everyone jumps without the Valmennuskeskus, hero or cards. Bots are computed from the seed and never shown as ghosts.
 // NOTE: the code refers to HILLS and FMODS by index: only add new hills and conditions to the end of those lists.
-const GH_DT = .1, FMODS = PMODS.filter(m => m !== 'random'), TMAX = 6, BMAX = 30, B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', API = 'api/tulos';
+const GH_DT = .1, FMODS = PMODS.filter(m => m !== 'random'), TMAX = 10, BMAX = 30, B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', API = 'api/tulos';
 // bot levels: skill range (1 ≈ a perfect jump without any development)
 const BLV = [{ n: 'Helppo', a: .15, b: .5 }, { n: 'Keskitaso', a: .4, b: .72 }, { n: 'Kova', a: .62, b: .9 }, { n: 'Huippu', a: .8, b: 1.02 }];
 let FR = null; // { s: seed, c: [{ h, m }], nb: bots, lv: bot level, code, k: competition, j: jump, me: { n, r: [[dist, pts, crashed]...], g }, e: people from the service, bots }
 function tCode(t) {
   const bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
-  put(1, 2); put(t.c.length - 1, 3); put(t.s & 0x7fff, 15); put(t.nb || 0, 5); put(t.lv || 0, 2); for (const c of t.c) { put(c.h, 6); put(FMODS.indexOf(c.m), 3); }
+  put(2, 2); put(t.c.length - 1, 4); put(t.s & 0x7fff, 15); put(t.nb || 0, 5); put(t.lv || 0, 2); for (const c of t.c) { put(c.h, 6); put(FMODS.indexOf(c.m), 3); }
   put(tSum(bits), 5); while (bits.length % 5) bits.push(0);
   let o = ''; for (let i = 0; i < bits.length; i += 5) o += B32[bits.slice(i, i + 5).reduce((a, b) => a * 2 + b, 0)]; return o;
 }
@@ -2731,11 +2731,12 @@ function tDecode(str) {
   const t = String(str || '').toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/U/g, 'V').replace(/[^0-9A-Z]/g, '');
   const bits = []; for (const ch of t) { const v = B32.indexOf(ch); if (v < 0) return null; for (let i = 4; i >= 0; i--) bits.push((v >> i) & 1); }
   let p = 0; const get = n => { let v = 0; for (let i = 0; i < n; i++) v = v * 2 + (bits[p++] || 0); return v; };
-  if (bits.length < 32 || get(2) !== 1) return null; const n = get(3) + 1, s = get(15), nb = get(5), lv = get(2), c = [];
-  if (nb > BMAX || bits.length < 32 + n * 9) return null;
+  if (bits.length < 32) return null; const ver = get(2); if (ver !== 1 && ver !== 2) return null; // v1: up to 6 competitions, v2: up to 16
+  const n = get(ver === 1 ? 3 : 4) + 1, s = get(15), nb = get(5), lv = get(2), c = [];
+  if (n > TMAX || nb > BMAX || bits.length < p + n * 9 + 5) return null;
   for (let i = 0; i < n; i++) { const h = get(6), m = FMODS[get(3)]; if (!HILLS[h] || !m) return null; c.push({ h, m }); }
   const sum = tSum(bits.slice(0, p)); if (get(5) !== sum) return null;
-  return { s, c, nb, lv, code: tCode({ s, c, nb, lv }) };
+  return { s, c, nb, lv, code: ver === 1 ? t.slice(0, Math.ceil(p / 5)) : tCode({ s, c, nb, lv }) }; // an old code stays as it is, so its results are found
 }
 const tFmt = c => c.match(/.{1,4}/g).join('-');
 const pack = g => { const o = []; let px = 0, py = 0; for (const [x, y] of g || []) { o.push(x - px, y - py); px = x; py = y; } return o; };
@@ -2766,9 +2767,10 @@ const fAll = people => [...(people || []), ...(FR.bots || [])];
 function fTable(list, me) {
   if (!list.length) return '<p class="muted">Ei vielä tuloksia.</p>';
   const rows = [...list].sort((a, b) => fTot(b) - fTot(a)), many = FR.c.length > 1;
-  return rows.map((e, i) => `<div class="${me && e.id === me ? 'me' : e.bot ? 'botR' : ''}"><i style="text-align:left">${i + 1}.</i><span>${esc(e.n)}${e.bot ? ' <small>botti</small>' : ''}</span><em>${many ? FR.c.map((_, k) => f1(fComp(e, k))).join(' · ') : (e.r || []).map(j => j[2] ? 'kaatui' : f1(j[0]) + ' m').join(' · ')}</em><i>${f1(fTot(e))}</i></div>`).join('');
+  return rows.map((e, i) => `<div class="${me && e.id === me ? 'me' : e.bot ? 'botR' : ''}"><i style="text-align:left">${i + 1}.</i><span>${esc(e.n)}${e.bot ? ' <small>botti</small>' : ''}</span><em>${many ? (FR.c.length <= 4 ? FR.c.map((_, k) => f1(fComp(e, k))).join(' · ') : `${Math.ceil((e.r || []).filter(Boolean).length / 2)}/${FR.c.length} kisaa`) : (e.r || []).map(j => j[2] ? 'kaatui' : f1(j[0]) + ' m').join(' · ')}</em><i>${f1(fTot(e))}</i></div>`).join('');
 }
 const fCompList = () => FR.c.map((c, k) => `<div><i style="text-align:left">${k + 1}.</i><span>${esc(HILLS[c.h].city)}</span><em>${esc(MODS[c.m].n)}</em><i>${FR.edit ? `<button class="chip fDel" data-k="${k}" style="padding:2px 8px;min-height:0">✕</button>` : `K${HILLS[c.h].K}`}</i></div>`).join('');
+const fAddTxt = P => !P.hs.length ? 'Valitse mäki' : `Lisää ${P.hs.length > 1 ? P.hs.length + ' kisaa' : HILLS[P.hs[0]].city} · ${P.m === 'random' ? 'satunnaiset olosuhteet' : MODS[P.m].n}`;
 const fBotTxt = () => FR.nb ? `${FR.nb} bottia · ${BLV[FR.lv].n}` : 'Ei botteja';
 function showFriend(mode) {
   const nameIn = `<div class="kick" style="color:#f4f8fc">Nimesi</div><input class="fname" id="fName" maxlength="14" placeholder="Kirjoita nimesi" value="${esc(meta.nick || '')}">`;
@@ -2782,14 +2784,14 @@ function showFriend(mode) {
     $('fJoin').onclick = () => { const t = tDecode($('fCode').value); if (!t) { $('fErr').textContent = 'Koodi ei kelpaa. Tarkista kirjoitusasu.'; SND.soi('huono'); return; } joinFriend(t); };
     $('fCode').onkeydown = e => { if (e.key === 'Enter') $('fJoin').onclick(); };
     $('fBack').textContent = 'Takaisin'; $('fBack').onclick = home;
-    $('fGo').textContent = 'Uusi turnaus'; $('fGo').onclick = () => { FR = { s: 1 + Math.floor(Math.random() * 32766), c: [], nb: 0, lv: 1, edit: true, pick: { h: prac.i, m: 'calm' } }; showFriend('new'); };
+    $('fGo').textContent = 'Uusi turnaus'; $('fGo').onclick = () => { FR = { s: 1 + Math.floor(Math.random() * 32766), c: [], nb: 0, lv: 1, edit: true, pick: { hs: [], m: 'calm' } }; showFriend('new'); };
   } else if (mode === 'new') {
     const P = FR.pick;
     $('fKick').textContent = 'Uusi turnaus'; $('fHead').textContent = `Kisat ${FR.c.length}/${TMAX}`;
     $('fBody').innerHTML = nameIn + (FR.c.length ? `<div class="board">${fCompList()}</div>` : '<p class="muted">Lisää kisoja alta tai arvo koko turnaus.</p>') + `<div class="chips" style="margin:8px 0"><button class="chip" id="fRand">Arvo 4 kisaa</button>${FR.c.length ? '<button class="chip" id="fClear">Tyhjennä</button>' : ''}</div>`
       + `<h3>Bottihyppääjät: <span id="fNb">${FR.nb}</span></h3><input type="range" id="fBots" min="0" max="${BMAX}" value="${FR.nb}" style="width:100%"><div class="chips" id="fLv">${BLV.map((l, i) => `<button class="chip${i === FR.lv ? ' on' : ''}" data-l="${i}">${l.n}</button>`).join('')}</div>`
-      + (FR.c.length < TMAX ? `<h3>Lisää kisa</h3><div class="hgrid" id="fHills">${HILLS.map((c, i) => `<button class="hb${i === P.h ? ' on' : ''}" data-i="${i}"><b>${esc(c.city)}</b><span>K${c.K} · HS${c.HS}</span><em>${esc(c.land)}</em></button>`).join('')}</div>
-      <div class="chips" id="fMods">${FMODS.map(m => `<button class="chip${m === P.m ? ' on' : ''}" data-m="${m}">${esc(MODS[m].n)}</button>`).join('')}</div><button id="fAdd" style="margin-top:8px">Lisää ${esc(HILLS[P.h].city)} · ${esc(MODS[P.m].n)}</button>` : '');
+      + (FR.c.length < TMAX ? `<h3>Lisää kisa</h3><p class="muted">Valitse yksi tai useampi mäki ja niille olosuhteet.</p><div class="hgrid" id="fHills">${HILLS.map((c, i) => `<button class="hb${P.hs.includes(i) ? ' on' : ''}" data-i="${i}"><b>${esc(c.city)}</b><span>K${c.K} · HS${c.HS}</span><em>${esc(c.land)}</em></button>`).join('')}</div>
+      <div class="chips" id="fMods">${[...FMODS, 'random'].map(m => `<button class="chip${m === P.m ? ' on' : ''}" data-m="${m}">${m === 'random' ? 'Satunnainen' : esc(MODS[m].n)}</button>`).join('')}</div><button id="fAdd" style="margin-top:8px">${fAddTxt(P)}</button>` : '');
     const w = $('sFriend').querySelector('.wrap'), re = () => { const y = w.scrollTop; saveNick(); showFriend('new'); w.scrollTop = y; };
     $('fBody').querySelectorAll('.fDel').forEach(b => b.onclick = () => { FR.c.splice(+b.dataset.k, 1); re(); });
     $('fRand').onclick = () => { FR.c = shuffle(HILLS.map((_, i) => i)).slice(0, 4).map(h => ({ h, m: Math.random() < .4 ? 'calm' : FMODS[Math.floor(Math.random() * FMODS.length)] })); re(); };
@@ -2797,9 +2799,10 @@ function showFriend(mode) {
     $('fBots').oninput = () => { FR.nb = +$('fBots').value; $('fNb').textContent = FR.nb; };
     $('fLv').querySelectorAll('.chip').forEach(b => b.onclick = () => { FR.lv = +b.dataset.l; re(); });
     if ($('fHills')) {
-      $('fHills').querySelectorAll('.hb').forEach(b => b.onclick = () => { P.h = +b.dataset.i; makeBackdrop(P.h, HILLS); re(); });
+      $('fHills').querySelectorAll('.hb').forEach(b => b.onclick = () => { const i = +b.dataset.i, k = P.hs.indexOf(i); if (k >= 0) P.hs.splice(k, 1); else if (P.hs.length < TMAX - FR.c.length) { P.hs.push(i); makeBackdrop(i, HILLS); } re(); });
       $('fMods').querySelectorAll('.chip').forEach(b => b.onclick = () => { P.m = b.dataset.m; re(); });
-      $('fAdd').onclick = () => { FR.c.push({ h: P.h, m: P.m }); SND.soi('nappi'); re(); };
+      $('fAdd').disabled = !P.hs.length;
+      $('fAdd').onclick = () => { for (const h of P.hs) FR.c.push({ h, m: P.m === 'random' ? (Math.random() < .3 ? 'calm' : FMODS[Math.floor(Math.random() * FMODS.length)]) : P.m }); P.hs = []; SND.soi('nappi'); re(); };
     }
     $('fBack').textContent = 'Takaisin'; $('fBack').onclick = () => { saveNick(); showFriend('home'); };
     $('fGo').textContent = 'Valmis'; $('fGo').disabled = !FR.c.length; $('fGo').onclick = () => { saveNick(); joinFriend(Object.assign({}, FR, { code: tCode(FR) })); };
@@ -2828,11 +2831,17 @@ function showFriend(mode) {
   show('sFriend');
 }
 function joinFriend(t) { FR = { s: t.s, c: t.c, nb: t.nb || 0, lv: t.lv || 0, code: t.code, e: [] }; FR.bots = fBots(FR); makeBackdrop(FR.c[0].h, HILLS); showFriend('join'); }
+// copies text in the same tap: works also over http (home Wi-Fi), where navigator.clipboard is missing
+function copyText(t) {
+  const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove();
+  if (!ok && navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).catch(() => {}); ok = true; }
+  return ok;
+}
 async function shareFriend() {
   const code = tFmt(FR.code), url = location.origin + location.pathname + '#t=' + FR.code, text = `Hyppää turnaukseni Mäkimatkassa! Koodi: ${code}`;
-  try { if (navigator.share) { await navigator.share({ title: 'Mäkimatka-turnaus', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Kopioitu', 'Liitä viesti kaverille.'); return; } catch (e) {}
-  toast(`Koodi ${code}`, 'Kerro koodi kavereille: Kaverikisa → Liity turnaukseen.');
+  const ok = copyText(code); toast(ok ? `Koodi ${code} kopioitu` : `Koodi ${code}`, ok ? 'Liitä se viestiin kaverille.' : 'Kerro koodi kavereille: Kaverikisa → Liity turnaukseen.');
+  try { if (navigator.share) await navigator.share({ title: 'Mäkimatka-turnaus', text, url }); } catch (e) {}
 }
 function startFriend() { FR.me = { n: fNick(), r: [], g: [] }; FR.k = 0; FR.j = 0; friendJump(); }
 function friendJump() {

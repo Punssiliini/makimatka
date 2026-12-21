@@ -136,6 +136,8 @@ h2{text-shadow:3px 3px 0 #061226}
 .stats span{font-size:12px;color:var(--mute)}
 .mod{background:rgba(255,197,61,.14);padding:10px 12px}
 .mod h3{font-size:19px;color:var(--gold)}
+.fname{width:100%;box-sizing:border-box;font:600 18px "Pixelify Sans",monospace;padding:10px 12px;background:#0b1a33;color:#fff;border:0;box-shadow:0 0 0 3px #3d6296;margin:4px 0 10px}
+.flink{width:100%;box-sizing:border-box;height:84px;font:13px monospace;background:#0b1a33;color:#dfeaf6;border:0;box-shadow:0 0 0 3px #3d6296;margin-top:8px}
 .rival{position:relative;background:#3a1e10;border:3px solid #ff9f43;box-shadow:0 0 0 3px #061226;padding:9px 12px;margin-top:4px}.rival:before{content:'';position:absolute;left:22px;top:-12px;border:9px solid transparent;border-bottom-color:#ff9f43;border-top:0}
 .rival b{color:#ff9f43;font-size:17px}.rival small{display:block;color:#c9a890;font-size:12px}.rival p{margin:5px 0 0;color:#fff2e4;font-size:16px}
 .speech{background:#f4f8fc;color:#0b2342;padding:12px 14px;font-size:18px;box-shadow:0 0 0 3px #061226;position:relative}.speech:after{content:'';position:absolute;left:28px;bottom:-12px;border:10px solid transparent;border-top-color:#f4f8fc;border-bottom:0}
@@ -163,7 +165,7 @@ h2{text-shadow:3px 3px 0 #061226}
   </ul>
   </div></details>
 </div>
-<div class="foot duo"><button class="wide" id="bCont" style="display:none">Jatka kautta</button><button class="wide" id="bStart">Ura: uusi kausi</button><button class="ghost" id="bPrac">Harjoittelu</button><button class="ghost" id="bShop">Valmennuskeskus</button></div></section>
+<div class="foot duo"><button class="wide" id="bCont" style="display:none">Jatka kautta</button><button class="wide" id="bStart">Ura: uusi kausi</button><button class="ghost" id="bPrac">Harjoittelu</button><button class="ghost" id="bFriend">Kaverikisa</button><button class="ghost" id="bShop">Valmennuskeskus</button></div></section>
 
 <section class="scr" id="sPress"><div class="wrap">
   <div class="kick">Lehdistö ennen kisaa</div>
@@ -219,6 +221,11 @@ h2{text-shadow:3px 3px 0 #061226}
 .chip{padding:8px 12px;min-height:40px;margin:0;font:500 14px "VT323","Pixelify Sans",monospace;letter-spacing:0;background:#1f4370;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;text-shadow:none}
 .chip.on{background:#3a2a10;box-shadow:0 0 0 2px #ffc53d,0 0 0 4px #061226;color:#ffc53d}
 </style>
+<section class="scr" id="sFriend"><div class="wrap">
+  <div class="kick" id="fKick">Kaksi hyppyä samoissa tuulissa</div>
+  <h2 id="fHead" style="font-size:38px">Kaverikisa</h2>
+  <div id="fBody"></div>
+</div><div class="foot duo"><button class="ghost" id="fBack">Takaisin</button><button id="fGo">Mäkeen</button></div></section>
 <section class="scr" id="sPrac"><div class="wrap">
   <div class="kick">Vapaa harjoittelu</div>
   <h2 style="font-size:40px">Harjoittelu</h2>
@@ -535,6 +542,11 @@ let W = 0, H = 0, DPR = 1;
 function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
 addEventListener('resize', resize); resize();
 const rnd = (a, b) => a + Math.random() * (b - a);
+// Randomness that decides the jump (wind, takeoff wobble, balance noise, judges) goes through G.
+// In a friend contest G is seeded from the challenge, so every player gets exactly the same conditions; otherwise it is Math.random.
+let G = Math.random, GJ = Math.random; // GJ = the judges' own stream, so the jump's length does not change their marks
+const grnd = (a, b) => a + G() * (b - a), ggauss = () => (G() + G() + G() + G() - 2) * 1.22;
+const seeded = q => () => { q = q + 0x6D2B79F5 | 0; let t = Math.imul(q ^ q >>> 15, 1 | q); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 1.22;
@@ -827,14 +839,14 @@ function saveMeta() { try { localStorage.setItem('makimatka-meta', JSON.stringif
 // ---------- State ----------
 let run, comp, hill, J, phase = 'title', cam = { x: 0, y: 0, s: 0 }, parts = [], tFlash = 0, scenery, shake = 0;
 
-function newRun() {
+function newRun(plain) {
   const year = meta.seasons + 1, plan = seasonPlan(year); COMPS = fromPlan(plan);
   run = { i: 0, hearts: 3, maxHearts: 3, speed: 1, power: 1, window: 1, lift: 1, drag: 1, instab: 1, telTol: 0, telStyle: 0, twoStyle: 0, style: 0, crashThr: 1, farTol: 0, windKeeper: false, pts: 1, saves: 0, freeze: .5, veteran: 0, vetLift: 0, doubleCrash: false, perks: [], v: 3, year, plan, stake: Math.min(meta.stake || 0, meta.stakeMax || 0), rival: { n: RIVAL_N[Math.floor(Math.random() * RIVAL_N.length)], c: 'FIN', s: .8, l: 'skw' }, duel: [0, 0], ser: 's', xp: 0, lvl: 1, lvUp: 0, cnt: { tel: 0 }, hurt: 0, mvBad: false, cup: { s: {}, k: {}, w: {} }, wins: 0, podiums: 0, tour: {}, medals: [], bonus: 0, best: null, jumped: 0, money: 0, bag: [], fx: [], quests: [], seen: [], path: makePath(), L: 0, trail: [], cal: 0, node: null };
   if (run.stake >= 3) run.hearts = run.maxHearts = 2;
   const v0 = { speed: run.speed, lift: run.lift, power: run.power };
-  for (const it of SHOP) { const l = meta.lv[it.id] || 0; if (l) it.f(run, l); }
+  if (!plain) for (const it of SHOP) { const l = meta.lv[it.id] || 0; if (l) it.f(run, l); }
   run.vk = { speed: run.speed - v0.speed, lift: run.lift - v0.lift, power: run.power - v0.power }; // training's share, outside the cards' ceiling
-  const hid = HEROES[meta.hero] && open_(HEROES[meta.hero]) ? meta.hero : 'nuori', hero = HEROES[hid]; hero.f(run); run.hero = hero.n; run.heroId = hid; run.base = statsOf(run);
+  const hid = HEROES[meta.hero] && open_(HEROES[meta.hero]) ? meta.hero : 'nuori', hero = HEROES[hid]; if (!plain) hero.f(run); run.hero = hero.n; run.heroId = hid; run.base = statsOf(run);
   for (const q in run.cup) { for (const r of fieldOf(q)) run.cup[q][r.n] = 0; run.cup[q][ME] = 0; }
   run.note = `Kausi ${year}${run.stake ? ` (panostaso ${run.stake}: ${STAKES[run.stake].n})` : ''} alkaa Suomen cupista. Cupin top 5 nostaa Kontinental cupiin, sen top 5 maailmancupiin. Kauden ${goalOf(year)}. Rivaalisi on ${run.rival.n}.`;
 }
@@ -1064,7 +1076,7 @@ function setupHill(idx = run.i, mod = null, list = COMPS) {
   hill = calibrate(buildHill(def.K, def.HS));
   hill.def = def; hill.mod = mod === 'random' ? pickMod(1) : mod || pickMod(idx);
   hill.flying = def.K >= 170;
-  hill.windMean = hill.mod === 'tail' ? -1.1 : hill.mod === 'head' ? 1.0 : rnd(-.3, .4);
+  hill.windMean = hill.mod === 'tail' ? -1.1 : hill.mod === 'head' ? 1.0 : grnd(-.3, .4);
   hill.windVar = (hill.mod === 'storm' ? 3.8 : hill.mod === 'gusty' ? 2.2 : 1.1) * (stake() >= 4 && mod !== 'calm' && !(comp && comp.practice) ? 1.35 : 1);
   hill.mv = def.K < 100 ? 2 : def.K < 170 ? 1.8 : 1.2;
   hill.base = hill.flying ? 120 : 60;
@@ -1230,7 +1242,7 @@ function coachPlan() {
   if (!c.length) { J.goAt = T + .3; return; }
   const by = [...c].sort((a, b) => a[0] - b[0]), l = run.coach || 0, best = by[by.length - 1][0];
   if (best - c[0][0] < .2) { J.goAt = T + .5; return; } // waiting would not help
-  const [lo, hi] = [[.35, .75], [.6, .85], [.8, .95], [1, 1]][l]; J.goAt = T + by[Math.round((by.length - 1) * rnd(lo, hi))][1];
+  const [lo, hi] = [[.35, .75], [.6, .85], [.8, .95], [1, 1]][l]; J.goAt = T + by[Math.round((by.length - 1) * grnd(lo, hi))][1];
 }
 // Test autopilot: starts on the coach's flag, takes off AUTO.d m before the edge (with a human-like error AUTO.err), steers like the old bot and lands on time.
 function autoPilot(dt) {
@@ -1287,7 +1299,7 @@ function launch() {
   if (J.jumpS) { const v = hill.v0 * speedMul() * Math.pow(clamp((J.s - 3.2) / (L() - 3.2), .001, 1), .35) * (.985 + .015 * J.q), I = 3 * powerMul(), a = -J.ang; Object.assign(J, { y: J.y + .05, vx: v * Math.cos(a) + I * Math.sin(a), vy: -v * Math.sin(a) + I * Math.cos(a) }); }
   else Object.assign(J, takeoff(hill, J.q, speedMul(), powerMul()));
   J.t = 0; J.pen = J.doomed ? .35 : penOf(J.q);
-  J.p = (1 - J.q) * .25 * (Math.random() < .5 ? -1 : 1) + rnd(-.05, .05);
+  J.p = (1 - J.q) * .25 * (G() < .5 ? -1 : 1) + grnd(-.05, .05);
   phase = 'flight';
   for (let i = 0; i < 18; i++) parts.push({ x: J.x + rnd(-1.5, 0), y: J.y + .05, vx: rnd(2, 10) * (.5 + J.q), vy: rnd(0, 3), life: rnd(.3, .7), c: '#fff', r: rnd(.08, .2) });
   $('padL').classList.remove('dim'); $('padR').classList.remove('dim');
@@ -1305,12 +1317,13 @@ function lateTakeoff() {
   flash('Myöhässä!', '#ffc53d'); SND.soi('ponnistus', .5); SND.soi('huono'); return true;
 }
 function updateFlight(dt) {
+  if (FR && J.gh && !J.landT0 && J.t >= J.gh.length * GH_DT) J.gh.push([Math.round(J.x * 10), Math.round(J.y * 10)]);
   if (J.late && J.t >= LATE) { J.late = false; flash('Et ponnistanut!', '#ff6b6b'); }
   if (!J.landKind) {
     const early = .3 + .7 * sm(J.t / .9);
     const tape = fx('teippi') ? .4 : 1, lam = .05 * tape * run.instab * (hill.mod === 'gusty' ? 1.4 : hill.mod === 'storm' ? 1.25 : 1) * early;
     const sig = .38 * tape * run.instab * (hill.mod === 'gusty' ? 1.5 : hill.mod === 'storm' ? 1.25 : 1) * early;
-    J.n += -.67 * J.n * dt + gauss() * Math.sqrt(dt) * sig;
+    J.n += -.67 * J.n * dt + ggauss() * Math.sqrt(dt) * sig;
     J.pv *= Math.exp(-8 * dt);
     J.p += (lam * J.p + J.n + J.pv) * dt;
   }
@@ -1350,6 +1363,7 @@ function nudge(side) {
   const el = $(side === 'R' ? 'padR' : 'padL'); el.classList.add('tap'); setTimeout(() => el.classList.remove('tap'), 110);
 }
 function touchdown() {
+  if (J.gh) J.landT0 = true;
   const d = hillS(hill, J.x), ang = hillAng(hill, J.x);
   const vn = Math.abs(J.vx * Math.sin(ang) + J.vy * Math.cos(ang));
   J.dist = Math.round(d * 2) / 2; J.vnLand = vn;
@@ -1405,7 +1419,7 @@ function judge() {
   if (J.q < .3) base -= .5;
   if (J.landQ === 'tel') base -= clamp((J.vnLand - 6.5) * .25, 0, 1.2);
   base += run.style + (hill.mod === 'crowd' ? .5 : 0) + (fx('kahvi') ? 1.5 : 0);
-  const judges = Array.from({ length: 5 }, () => Math.round(clamp(base + rnd(-.7, .7), 8, 20) * 2) / 2);
+  const judges = Array.from({ length: 5 }, () => Math.round(clamp(base - .7 + GJ() * 1.4, 8, 20) * 2) / 2);
   const sorted = [...judges].sort((a, b) => a - b);
   const style = sorted[1] + sorted[2] + sorted[3];
   const lo = judges.indexOf(sorted[0]); let hi = judges.lastIndexOf(sorted[4]); if (hi === lo) hi = judges.indexOf(sorted[4], lo + 1);
@@ -1457,7 +1471,7 @@ function hudStatic() {
   $('hName').textContent = hill.def.city;
   $('hSub').textContent = `K${hill.K} · HS${hill.HS} · TM ${Math.round(telMax())}`;
   $('hearts').innerHTML = heartsHtml();
-  $('hRound').textContent = RN[comp.round];
+  $('hRound').textContent = comp.friend ? `Kaverikisa ${FR.k + 1}/2` : RN[comp.round];
   const l = leader();
   $('hLead').textContent = l ? `Kärjessä ${l.n} ${f1(l.d)} m` : '';
   const nl = J.need;
@@ -2277,6 +2291,7 @@ function render() {
   if (vyM < 0) { ctx.fillStyle = p.snow[1]; ctx.fillRect(0, (bh + vyM - 2) * PX, W, (-vyM + 2) * PX); }
   ctx.drawImage(buf, bxo, byo, bw * PX, bh * PX);
   // jumper drawn at exact (sub-pixel) screen position, scaled by whole pixels
+  if (J && FR && (phase === 'flight' || phase === 'landed' || phase === 'crash' || phase === 'done')) drawGhosts(s, hw, hh, ox, oy);
   if (J) {
     jg.clearRect(0, 0, 96, 96); drawJumperTo(jg, 48, 52, 10.5); crispJumper();
     const jx = PX * ((J.x - cam.x) * s + hw - 1 + ox), jy = PX * (hh - (J.y - cam.y) * s - 1 + oy);
@@ -2510,7 +2525,7 @@ function openPause() {
 }
 function closePause() { paused = false; $('pause').classList.remove('on'); }
 function leaveJump() { closePause(); hideFlightHud(); setHint(''); tFlash = 0; $('flash').style.opacity = 0; $('bNext2').style.display = 'none'; parts = []; shake = 0; J = null; phase = 'title'; }
-function goHome() { leaveJump(); makeBackdrop(Math.floor(Math.random() * HILLS.length), HILLS); titleStats(); show('sTitle'); }
+function goHome() { G = GJ = Math.random; leaveJump(); makeBackdrop(Math.floor(Math.random() * HILLS.length), HILLS); titleStats(); show('sTitle'); }
 $('bMenu').onclick = openPause;
 const resUiBtn = () => { $('puRes').textContent = `Tulosnäkymä: ${resUi()} · ${RES_UI[resUi()]}`; };
 $('puRes').onclick = () => { meta.resUi = { A: 'B', B: 'C', C: 'A' }[resUi()]; saveMeta(); resUiBtn(); if ($('sResult').classList.contains('on') && lastView && comp && !comp.practice) resultView(lastView); };
@@ -2616,6 +2631,7 @@ $('bJump').onclick = startRound;
 function jumpDone() { const r = judge(); const st = !comp.practice && comp.round !== 'qual' ? starCalc(r) : null; if (SPEED > 1) jumpDoneAfter(r, st); else showJudges(r, st, () => jumpDoneAfter(r, st)); }
 function jumpDoneAfter(r, st) {
   const rd = comp.round;
+  if (comp.friend) return friendDone(r);
   if (comp.practice) return practiceDone(r);
   $('bNext2').style.display = 'none';
   const mine = { d: J.dist, pts: Math.round(r.points * 10) / 10, fell: r.crashed };
@@ -2692,6 +2708,109 @@ function startPractice(keepLog) {
   newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); }
   cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
 }
+// ---------- Friend contest (2026-12-21) ----------
+// A challenge = hill, conditions, a seed and everybody's results so far. It travels as a link (#k=...): you jump two jumps,
+// send the link to a friend, and they jump the same two jumps in the same winds and see your jumps as ghosts.
+// Everyone jumps without the Valmennuskeskus, hero or cards, so only timing and balance count.
+const GH_DT = .1, FMODS = PMODS.filter(m => m !== 'random');
+let FR = null; // { h: hill index, m: conditions, s: seed, e: [{ n, j: [[dist, pts, crashed]], g: [[[x,y]...]] }], me, k }
+const b64e = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64d = t => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0))));
+const fTot = e => e.j.reduce((a, j) => a + (j[1] || 0), 0);
+function friendLink() {
+  // ghosts only for the three best, so the link stays short
+  const all = [...FR.e, FR.me].filter(e => e.j.length === 2), top = [...all].sort((a, b) => fTot(b) - fTot(a)).slice(0, 3);
+  const e = all.slice(-8).map(x => ({ n: x.n, j: x.j.map(j => [j[0], Math.round(j[1] * 10) / 10, j[2] ? 1 : 0]), g: top.includes(x) ? x.g.map(pack) : undefined }));
+  return location.origin + location.pathname + '#k=' + b64e({ v: 1, h: FR.h, m: FR.m, s: FR.s, e });
+}
+// ghost path as differences between samples (shorter link)
+const pack = g => { const o = []; let px = 0, py = 0; for (const [x, y] of g || []) { o.push(x - px, y - py); px = x; py = y; } return o; };
+const unpack = a => { const o = []; let x = 0, y = 0; for (let i = 0; i + 1 < (a || []).length; i += 2) { x += a[i]; y += a[i + 1]; o.push([x, y]); } return o; };
+function readFriendHash() {
+  const m = location.hash.match(/^#k=([\w-]+)/); if (!m) return null;
+  try { const o = b64d(m[1]); if (o.v !== 1 || !HILLS[o.h] || !MODS[o.m]) return null; return { h: o.h, m: o.m, s: o.s | 0, e: (o.e || []).slice(0, 8).map(x => ({ n: String(x.n || '?').slice(0, 14), j: x.j || [], g: (x.g || []).map(unpack) })) }; } catch (e) { return null; }
+}
+const fNick = () => (meta.nick || '').trim() || 'Nimetön';
+function fTable(list, me) {
+  const rows = [...list].sort((a, b) => fTot(b) - fTot(a));
+  return '<div class="board">' + rows.map((e, i) => `<div class="${e === me ? 'me' : ''}"><i style="text-align:left">${i + 1}.</i><span>${esc(e.n)}</span><em>${e.j.map(j => j[2] ? 'kaatui' : f1(j[0]) + ' m').join(' · ')}</em><i>${f1(fTot(e))}</i></div>`).join('') + '</div>';
+}
+function showFriend(mode) {
+  const nameIn = `<div class="kick" style="color:#f4f8fc">Nimesi</div><input class="fname" id="fName" maxlength="14" placeholder="Kirjoita nimesi" value="${esc(meta.nick || '')}">`;
+  const saveNick = () => { const v = $('fName') && $('fName').value.trim(); if (v != null) { meta.nick = v; saveMeta(); } };
+  $('fBack').style.display = ''; $('fGo').style.display = '';
+  if (mode === 'new') {
+    FR = FR && !FR.e.length ? FR : { h: prac.i, m: FMODS.includes(prac.mod) ? prac.mod : 'calm', s: 0, e: [] };
+    $('fKick').textContent = 'Kaksi hyppyä samoissa tuulissa'; $('fHead').textContent = 'Uusi haaste';
+    $('fBody').innerHTML = nameIn + `<div class="kick" style="color:#f4f8fc">Mäki</div><div class="hgrid" id="fHills">${HILLS.map((c, i) => `<button class="hb${i === FR.h ? ' on' : ''}" data-i="${i}"><b>${esc(c.city)}</b><span>K${c.K} · HS${c.HS}</span><em>${esc(c.land)}</em></button>`).join('')}</div>
+      <div class="kick" style="color:#f4f8fc">Olosuhteet</div><div class="chips" id="fMods">${FMODS.map(m => `<button class="chip${m === FR.m ? ' on' : ''}" data-m="${m}">${esc(MODS[m].n)}</button>`).join('')}</div>
+      <p class="muted">Hyppäät kaksi hyppyä. Sen jälkeen saat linkin, jonka lähetät kaverille. Hän hyppää samat hypyt täsmälleen samoissa tuulissa ja näkee sinun hyppysi haamuna. Kaikki hyppäävät ilman Valmennuskeskusta ja kortteja.</p>`;
+    $('fHills').querySelectorAll('.hb').forEach(b => b.onclick = () => { saveNick(); FR.h = +b.dataset.i; makeBackdrop(FR.h, HILLS); showFriend('new'); });
+    $('fMods').querySelectorAll('.chip').forEach(b => b.onclick = () => { saveNick(); FR.m = b.dataset.m; showFriend('new'); });
+    $('fBack').textContent = 'Takaisin'; $('fBack').onclick = () => { saveNick(); FR = null; titleStats(); show('sTitle'); };
+    $('fGo').textContent = 'Mäkeen'; $('fGo').onclick = () => { saveNick(); FR.s = 1 + Math.floor(Math.random() * 2e9); startFriend(); };
+  } else if (mode === 'join') {
+    const d = HILLS[FR.h];
+    $('fKick').textContent = `Haaste · ${MODS[FR.m].n}`; $('fHead').textContent = d.city;
+    $('fBody').innerHTML = `<p class="muted" style="color:#f4f8fc">K${d.K} · HS${d.HS} · ${esc(d.land)}. Kaksi hyppyä samoissa tuulissa kuin muilla. Parhaiden hypyt näkyvät haamuina.</p>` + (FR.e.length ? '<h3>Tulokset tähän mennessä</h3>' + fTable(FR.e) : '') + nameIn;
+    $('fBack').textContent = 'Päävalikkoon'; $('fBack').onclick = () => { saveNick(); FR = null; titleStats(); show('sTitle'); };
+    $('fGo').textContent = 'Hyppää haaste'; $('fGo').onclick = () => { saveNick(); startFriend(); };
+  } else {
+    const all = [...FR.e, FR.me], lead = [...all].sort((a, b) => fTot(b) - fTot(a))[0], url = friendLink();
+    $('fKick').textContent = `${HILLS[FR.h].city} · ${MODS[FR.m].n}`; $('fHead').textContent = all.length < 2 ? 'Haaste valmis' : lead === FR.me ? 'Voitit!' : `${lead.n} voitti`;
+    $('fBody').innerHTML = fTable(all, FR.me) + `<p class="muted">${all.length < 2 ? 'Lähetä linkki kaverille. Kun hän on hypännyt, hän voi lähettää sinulle linkin takaisin, ja näet molempien tulokset.' : 'Lähetä linkki eteenpäin: seuraava näkee kaikkien tulokset ja pääsee hyppäämään samat hypyt.'}</p><textarea class="flink" id="fLink" readonly>${esc(url)}</textarea>`;
+    $('fBack').textContent = 'Valmis'; $('fBack').onclick = () => { FR = null; titleStats(); show('sTitle'); };
+    $('fGo').textContent = 'Jaa linkki'; $('fGo').onclick = () => shareFriend(url, lead);
+  }
+  show('sFriend');
+}
+async function shareFriend(url, lead) {
+  const text = `${fNick()} haastaa sinut Mäkimatkassa: ${HILLS[FR.h].city}, ${MODS[FR.m].n}. Pisteeni ${f1(fTot(FR.me))}.`;
+  try { if (navigator.share) { await navigator.share({ title: 'Mäkimatka-haaste', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Linkki kopioitu', 'Liitä se viestiin kaverille.'); return; } catch (e) {}
+  const t = $('fLink'); t.focus(); t.select(); t.setSelectionRange(0, 99999); toast('Kopioi linkki', 'Linkki on valittu: paina Kopioi.');
+}
+function startFriend() {
+  FR.me = { n: fNick(), j: [], g: [] }; FR.k = 0; friendJump();
+}
+function friendJump() {
+  newRun(true); prac.log = [];
+  comp = { practice: true, friend: true, round: 'prac', res: { prac: {} } };
+  G = seeded(FR.s * 7 + FR.k * 101); GJ = seeded(FR.s * 13 + FR.k * 7 + 5); T = 0; // the same conditions for everybody, jump by jump
+  setupHill(FR.h, FR.m, HILLS);
+  newJump(); J.gh = [];
+  for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); }
+  cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
+  setHint(`Kaverikisa · ${FR.k + 1}. hyppy`);
+}
+function friendDone(r) {
+  G = GJ = Math.random;
+  FR.me.j.push([J.dist, r.crashed ? 0 : Math.round((r.points || 0) * 10) / 10, r.crashed ? 1 : 0]); FR.me.g.push(J.gh || []);
+  const k = FR.k, list = [...FR.e, FR.me].filter(e => e.j[k]), pos = [...list].sort((a, b) => b.j[k][1] - a.j[k][1]).indexOf(FR.me) + 1;
+  $('rKick').textContent = `${HILLS[FR.h].city} · kaverikisa · ${k + 1}. hyppy`; $('rSum').innerHTML = ''; $('rVerdict').style.display = ''; comp.resStep = 0; for (const id of ['rDist', 'rJudges', 'rBoard', 'rBag']) $(id).style.display = '';
+  $('rDist').textContent = f1(J.dist) + ' m'; $('rDist').style.color = r.crashed ? '#ff6b6b' : '#5ee08a';
+  $('rVerdict').textContent = r.crashed ? J.crashWhy : `${f1(r.points)} pistettä${list.length > 1 ? ` · ${pos}. tällä kierroksella` : ''}`;
+  $('rJudges').innerHTML = r.crashed ? '' : r.judges.map((j, i) => `<div class="${i === r.lo || i === r.hi ? 'x' : ''}">${f1(j)}<small>T${i + 1}</small></div>`).join('');
+  $('rBoard').innerHTML = list.length > 1 ? `<h3>${k + 1}. hyppy</h3>` + [...list].sort((a, b) => b.j[k][1] - a.j[k][1]).map((e, i) => `<div class="${e === FR.me ? 'me' : ''}"><i style="text-align:left">${i + 1}.</i><span>${esc(e.n)}</span><em>${e.j[k][2] ? 'kaatui' : f1(e.j[k][0]) + ' m'}</em><i>${f1(e.j[k][1])}</i></div>`).join('') : '';
+  $('rBag').innerHTML = ''; $('bNext2').style.display = 'none';
+  if (k === 0) { $('bNext').textContent = '2. hyppy'; comp.nextFn = () => { FR.k = 1; friendJump(); }; }
+  else { $('bNext').textContent = 'Tulokset'; comp.nextFn = () => showFriend('end'); }
+  show('sResult');
+}
+// the others' jumps as see-through jumpers, on the same flight clock as yours
+function drawGhosts(s, hw, hh, ox, oy) {
+  const t = J.t, real = J, k = FR.k, list = FR.e.filter(e => e.g && e.g[k] && e.g[k].length > 2);
+  for (const e of list.slice(0, 3)) {
+    const g = e.g[k], f = t / GH_DT, i = Math.floor(f); if (i >= g.length - 1) continue;
+    const a = g[i], b = g[i + 1], u = f - i, x = (a[0] + (b[0] - a[0]) * u) / 10, y = (a[1] + (b[1] - a[1]) * u) / 10;
+    J = Object.assign({}, real, { x, y, vx: b[0] - a[0], vy: b[1] - a[1], p: 0, t: Math.max(t, .6), landKind: null, landT: null, pose: 'fly', spinA: 0 });
+    try { jg.clearRect(0, 0, 96, 96); drawJumperTo(jg, 48, 52, 10.5); crispJumper(); } finally { J = real; }
+    const jx = PX * ((x - cam.x) * s + hw - 1 + ox), jy = PX * (hh - (y - cam.y) * s - 1 + oy);
+    ctx.globalAlpha = .42; ctx.drawImage(jc, jx - 48 * PX, jy - 52 * PX, 96 * PX, 96 * PX); ctx.globalAlpha = 1;
+    ctx.font = `600 ${Math.round(5 * PX)}px "Pixelify Sans", monospace`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillText(e.n, jx, jy - 14 * PX);
+  }
+}
+$('bFriend').onclick = () => { FR = null; makeBackdrop(prac.i, HILLS); showFriend('new'); };
 function practiceDone(r) {
   const city = hill.def.city; meta.pb = meta.pb || {};
   const newPb = !r.crashed && (!meta.pb[city] || J.dist > meta.pb[city]);
@@ -3028,6 +3147,9 @@ $('wiNo').onclick = closeWipe;
 $('wiYes').onclick = () => { if ($('wiYes').disabled) return; closeWipe(); clearRun(); run = null; comp = null; meta = newMeta(); saveMeta(); goHome(); };
 $('bShopBack').onclick = () => { titleStats(); show('sTitle'); };
 makeBackdrop(Math.floor(Math.random() * HILLS.length), HILLS);
+// a friend's challenge link opens the friend contest
+function openFriendHash() { const ch = readFriendHash(); if (!ch) return; history.replaceState(null, '', location.pathname + location.search); FR = ch; makeBackdrop(FR.h, HILLS); showFriend('join'); }
+addEventListener('load', () => setTimeout(openFriendHash, 60)); addEventListener('hashchange', openFriendHash); // after the start-up, which shows the menu
 titleStats();
 
 // ---------- Pixel card icons (12x12) ----------

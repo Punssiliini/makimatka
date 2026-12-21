@@ -112,6 +112,14 @@ Tehdään portaittain ja testataan välissä.
 - **Paikkakohtainen ulkonäkö** (2026-12-19, käyttäjän toive: paikkojen pitää näyttää erilaisilta todellisten mäkien mukaan): `LOOK[kaupunki]` = rakennetyyppi (`ramp`), rakenteen värit (`rc`), lähtörakennuksen väri (`hutC`) ja maamerkki lähtötornissa (`top`: tower = Puijon näkötorni, lahti = Lahden valkoinen hissitorni, steel = Lugnetin terästorni, canti = Garmischin uloke, kollen = Holmenkollenin uloke ja masto, cafe = Bergiselin kahvilatorni). Tornin `stillLayer`-alue on suurennettu, jotta korkeat maamerkit mahtuvat. Taustat: `SCENES`-säädöt heti `SCENES`in jälkeen ja uudet maamerkit `FEATS`issa: church, stave, nidaros, jested, tvtower, pagoda, highcoast, grandhotel, fjord.
 - Kartalla kuljettu reitti on enää himmeä harmaa viiva (käyttäjän toive: koko kauden viivat olivat sotkuisia).
 
+## Kaverikisa ja julkaisu 2026-12-21
+
+- **Kaverikisa** (päävalikon `#bFriend`, näkymä `#sFriend`, `showFriend('new'|'join'|'end')`): kaksi hyppyä valitussa mäessä ja olosuhteissa ilman Valmennuskeskusta, hahmoa ja kortteja (`newRun(true)`). Haaste kulkee linkkinä `#k=<base64url JSON>` (`friendLink`, `readFriendHash`, `openFriendHash` latauksen jälkeen): `{ v: 1, h: HILLS-indeksi, m: olosuhde, s: siemen, e: [{ n, j: [[pituus, pisteet, kaatui]], g: haamut }] }`. Haamut (`J.gh`, 0,1 s välein, tallennetaan erotuksina `pack`/`unpack`) vain kolmelle parhaalle, ja linkissä on enintään 8 tulosta. Jakaminen: `navigator.share` → leikepöytä → valittava tekstikenttä (http-osoitteessa puhelin ei salli kahta ensimmäistä).
+- **Yhteiset olosuhteet:** hypyn ratkaiseva satunnaisuus kulkee `G`:n kautta (`grnd`, `ggauss`: tuulen keskiarvo, ponnistuksen horjahdus, asentokohina, valmentajan hetki) ja tuomarit omasta virrastaan `GJ`. Kaverikisassa `friendJump` siementää ne (`seeded`) ja nollaa ajan `T`, joten tuuli on kaikille täsmälleen sama. Muualla ne ovat `Math.random`. Koristeet (hiukkaset, puut) käyttävät edelleen `rnd`iä. Testattu: kahdessa selaimessa samat tuulet, ja sama ohjaus antaa samat pisteet.
+- Haamut piirtää `drawGhosts` (pelaajan sprite läpikuultavana, nimi yläpuolella), samalla lentokellolla `J.t` kuin pelaajan hyppy.
+- **Julkaisu:** `python tools/julkaisu.py` kokoaa kansion `julkaisu/` (index.html, tekstit.js, aanet, kohtaukset, `_headers` ilman välimuistia), jonka käyttäjä raahaa Netlifyyn. Kansio ei ole versiohallinnassa.
+- Seuraavaksi sovittu: samanaikainen nettimoninpeli (WebRTC, esim. PeerJS) Netlifyssä olevaan peliin.
+
 ## Testikierroksen korjaukset 2026-12-21
 
 - **`tekstit.js`** (juuressa): rivaalin heitot (`rivaali`: suomi, kontinental, maailmancup, arvokisa, johtaa, perassa) ja lehdistön toimittajat ja kysymykset. Paikkamerkit `{paikka}`, `{nimi}`, `{rivaali}`, `{tilanne}`. Pelaaja muokkaa tätä itse; jos tiedosto puuttuu, käytetään `RIVAL_Q`ta. Peli: `rivalLine()`, `pressLine()`, `fillTxt()`.

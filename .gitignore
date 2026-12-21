@@ -7,3 +7,6 @@ node_modules/
 /julkaisu/
 /tools/turnaukset/
 /*.zip
+
+# Local Netlify folder
+.netlify

@@ -122,6 +122,7 @@ Tehdään portaittain ja testataan välissä.
 - Haamut piirtää `drawGhosts` (pelaajan sprite läpikuultavana, nimi yläpuolella), samalla lentokellolla `J.t` kuin pelaajan hyppy.
 - **Julkaisu:** `python tools/julkaisu.py` kokoaa kansion `julkaisu/` (index.html, tekstit.js, aanet, kohtaukset, `_headers` ilman välimuistia). Julkaisu tehdään komennolla `npx netlify-cli deploy --prod` (asetukset `netlify.toml`, riippuvuus `package.json`), koska funktio ei kulje raahaamalla. Ohje on `tools/julkaisu.py`:n alussa. Netlify-funktiota ei ole vielä testattu oikeassa Netlifyssä. Kansio `julkaisu/` ei ole versiohallinnassa.
 - **Julkaistu Netlifyyn 2026-12-21** (käyttäjä julkaisi komentoriviltä, tulospalvelu mukana). Tämän koneen PowerShell estää skriptit, joten käytä `npm.cmd` ja `npx.cmd`: `python tools/julkaisu.py` ja sitten `npx.cmd netlify-cli deploy --prod` (sivusto on jo linkitetty). Kehitys ja testaus jatkuvat lähiverkossa, ja julkaisu tehdään vain pyydettäessä. Netlifyn ja lähiverkon tallennukset (localStorage) ja turnaustulokset ovat erilliset.
+- **Asennettava sovellus** (2026-12-21): `manifest.json` ja kuvakkeet `kuvake/` (piirretään `tools/kuvake.py`:llä 32×32-pikselitaiteena). Ei service workeria, jotta päivitykset tulevat heti. iPhonessa kotivalikkoon lisätyllä sovelluksella on Safarista erillinen tallennus.
 - Seuraavaksi sovittu: samanaikainen nettimoninpeli (WebRTC, esim. PeerJS) Netlifyssä olevaan peliin.
 
 ## Testikierroksen korjaukset 2026-12-21

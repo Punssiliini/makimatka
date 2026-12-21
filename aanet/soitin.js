@@ -152,7 +152,8 @@ window.AANET = (() => {
     data: D, asetukset: set, compile, kohta: () => cur && { key: cur.key, i: cur.i, n: cur.n }, // kohta: where the song is (tests)
     soi: (id, k = 1) => { if (!live() || !set.tehosteet) return; const b = files['tehoste/' + id]; if (b) { const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = k; s.buffer = b; s.connect(g); g.connect(sfx); s.start(); return; } for (const l of D.tehosteet[id] || []) layer(l, ctx.currentTime + .005, k); },
     musiikki: id => { want = id ? 'musiikki/' + id : null; tick(); },
-    laulu: maa => { want = 'laulu/' + maa; tick(); return (D.laulut[maa] || {}).nimi || ''; },
+    // the anthem: the music playing before it fades out slowly (1,2 s), and the anthem starts when it has gone quiet
+    laulu: maa => { const f = cur && live() ? 1.2 : 0; if (f) stopSong(f); want = 'laulu/' + maa; tick(); if (f && cur) cur.t0 = ctx.currentTime + f; return (D.laulut[maa] || {}).nimi || ''; },
     jatkuva: loop,
     vaihda: k => { set[k] = !set[k]; try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) {} volumes(); return set[k]; },
     tila: () => ({ ctx: ctx && ctx.state, soi: cur && cur.key, want, mus, sfx, c: ctx })

@@ -3,7 +3,7 @@
 // peli käyttää vanhaa palkintojenjakoa eikä näytä vaiheen vaihtoa eikä lopputekstejä. Ohje: kohtaukset/LUEMINUT.md.
 //
 // Peli kutsuu vain näitä (kaikki saavat kankaan, tiedot ja apufunktiot api = { lippu(maa, w, h), soi(id) }):
-//   KOHTAUKSET.seremonia(kangas, { laji: 'local'|'kc'|'big'|'ol', palkinto: 'flower'|'medal'|'trophy', saa, maisema, mainos, top: [{ nimi, maa, mina }] }, api)
+//   KOHTAUKSET.seremonia(kangas, { laji: 'local'|'kc'|'big'|'ol', palkinto: 'flower'|'medal'|'trophy', saa, maisema ('tasainen'|'vaara'|'tunturi'|'alpit'|'tulivuori'), korkeus (0,4–1,4), mainos, top: [{ nimi, maa, mina, joukkue? }] }, api)
 //   KOHTAUKSET.vaihe(kangas, { kohde: 'k'|'w'|'ol', nimi, kausi, kisa, valmis() }, api)   (kutsuu valmis(), kun kohtaus on lopussa)
 //   KOHTAUKSET.lopputekstit(kangas, { sankari, rivaali, paikat, voitot, pallit, kausi }, api)
 // Jokainen palauttaa { stop() } ja seremonia lisäksi lippuAika (sekunteina: milloin liput nousevat ja kansallislaulu alkaa).
@@ -56,10 +56,13 @@
   function ridge(w, seed, o = {}) { const r = rng(seed), N = 512, m = new Float32Array(N + 1); m[0] = r(); m[N] = r(); for (let s = N, a = 1; s > 1; s /= 2, a *= o.rough || .56) for (let i = s / 2; i < N; i += s) m[i] = (m[i - s / 2] + m[i + s / 2]) / 2 + (r() - .5) * a; const pk = []; for (let i = 0; i < (o.peaks || 4); i++) pk.push([r() * w, .55 + r() * .45, w * (.08 + r() * .12)]); if (o.cone) pk.push([w * o.cone, 1.25, w * .2]); const h = new Float32Array(w); for (let x = 0; x < w; x++) { let b = o.base || .12; for (const [p, a, s] of pk) b = Math.max(b, a * Math.exp(-Math.pow(Math.abs(x - p) / s, o.sharp || 1.35))); h[x] = Math.max(.02, b * .78 + (m[Math.floor(x / w * N)] - .5) * (o.jag ?? .45) * b + .1 * b); } return h; }
   // mountains whose snow and rock follow the fall line of each face
   function mountains(g, w, y0, amp, seed, o = {}) { const h = ridge(w, seed, o), C = o.cols || ST.m, fog = o.fog ?? .3; for (let x = 0; x < w; x++) { const top = Math.round(y0 - h[x] * amp), s = (h[Math.min(w - 1, x + 3)] - h[Math.max(0, x - 3)]) * amp; const dir = s >= 0 ? 1 : -1, litFace = s > .15 ? 1 : s < -.15 ? 0 : .5; for (let y = top; y <= y0; y++) { const d = y - top, u = x + dir * d * .75, rn = 1 - Math.abs(2 * vn(u * .11, d * .025, seed) - 1), rn2 = 1 - Math.abs(2 * vn(u * .23, d * .05, seed + 5) - 1); const depth = d / Math.max(8, amp * .9), steep = Math.min(1, Math.abs(s) / 5); const rock = !o.noRock && ((rn > .86 - depth * .25 - steep * .1 && d > 2) || (rn2 > .93 && d > 4)); const side = litFace === .5 ? (bay(x, y) < .5 ? 1 : 0) : litFace; let col; if (rock) col = side ? C.rockL : C.rockD; else { const v = side ? (rn > .7 ? .55 : 1) : (rn > .7 ? 0 : .3); col = v > .8 ? C.snowL : v > .45 ? C.snowM : v > .2 ? C.snowD : C.snowDD; } if (d === 0) col = side ? C.snowL : C.snowM; const fz = Math.min(1, depth * fog * 1.4 + fog * .35); if (fz > bay(x, y) + .15) col = mix(col, ST.fog, .55); P(g, x, y, col); } } }
-  function landscape(g, w, kind, y0, seed, far = .45) {
+  // maisema: 'tasainen' (flat, only low forested hills), 'vaara' (low round hills), 'tunturi' (fells), 'alpit', 'tulivuori'; korkeus scales the height
+  function landscape(g, w, kind, y0, seed, far = .45, k = 1) {
+    if (kind === 'tasainen' || kind === 'vaara') { const lo = kind === 'tasainen', o = { peaks: lo ? 3 : 4, sharp: .7, jag: .05, rough: .3, noRock: true, base: .2 };
+      mountains(g, w, y0 - 4, (lo ? 9 : 18) * k, seed, Object.assign({}, o, { fog: ST.mfog ?? far, cols: ST.mf })); mountains(g, w, y0, (lo ? 5 : 11) * k, seed + 7, Object.assign({}, o, { fog: (ST.mfog ?? .15) * .5 })); return; }
     const o = kind === 'tunturi' ? { peaks: 6, sharp: 2.4, jag: .15, rough: .45, noRock: true } : kind === 'tulivuori' ? { peaks: 2, cone: .62, sharp: 1.15, jag: .2 } : { peaks: 5, jag: .5 };
-    mountains(g, w, y0 - 8, kind === 'tunturi' ? 34 : 60, seed, Object.assign({}, o, { fog: ST.mfog ?? far, cols: ST.mf }));
-    mountains(g, w, y0, kind === 'tunturi' ? 24 : 36, seed + 7, Object.assign({}, o, { fog: (ST.mfog ?? .15) * .5, peaks: 3, sharp: kind === 'tunturi' ? 2.6 : 1.1, base: .08, cone: 0 }));
+    mountains(g, w, y0 - 8, (kind === 'tunturi' ? 34 : 60) * k, seed, Object.assign({}, o, { fog: ST.mfog ?? far, cols: ST.mf }));
+    mountains(g, w, y0, (kind === 'tunturi' ? 24 : 36) * k, seed + 7, Object.assign({}, o, { fog: (ST.mfog ?? .15) * .5, peaks: 3, sharp: kind === 'tunturi' ? 2.6 : 1.1, base: .08, cone: 0 }));
   }
   function cloud(g, x, y, w, seed) { const r = rng(seed), bl = [], C = ST.cloudC; for (let i = 0; i < 5 + w / 10; i++) { const t = i / (4 + w / 10); bl.push([x + t * w, y - Math.sin(t * Math.PI) * w * .18 - r() * 4, w * .14 + r() * w * .1]); } const [c, q] = mk(g.canvas.width, H); for (let yy = Math.floor(y - w * .6); yy <= y; yy++) for (let xx = Math.floor(x - w * .3); xx < x + w * 1.3; xx++) { let inside = false, ny = 0; for (const [bx, by, br] of bl) { const dd = ((xx - bx) ** 2 + (yy - by) ** 2) / (br * br); if (dd < 1) { inside = true; ny = Math.max(ny, (by - yy) / br); } } if (!inside) continue; const v = ny * .6 + .5 - (yy - (y - w * .25)) / (w * .4) * .3; q.fillStyle = v > .6 ? C[0] : v > .3 ? C[1] : C[2]; q.fillRect(xx, yy, 1, 1); } outline(c, .25, C[3]); g.drawImage(c, 0, 0); }
   function spruce(g, cx, by, h, seed, fog = 0) { const T = Math.max(3, Math.round(h / 7)), G = ST.tree.map(c => mix(c, ST.fog, fog)), SN = ST.sn.map(c => mix(c, ST.fog, fog * .6)); const [c, q] = mk(Math.ceil(h * .9) + 4, h + 6), ox = c.width / 2; R(q, ox - Math.max(1, h * .04), h - h * .12, Math.max(2, h * .08), h * .12 + 3, mix('#5a3418', ST.fog, fog)); for (let k = 0; k < T; k++) { const y0 = Math.round(k / T * h * .85), y1 = Math.round((k + 1.35) / T * h * .85), w1 = (k + 1) / T * h * .4 + 1; for (let y = y0; y < y1; y++) { const f = (y - y0) / (y1 - y0), w = f * w1 + (k ? w1 * .25 : 0); for (let x = -w; x <= w; x++) { const e = Math.abs(x) / w; let col = x < -w * .25 ? G[2] : x > w * .35 ? G[0] : G[1]; const scal = Math.round(2 + 1.5 * Math.sin(x * 1.1 + k)); if (y - y0 < scal + (1 - e) * 2 && f < .55) col = x > w * .4 ? SN[0] : x < -w * .2 ? SN[2] : SN[1]; if (f > .8 && hs(Math.round(x), y, seed) > .6) continue; q.fillStyle = col; q.fillRect(Math.round(ox + x), y, 1, 1); } } } outline(c, .6); g.drawImage(c, Math.round(cx - ox), Math.round(by - h - 2)); }
@@ -120,7 +123,7 @@
     else if (!host && civil) C([0, sh + S.tr * .3], [0, sh + S.tr * 1.6], S.tr * .35, S.tr * .3, RP[o.scarf || 'yellow']);
     if (o.bib) { const a = J(-S.tr * .95, sh + 2), b = J(S.tr * .95, hip - 2), bw = b[0] - a[0], bh = b[1] - a[1]; for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const cross = Math.abs(y - bh * .42) < bh * .1 || Math.abs(x - bw * .38) < bw * .1; P(g, a[0] + x, a[1] + y, cross ? (x < bw * .2 ? '#123a8a' : '#1d4fa0') : x < bw * .2 ? '#c8d4e6' : '#f4f6fa'); } }
     const A = S.al, sx = S.tr * .95, sy = sh + S.tr * .45;
-    const P2 = { down: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], wave: [[-sx - A * .35, sy - A * .4], [-sx - A * .45, sy - A * .95], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], trophy: [[-sx - A * .3, sy - A * .45], [-sx - A * .2, sy - A * .95], [sx + A * .35, sy - A * .4], [sx + A * .45, sy - A * .95]], flowers: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + 1, sy + A * .45], [sx - 1, sy + A * .62]], clap: [[-sx + 1, sy + A * .45], [-1, sy + A * .35], [sx - 1, sy + A * .45], [1, sy + A * .35]], camera: [[-sx + 1, sy + A * .3], [-2, sy - A * .05], [sx - 1, sy + A * .3], [2, sy - A * .05]], cheer: [[-sx - A * .35, sy - A * .4], [-sx - A * .5, sy - A * .95], [sx + A * .35, sy - A * .4], [sx + A * .5, sy - A * .95]], hold: [[-sx + 1, sy + A * .5], [-2.5, sy + A * .55], [sx - 1, sy + A * .5], [2.5, sy + A * .55]], up: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + A * .1, sy - A * .4], [sx - A * .25, sy - A * .85]] }[o.pose || 'down'];
+    const P2 = { down: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], wave: [[-sx - A * .5, sy + A * .05], [-sx - A * .42, sy - A * .5], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], wave2: [[-sx - A * .5, sy + A * .05], [-sx - A * .78, sy - A * .4], [sx + 1, sy + A * .5], [sx + 1.5, sy + A]], trophy: [[-sx - A * .3, sy - A * .45], [-sx - A * .2, sy - A * .95], [sx + A * .35, sy - A * .4], [sx + A * .45, sy - A * .95]], flowers: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + 1, sy + A * .45], [sx - 1, sy + A * .62]], clap: [[-sx + 1, sy + A * .45], [-1, sy + A * .35], [sx - 1, sy + A * .45], [1, sy + A * .35]], camera: [[-sx + 1, sy + A * .3], [-2, sy - A * .05], [sx - 1, sy + A * .3], [2, sy - A * .05]], cheer: [[-sx - A * .35, sy - A * .4], [-sx - A * .5, sy - A * .95], [sx + A * .35, sy - A * .4], [sx + A * .5, sy - A * .95]], hold: [[-sx + 1, sy + A * .5], [-2.5, sy + A * .55], [sx - 1, sy + A * .5], [2.5, sy + A * .55]], up: [[-sx - 1, sy + A * .5], [-sx - 1.5, sy + A], [sx + A * .1, sy - A * .4], [sx - A * .25, sy - A * .85]] }[o.pose || 'down'];
     const arm = (s, e, m, bias) => { C([s * sx, sy], e, S.ar, S.ar * .9, coat, bias); C(e, m, S.ar * .9, S.ar * .85, coat, bias); Sp(m, S.ar * 1.1, civil ? RP.skin : RP.black); };
     arm(-1, P2[0], P2[1], 0);
     if (o.flag && P2[1][1] < sy) { const p = J(...P2[1]); R(g, p[0], p[1] - 7, 1, 7, '#e8dcc0'); for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) P(g, p[0] + 1 + x, p[1] - 7 + y, (y === 1 || x === 2) ? '#1d4fa0' : '#ffffff'); }
@@ -163,7 +166,7 @@
     } else {
       const P0 = { tel: [[7, -1.6], [11, -11], [-8, -2.6], [-4, -9], [1, -19], [5, -34], [14, -33], [22, -30], [-5, -31], [-13, -28]],
         glide: [[1, -1.6], [5, -11], [-1, -1.6], [3, -11.5], [0, -21], [3, -36], [7, -28], [11, -22], [-1, -28], [3, -22]],
-        wave: [[1, -1.6], [3, -12], [-1, -1.6], [1, -12.5], [0, -23], [2, -38], [8, -46], [11, -55], [-1, -30], [2, -23]] }[pose];
+        wave: [[1, -1.6], [3, -12], [-1, -1.6], [1, -12.5], [0, -23], [2, -38], [5, -46], [6, -55], [-1, -46], [-3, -55]] }[pose];
       [a1, k1, a2, k2, hip, sho, e1, h1, e2, h2] = P0;
     }
     const hd = add(sho, pose === 'fly' ? dir(-.82 - .1, S.hr * 1.3) : [1.5, -S.hr * 1.15]);
@@ -242,7 +245,7 @@
     const T = TIER[d.laji] || TIER.big; ST = SAA[d.saa] || SAA.paiva; const ol = d.laji === 'ol', top = d.top.slice(0, 3), kind = d.palkinto || 'medal', night = !!ST.stars || d.saa === 'ilta';
     const gy = 160, cx = 150, bw = 30, X = [cx, cx - bw, cx + bw], H3 = T.pod, baseY = r => gy - H3[r], hy = 173, seed = 11 + (d.siemen || 0);
     // background: sky, mountains, forest, the ski jump, grandstand and floodlights
-    const [bg, b] = mk(W, H); sky(b, W, 120); landscape(b, W, d.maisema, 104, seed); snowBase(b, 104); forestBand(b, W, 114, 34, seed + 2, 9, 18, .35);
+    const [bg, b] = mk(W, H); sky(b, W, 120); landscape(b, W, d.maisema, 104, seed, .45, d.korkeus || 1); snowBase(b, 104); forestBand(b, W, 114, 34, seed + 2, 9, 18, .35);
     jumpHill(b, T.hill, seed);
     for (let y = T.hill.by; y < H; y++) for (let x = 0; x < W; x++) P(b, x, y, pick(ST.snow, .66 + (vn(x * .03, y * .08, seed) - .5) * .4 + (y - 122) / 54 * .2, x, y));
     if (T.stand) { const x0 = 228, n = T.stand; for (let j = 0; j < n; j++) { const y = 122 - j * 5, xs = x0 + j * 3; R(b, xs, y - 5, W - xs, 5, j % 2 ? '#3a4460' : '#465274'); R(b, xs, y - 1, W - xs, 1, '#8a94b0'); } R(b, x0 - 2, 122 - n * 5 - 3, W - x0 + 2, 3, '#2a3048'); }
@@ -268,7 +271,9 @@
     if (ol) cauldron(O, 302, 128);
     // athletes before (down), receiving (hold) and after (two poses) the prize
     const suitOf = e => SUIT[e.maa] || ['teal', 'white'];
-    const ath = top.map((e, r) => { const [s, a] = suitOf(e), base = { suit: s, acc: a, helm: a === 'yellow' ? 'yellow' : 'white' }, got = { carry: kind === 'medal' ? null : kind, medal: kind === 'medal' ? PRIZE[r] : null }; const p1 = r ? 'wave' : kind === 'trophy' ? 'trophy' : kind === 'medal' ? 'cheer' : 'wave'; return [figure(Object.assign({}, base, { pose: 'down' })), figure(Object.assign({}, base, { pose: 'hold' })), figure(Object.assign({}, base, got, { pose: p1, big: !r })), figure(Object.assign({}, base, got, { pose: r ? 'down' : p1 === 'trophy' ? 'trophy' : 'down', big: !r }))]; });
+    // a team event (top[r].joukkue = the four names): four smaller athletes on each step, all getting the prize
+    const OFF = [-10, -3, 4, 11], athT = top.some(e => e && e.joukkue && e.joukkue.length > 1) ? top.map((e, r) => [0, 1, 2, 3].map(k => { const [s, a] = suitOf(e), base = { suit: s, acc: a, helm: a === 'yellow' ? 'yellow' : 'white', sc: .74 }, got = { medal: kind === 'medal' ? PRIZE[r] : null, carry: kind !== 'medal' && k === 1 ? kind : null }, p1 = ['cheer', 'wave', 'cheer', 'wave'][k]; return [figure(Object.assign({}, base, { pose: 'down' })), figure(Object.assign({}, base, { pose: k === 1 ? 'hold' : 'down' })), figure(Object.assign({}, base, got, { pose: p1 })), figure(Object.assign({}, base, got, { pose: p1 === 'wave' ? 'wave2' : 'down' }))]; })) : null;
+    const ath = top.map((e, r) => { const [s, a] = suitOf(e), base = { suit: s, acc: a, helm: a === 'yellow' ? 'yellow' : 'white' }, got = { carry: kind === 'medal' ? null : kind, medal: kind === 'medal' ? PRIZE[r] : null }; const p1 = r ? 'wave' : kind === 'trophy' ? 'trophy' : kind === 'medal' ? 'cheer' : 'wave'; return [figure(Object.assign({}, base, { pose: 'down' })), figure(Object.assign({}, base, { pose: 'hold' })), figure(Object.assign({}, base, got, { pose: p1, big: !r })), figure(Object.assign({}, base, got, { pose: p1 === 'wave' ? 'wave2' : p1, big: !r }))]; });
     // the host: walking (empty or carrying), raising the prize to the athlete
     const hostK = T.host === 'mayor' ? { host: 'dark', chain: 1 } : { host: 'dark', hair: 'hair' };
     const hostWalk = [0, 1, 2].map(st => figure(Object.assign({}, hostK, { step: st, pose: 'down' }))), hostHold = [0, 1, 2].map(st => figure(Object.assign({}, hostK, { step: st, pose: 'hold' }))), hostUp = figure(Object.assign({}, hostK, { pose: 'up' }));
@@ -287,7 +292,8 @@
       if (T.flags) [1, 0, 2].forEach(k => { const e = top[k]; if (!e) return; const y = Math.round(lerp(gy - H3[k] - 16, poleTop(k), sm((tt - tFlags - k * .1) / 2.6))); flagStrip(g, api, e.maa, poleX(k) + 1, y, tt); });
       g.drawImage(pd, 0, 0);
       // athletes
-      [1, 0, 2].forEach(r => { if (!top[r]) return; const gt = giveT(r); let f; if (tt < gt - .5) f = ath[r][0]; else if (tt < gt) f = ath[r][1]; else f = ath[r][Math.floor(tt * (r ? 1.1 : 2) + r) % 3 ? 2 : 3]; const hop = r === 0 && cheer ? Math.round(Math.abs(Math.sin(tt * 5)) * 2) : 0; put(g, f, X[r], baseY(r) - hop); });
+      [1, 0, 2].forEach(r => { if (!top[r]) return; const gt = giveT(r), fi = k => tt < gt - .5 ? 0 : tt < gt ? 1 : Math.floor(tt * (r ? 1.1 : 2) + r + k) % 3 ? 2 : 3, hop = k => r === 0 && cheer ? Math.round(Math.abs(Math.sin(tt * 5 + k)) * 2) : 0;
+        if (athT) athT[r].forEach((F4, k) => put(g, F4[fi(k)], X[r] + OFF[k], baseY(r) - hop(k))); else put(g, ath[r][fi(0)], X[r], baseY(r) - hop(0)); });
       // helpers under the flame, each holding a medal until the host takes it
       if (helpF) for (const r of [2, 1, 0]) { put(g, helpF, HX[r], hy - 1); if (top[r] && tt < pickT(r) + .2) medalAt(g, HX[r], hy - 33, PRIZE[r]); }
       // host and the prize in hand
@@ -307,10 +313,10 @@
 
   // ---------- 2. moving up: a jump seen from the stands, then the newspaper, the national team vest or the Olympic team ----------
   function vaihe(cv, d, api) {
-    const to = d.kohde; ST = SAA[to === 'k' ? 'paiva' : to === 'w' ? 'lumisade' : 'ilta'];
+    const to = d.kohde; ST = SAA[d.saa && SAA[d.saa] ? d.saa : to === 'k' ? 'paiva' : to === 'w' ? 'lumisade' : 'ilta']; // the jump is seen at the venue where the promotion was won
     const nimi = (d.nimi || 'Nuori lupaus').toUpperCase(), suit = ['blue', 'white'];
     const o = { tx: -40, ty: -30, kx: 26, ky: 50, bx: 236, by: 128, gd: 20, st: 'steel' };
-    const [bg, b] = mk(W, H); sky(b, W, 118); landscape(b, W, to === 'w' ? 'alpit' : 'tunturi', 100, 41); snowBase(b, 100); forestBand(b, W, 112, 30, 9, 9, 18, .35); jumpHill(b, o, 5);
+    const [bg, b] = mk(W, H); sky(b, W, 118); landscape(b, W, d.maisema || (to === 'w' ? 'alpit' : 'tunturi'), 100, 41, .45, d.korkeus || 1); snowBase(b, 100); forestBand(b, W, 112, 30, 9, 9, 18, .35); jumpHill(b, o, 5);
     for (let y = o.by; y < H; y++) for (let x = 0; x < W; x++) P(b, x, y, pick(ST.snow, .66 + (vn(x * .03, y * .08, 7) - .5) * .4, x, y));
     adBoards(b, 134, ['MÄKIMATKA', d.kisa || 'SUOMEN CUP', 'HOPPAA!']);
     // spectators seen from behind in the stands below us

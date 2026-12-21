@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&text=0123456789&display=swap">
 <style>
-:root{color-scheme:dark;--deep:#0b2342;--snow:#f4f8fc;--red:#e63946;--gold:#ffc53d;--ice:#9fd3ff;--ink:#f4f8fc;--mute:#a9bdd4;--good:#5ee08a;--bad:#ff6b6b}
+:root{--sb:env(safe-area-inset-bottom);color-scheme:dark;--deep:#0b2342;--snow:#f4f8fc;--red:#e63946;--gold:#ffc53d;--ice:#9fd3ff;--ink:#f4f8fc;--mute:#a9bdd4;--good:#5ee08a;--bad:#ff6b6b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.45 "VT323","Pixelify Sans",system-ui,monospace;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 h1,h2,h3,.big{font-family:"VT323","Pixelify Sans",monospace;font-weight:700;line-height:1.05;margin:0}
@@ -55,9 +55,21 @@ h2{text-shadow:3px 3px 0 #061226}
 </style>
 </head>
 <body>
+<script>
+// Netlify's free plan adds a badge to the bottom right corner. The game area ends above it, so the badge
+// sits on its own blue strip instead of covering buttons. ?nfb shows the strip locally for testing.
+(function () {
+  const on = () => { if (!document.documentElement.classList.contains('nfb')) { document.documentElement.classList.add('nfb'); dispatchEvent(new Event('resize')); } };
+  if (/netlify\.app$/.test(location.hostname) || /[?&]nfb/.test(location.search)) document.documentElement.classList.add('nfb');
+  new MutationObserver(() => { const f = document.getElementById('nl-badge-frame'); if (f && f.parentNode !== document.documentElement) { document.documentElement.appendChild(f); on(); } })
+    .observe(document.body, { childList: true });
+})();
+</script>
 <style>
+html.nfb{--sb:0px;background:var(--deep)}
+html.nfb body{position:fixed;left:0;right:0;top:0;bottom:62px;height:auto;transform:translateZ(0);box-shadow:0 2px 0 #3d6296,0 4px 0 #061226}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);display:none}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(var(--sb) + 12px) calc(env(safe-area-inset-left) + 12px);display:none}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .pill{background:rgba(6,20,40,.9);padding:6px 10px;}
 #hName{font:700 19px/1.05 "VT323","Pixelify Sans",monospace}
@@ -74,17 +86,17 @@ h2{text-shadow:3px 3px 0 #061226}
 #hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);text-align:center;font:700 23px/1.15 "VT323","Pixelify Sans",monospace;text-shadow:0 2px 10px rgba(0,0,0,.6);padding:0 14%}
 #flash{position:absolute;left:0;right:0;top:60%;text-align:center;font:700 36px "VT323","Pixelify Sans",monospace;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
 .zone{position:absolute;display:none;align-items:center;justify-content:center;font:700 15px "VT323","Pixelify Sans",monospace;letter-spacing:.04em;opacity:.45;transition:background .2s,opacity .2s;border:2px dashed rgba(255,255,255,.35)}
-#zTel{right:calc(env(safe-area-inset-right) + 8px);top:34%;bottom:calc(env(safe-area-inset-bottom) + 190px);width:min(30%,130px);background:rgba(94,224,138,.18)}
-#zTwo{left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(34%,150px);height:min(22%,150px);background:rgba(159,211,255,.18)}
+#zTel{right:calc(env(safe-area-inset-right) + 8px);top:34%;bottom:calc(var(--sb) + 190px);width:min(30%,130px);background:rgba(94,224,138,.18)}
+#zTwo{left:calc(env(safe-area-inset-left) + 8px);bottom:calc(var(--sb) + 16px);width:min(34%,150px);height:min(22%,150px);background:rgba(159,211,255,.18)}
 .zone.hot{opacity:1!important;border-style:solid}
 #zTel.hot{background:rgba(94,224,138,.5)}
 #zTwo.hot{background:rgba(159,211,255,.5)}
-.pad{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(11,35,66,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:#fff;font:700 12px "VT323","Pixelify Sans",monospace;text-shadow:0 1px 4px rgba(0,0,0,.5);transition:background .12s,opacity .2s,transform .12s;}
+.pad{position:absolute;bottom:calc(var(--sb) + 22px);width:72px;height:72px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(11,35,66,.35);display:none;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:#fff;font:700 12px "VT323","Pixelify Sans",monospace;text-shadow:0 1px 4px rgba(0,0,0,.5);transition:background .12s,opacity .2s,transform .12s;}
 .pad svg{width:24px;height:24px}
 #padL{left:calc(env(safe-area-inset-left) + 22px)}#padR{right:calc(env(safe-area-inset-right) + 22px)}
 .pad.dim{opacity:.4}.pad.tap{background:rgba(255,197,61,.7);transform:scale(.9)}
 .pad.hot{background:rgba(94,224,138,.6);border-color:#5ee08a}
-#stick{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 26px);width:140px;height:140px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.08),rgba(255,255,255,.2));border:2px solid rgba(255,255,255,.45);display:none;transition:opacity .2s}
+#stick{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(var(--sb) + 26px);width:140px;height:140px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.08),rgba(255,255,255,.2));border:2px solid rgba(255,255,255,.45);display:none;transition:opacity .2s}
 #stick.dim{opacity:.45}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#f4f8fc;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #knob.on{background:#ffc53d}
@@ -95,7 +107,7 @@ h2{text-shadow:3px 3px 0 #061226}
 #gauge b{position:absolute;left:28px;font:700 12px "VT323","Pixelify Sans",monospace;color:#fff;white-space:nowrap;text-shadow:0 1px 4px #000}
 /* coach in the corner: flags the jumper off when the light is green */
 #coach{position:absolute;left:calc(env(safe-area-inset-left) + 12px);top:59%;width:112px;height:116px;image-rendering:pixelated;display:none;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226}
-@media (max-height:480px){#coach{top:auto;bottom:calc(env(safe-area-inset-bottom) + 108px);width:84px;height:87px}}
+@media (max-height:480px){#coach{top:auto;bottom:calc(var(--sb) + 108px);width:84px;height:87px}}
 </style>
 <canvas id="cv"></canvas>
 <div id="hud">
@@ -121,7 +133,7 @@ h2{text-shadow:3px 3px 0 #061226}
 .wrap{flex:1 1 0;min-height:0;width:100%;max-width:596px;margin:0 auto;display:flex;flex-direction:column;gap:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 18px) 22px calc(env(safe-area-inset-left) + 18px);-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
 .wrap>*{flex-shrink:0}
 .wrap>:first-child{margin-top:auto}.wrap>:last-child{margin-bottom:auto}
-.foot{flex:none;width:100%;max-width:596px;margin:0 auto;display:grid;gap:6px;padding:8px calc(env(safe-area-inset-right) + 15px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 15px)}
+.foot{flex:none;width:100%;max-width:596px;margin:0 auto;display:grid;gap:6px;padding:8px calc(env(safe-area-inset-right) + 15px) calc(var(--sb) + 10px) calc(env(safe-area-inset-left) + 15px)}
 .foot.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
 .foot.duo .wide{grid-column:1/-1}
 .foot.duo button:not(.wide){padding:10px 6px;font-size:16px;min-height:48px;letter-spacing:0}
@@ -263,7 +275,7 @@ h2{text-shadow:3px 3px 0 #061226}
 #ceCv,#trCv{aspect-ratio:200/150}
 #scCv,#ceCv.kohtaus{aspect-ratio:320/176}
 #ceBoard div{grid-template-columns:62px minmax(0,1fr) auto auto}
-#jOv{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 12px calc(env(safe-area-inset-bottom) + 42px);background:linear-gradient(180deg,rgba(6,18,38,0) 35%,rgba(6,18,38,.8));z-index:5}
+#jOv{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:0 12px calc(var(--sb) + 42px);background:linear-gradient(180deg,rgba(6,18,38,0) 35%,rgba(6,18,38,.8));z-index:5}
 #jDist{font:700 58px/1 "VT323","Pixelify Sans",monospace;text-shadow:4px 4px 0 #061226}
 #jCards{display:flex;gap:7px;min-height:96px;align-items:flex-start}
 .jc{width:54px;padding:7px 0 5px;text-align:center;background:#f4f8fc;color:#0b2342;font:700 21px "VT323","Pixelify Sans",monospace;box-shadow:inset -3px -3px 0 #b9cde6,0 0 0 2px #0e2747,0 0 0 4px #061226;transform:translateY(90px);opacity:0;transition:transform .38s cubic-bezier(.3,1.7,.5,1),opacity .15s}
@@ -546,7 +558,7 @@ const $ = id => document.getElementById(id);
 const SND = window.AANET || { soi() {}, musiikki() {}, laulu: () => '', jatkuva() {}, vaihda() {}, asetukset: {} };
 const cv = $('cv'), ctx = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
-function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = document.documentElement.classList.contains('nfb') ? document.body.clientHeight : innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
 addEventListener('resize', resize); resize();
 const rnd = (a, b) => a + Math.random() * (b - a);
 // Randomness that decides the jump (wind, takeoff wobble, balance noise, judges) goes through G.

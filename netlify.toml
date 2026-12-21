@@ -1,0 +1,4 @@
+# Netlify: peli julkaistaan kansiosta julkaisu/ (python tools/julkaisu.py), tulospalvelu on funktio netlify/functions/tulos.mjs.
+[build]
+  publish = "julkaisu"
+  functions = "netlify/functions"

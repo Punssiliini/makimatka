@@ -1,9 +1,16 @@
 """Kokoaa pelin kansioon julkaisu/ Netlifyä varten.
 
-Aja: python tools/julkaisu.py
-Raahaa sitten julkaisu-kansio Netlifyn sivulle (Sites > Add new site > Deploy manually,
-tai olemassa olevan sivun Deploys-välilehdelle). Mukaan tulevat vain pelin tiedostot:
-ei työkaluja, luonnoksia eikä versiohallintaa.
+Kaverikisan tulospalvelu on Netlify-funktio (netlify/functions/tulos.mjs), eikä funktio kulje
+raahaamalla, joten julkaise Netlifyn komentorivityökalulla (tarvitsee Node.js:n). PowerShellissä:
+
+  npm install                      (kerran: tulospalvelun riippuvuus)
+  npx netlify-cli login            (kerran: avaa selaimen, kirjaudu omalla tililläsi)
+  python tools/julkaisu.py         (joka kerta: kokoaa pelin)
+  npx netlify-cli deploy --prod    (joka kerta: ensimmäisellä kerralla kysyy, luodaanko uusi sivusto)
+
+Asetukset ovat tiedostossa netlify.toml. Mukaan tulevat vain pelin tiedostot: ei työkaluja,
+luonnoksia eikä versiohallintaa. Ilman tulospalvelua (esim. raahaamalla julkaistuna) peli toimii,
+mutta kaverikisan tulokset eivät tallennu yhteiseen taulukkoon.
 """
 import shutil, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent

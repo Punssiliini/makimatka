@@ -1,0 +1,6 @@
+{
+  "name": "makimatka",
+  "private": true,
+  "description": "Mäkimatka: Netlifyn tulospalvelun riippuvuus (pelissä itsessään ei ole riippuvuuksia).",
+  "dependencies": { "@netlify/blobs": "^8.1.0" }
+}

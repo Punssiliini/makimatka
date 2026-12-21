@@ -1650,7 +1650,21 @@ Object.assign(SCENES.Osslo, { feats: ['city', 'fjord'] });
 Object.assign(SCENES['Titityy-Neustadt'], { forest: 2.2 });
 Object.assign(SCENES.Kuusamaa, { aurora: false, moon: null, reindeer: true, feats: ['ruka', 'kota'] });
 Object.assign(SCENES.Rovaniemmi, { feats: ['candle', 'kota'], water: true, santa: true, reindeer: false });
-Object.assign(SCENES.Villinki, { forest: 1.8, feats: ['village', 'bavaria'] });
+Object.assign(SCENES.Villinki, { forest: 1.8, feats: ['fachwerk'] });
+// 2026-12-21: the Central European venues all looked alike (village + onion dome), so each has its own landmark now
+Object.assign(SCENES.Pispanhofen, { feats: ['mitre', 'village'] });
+Object.assign(SCENES['Paha Mitterndorf'], { feats: ['grimming', 'chalet'] });
+Object.assign(SCENES['Karmis-Parttenkinker'], { feats: ['zugspitze', 'bavaria'] });
+Object.assign(SCENES.Oberstorppa, { feats: ['nebelhorn', 'onion'] });
+Object.assign(SCENES['Enkelinperä'], { feats: ['titlis', 'abbey'] });
+Object.assign(SCENES.Sakkopane, { feats: ['giewont', 'wooden'] });
+Object.assign(SCENES.Inssibrykki, { feats: ['goldroof', 'city'] });
+Object.assign(SCENES['Titityy-Neustadt'], { feats: ['blackforest'], water: true });
+Object.assign(SCENES.Kilinkenthal, { feats: ['viaduct', 'village'] });
+Object.assign(SCENES.Faaluni, { feats: ['headframe', 'redhouses'] });
+Object.assign(SCENES['Otepäätä'], { feats: ['castlehill', 'village'], water: true });
+Object.assign(SCENES.Vikersunti, { feats: ['cobalt', 'redhouses'], water: true });
+Object.assign(SCENES['Sankt Moritsi'], { feats: ['grandhotel', 'leaning'] });
 const FLAGS = { FIN: ['#ffffff', '#1d4fa0', '#ffffff'], NOR: ['#c8102e', '#ffffff', '#1d3a8a'], SUI: ['#d52b1e', '#ffffff', '#d52b1e'], GER: ['#1a1a1a', '#dd0000', '#ffce00'], AUT: ['#c8102e', '#ffffff', '#c8102e'], POL: ['#ffffff', '#ffffff', '#dc143c'], SLO: ['#ffffff', '#1d4fa0', '#d0102e'], SWE: ['#006aa7', '#fecc02', '#006aa7'], ITA: ['#009246', '#ffffff', '#ce2b37'], JPN: ['#ffffff', '#bc002d', '#ffffff'], CZE: ['#ffffff', '#d7141a', '#11457e'], RUS: ['#ffffff', '#1c3578', '#d52b1e'], EST: ['#0072ce', '#1a1a1a', '#ffffff'], USA: ['#b22234', '#ffffff', '#3c3b6e'] };
 // colour of one flag pixel: u, v = column and row in a flag of w x h pixels
 function flagPx(c, u, v, w, h) {
@@ -1891,6 +1905,81 @@ const FEATS = {
     for (let i = 0; i < 80; i++) { const h = Math.round(22 + 8 * Math.sin(i * .2)); if (i > 30 && i < 50) continue; for (let y = b - h; y < b; y++) lput(L, x + i, y, cu(y < b - h + 2 ? p.snow[0] : p.near[2])); }
     for (let i = 30; i < 50; i++) lput(L, x + i, b - 1, cu(p.water[0]));
   },
+  // ---- Other venues' landmarks (2026-12-21): each venue looks like its namesake ----
+  // a big lone mountain from a height profile hf(i), i = -w..w: rock lit on the left, shade on the right, snow on top
+  massif(L, x, b, p, w, hf, snow = .45) {
+    const H = []; for (let i = -w; i <= w; i++) H.push(Math.max(0, Math.round(hf(i))));
+    for (let i = -w; i <= w; i++) { const h = H[i + w]; if (!h) continue; const sl = (H[Math.min(2 * w, i + w + 2)] - H[Math.max(0, i + w - 2)]);
+      for (let y = b - h; y < b; y++) { const dep = y - (b - h), sn = dep < h * snow + ((i * 7 + y * 3) % 5) - 2 && y < b - 6, lit = sl > 0 || (sl === 0 && i < 0), streak = (i * 3 + dep * 5) % 17 < 2;
+        lput(L, x + i, y, cu(sn ? (lit ? p.far[3] : p.far[4]) : streak ? p.far[2] : lit ? p.far[0] : p.far[1])); } }
+  },
+  // Pispanhofen: the Bishop's Mitre, a double peak with a notch
+  mitre(L, x, b, p) { FEATS.massif(L, x, b, p, 46, i => Math.max(70 - Math.abs(i + 11) * 1.9, 64 - Math.abs(i - 12) * 2.1, 40 - Math.abs(i) * .6, 26 - Math.abs(i) * .55), .4); },
+  // Paha Mitterndorf: the Grimming, a huge lone block with steep walls and a long flat top
+  grimming(L, x, b, p) { FEATS.massif(L, x, b, p, 64, i => Math.min(58 + (i < 0 ? i * .12 : -i * .05), (64 - Math.abs(i)) * 2.6), .32); },
+  // Karmis-Parttenkinker: the Zugspitze, a high rocky peak with the summit station and its cable car
+  zugspitze(L, x, b, p) {
+    FEATS.massif(L, x, b, p, 60, i => Math.max(80 - Math.abs(i - 6) * 1.7, 56 - Math.abs(i + 26) * 1.3, 30 - Math.abs(i) * .3), .5);
+    const sx = x + 6, sy = b - 80; F_rect(L, sx - 4, sy - 5, 9, 5, p.st[1]); F_rect(L, sx - 4, sy - 6, 9, 1, p.st[2]); F_rect(L, sx - 2, sy - 4, 1, 1, p.win); F_rect(L, sx + 1, sy - 4, 1, 1, p.win);
+    for (let t = 0; t <= 1; t += .008) lput(L, sx + 4 + 58 * t, sy - 2 + 76 * t, cu(p.st[2])); F_rect(L, sx + 30, sy + 33, 4, 3, '#d52b1e');
+  },
+  // Oberstorppa: the Nebelhorn with its cable car from the village
+  nebelhorn(L, x, b, p) {
+    FEATS.massif(L, x, b, p, 56, i => Math.max(62 - Math.abs(i + 8) * 1.35, 44 - Math.abs(i - 26) * 1.2), .42);
+    const sx = x - 8, sy = b - 62; F_rect(L, sx - 3, sy - 3, 7, 3, p.st[1]); for (let t = 0; t <= 1; t += .008) lput(L, sx - 3 - 52 * t, sy - 1 + 58 * t, cu(p.st[2])); F_rect(L, sx - 25, sy + 22, 3, 3, '#e8c020');
+  },
+  // Enkelinperä: the glaciated Titlis and the white abbey in the valley
+  titlis(L, x, b, p) { FEATS.massif(L, x, b, p, 58, i => Math.max(68 - Math.abs(i) * 1.15, 50 - Math.abs(i + 30) * 1.6), .75); },
+  abbey(L, x, b, p) {
+    F_rect(L, x, b - 14, 46, 14, '#f0ece2'); F_rect(L, x, b - 15, 46, 1, p.roof); for (let r0 = 0; r0 < 3; r0++) for (let k = 0; k < 11; k++) F_rect(L, x + 2 + k * 4, b - 12 + r0 * 4, 1, 2, p.win);
+    F_rect(L, x + 18, b - 32, 7, 18, '#f0ece2'); F_rect(L, x + 24, b - 32, 1, 18, p.st[1]); const g = '#3a7a5a'; for (let i = 0; i < 6; i++) { const w = [2, 4, 6, 7, 5, 2][i]; F_rect(L, x + 21 - (w >> 1), b - 38 + i, w, 1, g); } F_rect(L, x + 21, b - 41, 1, 3, '#c8a040');
+  },
+  // Sakkopane: the Giewont ridge, the "sleeping knight" (no cross)
+  giewont(L, x, b, p) { FEATS.massif(L, x, b, p, 64, i => Math.max(0, i < -34 ? (i + 64) * 1.1 : i < -18 ? 33 + (i + 34) * .8 : i < 4 ? 46 - Math.abs(i + 7) * .9 : i < 30 ? 30 - (i - 4) * .2 : (64 - i) * .75), .3); },
+  // Inssibrykki: the Golden Roof bay and old town houses below the Nordkette
+  goldroof(L, x, b, p) {
+    const R = rng(11); for (let k = 0; k < 8; k++) { const X0 = x + k * 7, hh = 14 + (R() * 7 | 0); F_rect(L, X0, b - hh, 7, hh, ['#e8c8a0', '#d8a8a0', '#e0d8b0', '#c8d0d8'][k % 4]); F_rect(L, X0, b - hh - 1, 7, 1, p.snow[0]); for (let y = b - hh + 2; y < b - 2; y += 4) F_rect(L, X0 + 2, y, 2, 2, p.win); }
+    const X = x + 22, Y = b - 28; F_rect(L, X, Y, 9, 10, '#e8dcc8'); for (let i = 0; i < 5; i++) F_rect(L, X - 1 + i, Y - 1 - i, 11 - i * 2, 1, i < 4 ? '#ffc53d' : '#c8962a'); F_rect(L, X + 1, Y + 2, 7, 1, '#c8962a'); F_rect(L, X + 2, Y + 4, 2, 2, p.win); F_rect(L, X + 5, Y + 4, 2, 2, p.win);
+  },
+  // Titityy-Neustadt: Black Forest farmhouses with huge hipped roofs reaching nearly to the ground
+  blackforest(L, x, b, p) {
+    for (let k = 0; k < 3; k++) { const X0 = x + k * 26, w = 20, hh = 6; F_rect(L, X0, b - hh, w, hh, '#7a5032'); for (let i = 0; i < 4; i++) F_rect(L, X0 + 2 + i * 4, b - 4, 2, 2, p.win);
+      for (let i = 0; i < 11; i++) F_rect(L, X0 - 3 + (i * .55 | 0), b - hh - 1 - i, w + 6 - 2 * (i * .55 | 0), 1, i < 2 ? p.snow[1] : i % 3 ? p.snow[0] : p.snow[1]); }
+  },
+  // Kilinkenthal: the brick viaduct of the Vogtland, arches in several tiers
+  viaduct(L, x, b, p) {
+    const br = '#a8523a', dk = '#6a2a1e', w = 96, tiers = [[0, 12, 8], [12, 11, 6], [23, 9, 4]];
+    for (const [y0, h, sp] of tiers) for (let i = 0; i < w; i++) for (let y = 0; y < h; y++) { const ax = i % sp, cxa = (sp - 1) / 2, d = Math.abs(ax - cxa), inArch = d < cxa - .6 && y < h - 2 - (d > cxa - 1.6 ? 1 : 0); lput(L, x + i, b - y0 - y - 1, cu(inArch ? p.snow[1] : y === h - 1 ? dk : br)); }
+    F_rect(L, x - 1, b - 33, w + 2, 1, p.snow[0]);
+  },
+  // Villinki: half-timbered houses and the lookout tower on the Ettelsberg
+  fachwerk(L, x, b, p) {
+    for (let k = 0; k < 4; k++) { const X0 = x + k * 15, hh = 10 + (k % 2) * 2; F_rect(L, X0, b - hh, 12, hh, '#f0e8d8'); for (const dx of [0, 4, 8, 11]) F_rect(L, X0 + dx, b - hh, 1, hh, '#4a2a1a'); F_rect(L, X0, b - hh + 4, 12, 1, '#4a2a1a'); for (let i = 0; i < hh; i += 3) lput(L, X0 + 1 + (i % 3), b - hh + i, cu('#4a2a1a'));
+      for (let i = 0; i < 6; i++) F_rect(L, X0 - 1 + i, b - hh - 1 - i, 14 - i * 2, 1, i ? '#5a3a2a' : p.snow[0]); }
+    const tx = x + 74; for (let i = -24; i <= 24; i++) { const hh = Math.round(14 * Math.cos(i / 24 * Math.PI / 2)); for (let y = b - hh; y < b; y++) lput(L, tx + i, y, cu(y === b - hh ? p.snow[0] : p.hillF[1])); }
+    F_rect(L, tx - 1, b - 40, 3, 26, p.st[1]); F_rect(L, tx - 3, b - 42, 7, 3, p.st[0]); F_rect(L, tx - 2, b - 30, 5, 1, p.st[0]);
+  },
+  // Faaluni: the red winding tower of the copper mine and its slag heaps
+  headframe(L, x, b, p) {
+    for (let i = -16; i <= 16; i++) { const hh = Math.round(6 * Math.cos(i / 16 * Math.PI / 2)); for (let y = b - hh; y < b; y++) lput(L, x + 34 + i, y, cu(y === b - hh ? p.snow[1] : '#5a4a48')); }
+    const r = '#a8322a', d = '#6a1e18'; F_rect(L, x, b - 30, 14, 30, r); F_rect(L, x + 11, b - 30, 3, 30, d); for (let i = 0; i < 9; i++) F_rect(L, x - 1 + i, b - 31 - i, 16 - i * 2, 1, i ? '#3a2a2a' : p.snow[0]);
+    F_rect(L, x + 3, b - 24, 2, 3, p.win); F_rect(L, x + 8, b - 24, 2, 3, p.win); F_rect(L, x + 5, b - 12, 4, 12, d);
+    for (let a = 0; a < 28; a++) lput(L, x + 7 + Math.round(Math.cos(a / 28 * 6.283) * 5), b - 46 + Math.round(Math.sin(a / 28 * 6.283) * 5), cu(p.st[2])); F_rect(L, x + 7, b - 46, 1, 6, p.st[2]);
+    F_rect(L, x - 12, b - 9, 10, 9, r); for (let i = 0; i < 4; i++) F_rect(L, x - 13 + i, b - 10 - i, 12 - i * 2, 1, p.snow[0]);
+  },
+  // Otepäätä: the castle hill with its ruins and the blue-black-white flag (the flag was consecrated in Otepää)
+  castlehill(L, x, b, p) {
+    for (let i = -34; i <= 34; i++) { const hh = Math.round(20 * Math.cos(i / 34 * Math.PI / 2) ** .7); for (let y = b - hh; y < b; y++) lput(L, x + i, y, cu(y < b - hh + 2 ? p.snow[0] : p.hillF[i < 0 ? 1 : 2])); }
+    for (const [dx, h] of [[-12, 6], [-4, 9], [6, 5]]) F_rect(L, x + dx, b - 20 - h + 2, 5, h, '#9a8e80'); F_rect(L, x - 4, b - 28, 1, 1, p.win);
+    F_rect(L, x + 14, b - 40, 1, 24, p.st[2]); [['#2a68c8', 0], ['#141414', 2], ['#f4f4f4', 4]].forEach(([c0, dy]) => F_rect(L, x + 15, b - 40 + dy, 10, 2, c0));
+  },
+  // Vikersunti: the blue paint works (Blaafarveværket) by the lake
+  cobalt(L, x, b, p) {
+    for (let k = 0; k < 3; k++) { const X0 = x + k * 17, hh = 9 + (k === 1) * 5; F_rect(L, X0, b - hh, 14, hh, k === 1 ? '#2a5aa8' : '#3a6ab8'); for (let i = 0; i < 5; i++) F_rect(L, X0 - 1 + i, b - hh - 1 - i, 16 - i * 2, 1, i ? '#26324a' : p.snow[0]); F_rect(L, X0 + 3, b - 5, 2, 3, p.win); F_rect(L, X0 + 9, b - 5, 2, 3, p.win); }
+    F_rect(L, x + 46, b - 30, 4, 30, '#8a4a3a'); F_rect(L, x + 45, b - 31, 6, 1, '#5a2a22'); for (let i = 0; i < 6; i++) lput(L, x + 48 + i * 2, b - 33 - i * 2, cu(p.st[0]));
+  },
+  // Sankt Moritsi: the leaning tower
+  leaning(L, x, b, p) { for (let y = 0; y < 34; y++) { const dx = Math.round(y * .16); F_rect(L, x + dx, b - y - 1, 7, 1, y > 30 ? p.roof : '#d8ccb8'); lput(L, x + dx + 6, b - y - 1, cu('#a89c88')); if (y > 22 && y < 28 && (y % 2)) F_rect(L, x + dx + 2, b - y - 1, 2, 1, p.win); } for (let i = 0; i < 5; i++) F_rect(L, x + 5 + i, b - 35 - i * 2, 7 - i * 2 > 0 ? 7 - i * 2 : 1, 2, p.roof); },
   twin(L, x, b, p) { for (const [dx, h] of [[0, 40], [22, 36]]) { for (let i = 0; i < h; i++) { lput(L, x + dx + i * .7, b - h + i, cu(p.snow[0])); lput(L, x + dx + i * .7, b - h + i + 1, cu(p.st[1])); } F_rect(L, x + dx - 1, b - h - 2, 3, 2, p.st[1]); } }
 };
 let PX = 2, bw = 0, bh = 0, lastWH = '';
@@ -1962,7 +2051,7 @@ function buildLayers() {
   for (let y = hz1 + 3; y < M.h; y++) for (let x = 0; x < M.w; x++) { const v = vnoise(x * .018 + y * .03, y * .11) + (thr(x, y) - .5) * .2; M.d[y * M.w + x] = cu(v > .66 ? p.snow[0] : v < .3 ? mixH(p.snow[1], p.snow[2], .6) : p.snow[1]); }
   // landmarks
   const fx = Math.round(bw * .95);
-  const BACK = ['fuji', 'puijo', 'ruka', 'vuokatti', 'vesilinna', 'radiomasts'], feats = back => (sc.feats || []).forEach((f, i) => FEATS[f] && BACK.includes(f) === back && FEATS[f](M, fx + i * 70 + (f === 'cross' ? -20 : 0) + (f === 'vuokatti' || f === 'ruka' ? 20 : 0), hz1 + (back ? 4 : 6), p));
+  const BACK = ['fuji', 'puijo', 'ruka', 'vuokatti', 'vesilinna', 'radiomasts', 'mitre', 'grimming', 'zugspitze', 'nebelhorn', 'titlis', 'giewont', 'castlehill', 'viaduct'], feats = back => (sc.feats || []).forEach((f, i) => FEATS[f] && BACK.includes(f) === back && FEATS[f](M, fx + i * 70 + (f === 'cross' ? -20 : 0) + (f === 'vuokatti' || f === 'ruka' ? 20 : 0), hz1 + (back ? 4 : 6), p));
   feats(true);
   if (sc.reindeer) for (let i = 0; i < 5; i++) reindeer(M, fx - 50 + i * 9 + (i % 2) * 3, hz1 + 9 + (i % 2), p, true);
   // forest belt

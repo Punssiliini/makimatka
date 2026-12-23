@@ -15,7 +15,7 @@ const clean = e => ({
 
 export default async req => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-  const store = getStore('turnaukset');
+  const store = getStore({ name: 'turnaukset', consistency: 'strong' });
   if (req.method === 'GET') {
     const k = new URL(req.url).searchParams.get('k') || '';
     if (!CODE.test(k)) return json({ e: [] }, 400);

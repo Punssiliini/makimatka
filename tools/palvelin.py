@@ -3,7 +3,7 @@
 import http.server, sys, json, re, pathlib, threading, urllib.parse
 DIR = pathlib.Path(__file__).resolve().parent / 'turnaukset'
 LOCK = threading.Lock()
-CODE = re.compile(r'^[0-9A-Z]{6,24}$')
+CODE = re.compile(r'^[0-9A-Z]{6,30}$')
 MAXE = 60  # tuloksia turnausta kohden
 
 def load(k):
@@ -13,8 +13,8 @@ def load(k):
 
 def clean(e):
     # vain tunnetut kentät, järkevät koot
-    r = [[float(x[0]), float(x[1]), 1 if x[2] else 0] for x in (e.get('r') or [])[:12] if isinstance(x, list) and len(x) >= 3]
-    g = [[int(v) for v in a][:400] for a in (e.get('g') or [])[:12] if isinstance(a, list)]
+    r = [[float(x[0]), float(x[1]), 1 if x[2] else 0] for x in (e.get('r') or [])[:20] if isinstance(x, list) and len(x) >= 3]
+    g = [[int(v) for v in a][:400] for a in (e.get('g') or [])[:20] if isinstance(a, list)]
     return {'id': str(e.get('id', ''))[:16], 'n': str(e.get('n', '?'))[:14], 'r': r, 'g': g}
 
 def tot(e): return sum(x[1] for x in e['r'])

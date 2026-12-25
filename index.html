@@ -59,19 +59,21 @@ h2{text-shadow:3px 3px 0 #061226}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);display:none}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.pill{background:rgba(6,20,40,.9);padding:6px 10px;}
-#hName{font:700 19px/1.05 "VT323","Pixelify Sans",monospace}
-#hSub{font-size:12px;color:var(--mute)}
-#hearts{display:flex;gap:3px;justify-content:flex-end}
-#hearts svg{width:18px;height:18px}
+.pill{background:rgba(6,20,40,.9);padding:4px 8px;min-width:0}.pill:first-child{flex:none;max-width:66%}
+#hName{font:700 16px/1.1 "VT323","Pixelify Sans",monospace;white-space:nowrap}
+#hSub{font-size:11px;line-height:1.2;color:var(--mute)}
+#hTop{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;justify-content:flex-end}
+#hearts{display:flex;gap:2px;justify-content:flex-end}
+#hearts svg{width:14px;height:12px}
 #hRound{font:700 14px "VT323","Pixelify Sans",monospace;text-align:right;color:var(--gold)}
-#hLead{font-size:12px;text-align:right;color:var(--mute);max-width:150px}
-#wind{margin-top:6px;display:inline-flex;align-items:center;gap:6px;font:700 16px "VT323","Pixelify Sans",monospace}
-#wind svg{width:24px;height:15px}
-#req{margin-top:4px;font:700 14px "VT323","Pixelify Sans",monospace}
+#hLead{font-size:11px;line-height:1.25;text-align:right;color:var(--mute);overflow:hidden;text-overflow:ellipsis}#hLead span{white-space:nowrap}
+#hWind{display:flex;align-items:center;justify-content:space-between;gap:10px}#hSub{white-space:nowrap}
+#wind{display:flex;width:fit-content;align-items:center;gap:6px;white-space:nowrap;font:700 16px "VT323","Pixelify Sans",monospace}
+#wind svg{width:22px;height:24px}
+#req{font:700 13px "VT323","Pixelify Sans",monospace}
 #req svg{width:16px;height:16px;margin-left:6px;vertical-align:-3px}
-#timer{font:700 14px "VT323","Pixelify Sans",monospace;color:var(--mute);margin-top:4px}
-#hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 150px);text-align:center;font:700 23px/1.15 "VT323","Pixelify Sans",monospace;text-shadow:0 2px 10px rgba(0,0,0,.6);padding:0 14%}
+#timer{font:700 13px "VT323","Pixelify Sans",monospace;color:var(--mute);white-space:nowrap}
+#hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 112px);text-align:center;font:700 23px/1.15 "VT323","Pixelify Sans",monospace;text-shadow:0 2px 10px rgba(0,0,0,.6);padding:0 14%}
 #flash{position:absolute;left:0;right:0;top:60%;text-align:center;font:700 36px "VT323","Pixelify Sans",monospace;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
 .zone{position:absolute;display:none;align-items:center;justify-content:center;font:700 15px "VT323","Pixelify Sans",monospace;letter-spacing:.04em;opacity:.45;transition:background .2s,opacity .2s;border:2px dashed rgba(255,255,255,.35)}
 #zTel{right:calc(env(safe-area-inset-right) + 8px);top:34%;bottom:calc(env(safe-area-inset-bottom) + 190px);width:min(30%,130px);background:rgba(94,224,138,.18)}
@@ -105,8 +107,8 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="pad" id="padR"><svg viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>eteen</div>
   <div id="stick"><b style="top:6px">eteen</b><b style="bottom:6px">taakse</b><div id="knob"></div></div>
   <div class="row">
-    <div class="pill"><div id="hName"></div><div id="hSub"></div><div id="wind"></div><div id="req"></div><div id="timer"></div></div>
-    <div class="pill"><div id="hearts"></div><div id="hRound"></div><div id="hLead"></div></div>
+    <div class="pill"><div id="hName"></div><div id="hWind"><div id="hSub"></div><div id="timer"></div></div><div id="wind"></div><div id="req"></div></div>
+    <div class="pill"><div id="hTop"><div id="hRound"></div><div id="hearts"></div></div><div id="hLead"></div></div>
   </div>
   <div id="gauge"><b style="top:-2px">eteen</b><b style="bottom:-2px">taakse</b><i></i></div>
   <canvas id="coach" width="56" height="58"></canvas>
@@ -140,6 +142,9 @@ h2{text-shadow:3px 3px 0 #061226}
 .stats div{background:rgba(255,255,255,.08);padding:9px 6px;text-align:center}
 .stats b{display:block;font:700 24px/1.1 "VT323","Pixelify Sans",monospace}
 .stats span{font-size:12px;color:var(--mute)}
+#iHearts{position:absolute;z-index:1;left:calc(env(safe-area-inset-left) + 18px);top:calc(env(safe-area-inset-top) + 14px);display:flex;gap:5px}#iHearts svg{width:28px;height:24px}
+#sIntro .wrap{padding-top:calc(env(safe-area-inset-top) + 54px)}#iUp{font-size:14px;line-height:1.25;color:#dfeaf6;margin-top:3px}
+#iStats{display:flex;gap:10px}#iStats div{display:flex;align-items:center;gap:7px;padding:4px 10px;min-height:40px}#iStats #iTgt{min-height:44px;margin:-2px 0}#iStats b{font-size:19px;white-space:nowrap}#iStats span{white-space:nowrap}
 .mod{background:rgba(255,197,61,.14);padding:10px 12px}
 .mod h3{font-size:19px;color:var(--gold)}
 .board .botR{opacity:.78}.board small{font-size:10px;color:#a9bdd4}
@@ -196,8 +201,8 @@ h2{text-shadow:3px 3px 0 #061226}
   <p class="speech" id="prQ"></p>
   <div class="opts" id="prOpts"></div>
 </div><div class="foot"><button class="ghost" id="bPressNo">Ei kommenttia</button></div></section>
-<section class="scr" id="sIntro"><div class="wrap">
-  <div class="kick" id="iKick"></div>
+<section class="scr" id="sIntro"><div id="iHearts"></div><div class="wrap">
+  <div><div class="kick" id="iKick"></div><div id="iUp"></div></div>
   <h2 id="iName" style="font-size:clamp(40px,11vw,60px)"></h2>
   <div class="muted" id="iHill" style="margin-top:-6px"></div>
   <div class="stats" id="iStats"></div>
@@ -297,9 +302,10 @@ h2{text-shadow:3px 3px 0 #061226}
 @media (prefers-reduced-motion:reduce){.jc{transition:none}.jl,.jl.fin{animation:none}}
 </style>
 <style>
-#bMenu{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px);width:44px;height:44px;min-height:44px;margin:0;padding:0;display:none;place-items:center;background:#16335a;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226}
-#bMenu.jump{top:calc(env(safe-area-inset-top) + 122px)}
-#bMenu svg{width:22px;height:22px}
+#bMenu{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px);width:44px;height:44px;min-height:44px;margin:0;padding:0;display:none;place-items:center;background:none;box-shadow:none}
+#bMenu{top:calc(env(safe-area-inset-top) + 5px);right:calc(env(safe-area-inset-right) + 7px)}
+#bMenu.jump{top:calc(env(safe-area-inset-top) + 65px)}
+#bMenu svg{width:28px;height:28px;padding:7px;box-sizing:border-box;background:#16335a;box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226}
 #pause,#wipe,#target{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;background:rgba(6,18,38,.86);overflow-y:auto}
 #wipe{background:rgba(6,18,38,.97)}#pause.on,#wipe.on,#target.on{display:flex}#target{background:rgba(6,18,38,.94);justify-content:safe center}#tgTab{border-collapse:collapse;margin:4px 0 12px;font-size:17px}#tgTab th{font-size:13px;color:var(--mute);font-weight:500;text-align:left;padding:4px 8px}#tgTab td{padding:8px;border-top:2px solid #3d6296}#tgTab td:nth-child(2){color:#ffc53d}#tgTab small{font-size:14px;color:#a9bdd4;margin-left:6px}@media (max-height:640px){#target h2{font-size:30px}#tgTab td{padding:4px 8px}#target p{font-size:13px;margin-bottom:4px}}#iTgt{cursor:pointer;border-color:#ffc53d}#iTgt b{color:#ffc53d}#iTgt i{font-style:normal;display:inline-block;width:15px;height:15px;line-height:15px;background:#ffc53d;color:#0b2342;font-weight:700}
 #pause>*,#wipe>*,#target>*{width:100%;max-width:340px}
@@ -447,7 +453,7 @@ h2{text-shadow:3px 3px 0 #061226}
 <style>
 .shop{display:grid;gap:8px}
 .shop div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(255,255,255,.07);padding:10px 12px}
-.shop h3{font-size:18px}
+.shop h3{font-size:18px}.shop h3 i{font-style:normal;color:#ffc53d}.shop .picks{display:flex;gap:8px}.shop .picks button{min-width:72px}.shop .picks .minus{min-width:44px;padding:8px 0}.shop div.sel{border-color:#ffc53d}
 .shop p{margin:0;font-size:13px;color:var(--mute);line-height:1.3}
 .shop button{min-height:44px;padding:8px 14px;font-size:17px;min-width:86px}
 .shop .done{font:700 15px "VT323","Pixelify Sans",monospace;color:var(--good);padding:0 8px}
@@ -457,11 +463,11 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="kick">Pysyvät päivitykset</div>
   <h2 style="font-size:40px">Valmennuskeskus</h2>
   <div class="maine" id="shMaine"></div>
-  <p class="muted">Hahmo ja puku valitaan täällä, ja haasteet avaavat uusia. Mainetta kertyy kauden lopussa cup-pisteistä, voitoista ja palkintopalleista. Mitä enemmän sinulla on jo vauhtia, kantoa ja ponnistusta, sitä vähemmän seuraava lisä tuo. Päivitykset ovat voimassa jokaisella kaudella, ja avatut kortit tulevat mukaan korttivalintoihin.</p>
+  <p class="muted">Hahmo ja puku valitaan täällä, ja haasteet avaavat uusia. Mainetta kertyy kauden lopussa cup-pisteistä, voitoista ja palkintopalleista. Mitä enemmän sinulla on jo vauhtia, kantoa ja ponnistusta, sitä vähemmän seuraava lisä tuo. Päivitykset ovat voimassa jokaisella kaudella, ja avatut kortit tulevat mukaan korttivalintoihin. Voit perua valintojasi, kunnes vahvistat ne.</p>
   <div class="shop" id="shList"></div>
   <button class="ghost" id="bWipe" style="margin-top:36px">Poista kehitys…</button>
 </div>
-<div class="foot"><button class="ghost" id="bShopBack">Takaisin</button></div></section>
+<div class="foot duo" id="shFoot"><button class="wide" id="bShopOk"></button><button class="ghost" id="bShopUndo">Kumoa valinnat</button><button class="ghost" id="bShopBack">Takaisin</button></div></section>
 
 <section class="scr" id="sScene"><div class="wrap">
   <div class="kick" id="scKick"></div>
@@ -1523,22 +1529,28 @@ function hudStatic() {
   $('hearts').innerHTML = heartsHtml();
   $('hRound').textContent = comp.friend ? fLabel() : TUT ? 'Hyppykoulu' : RN[comp.round];
   const l = leader();
-  $('hLead').textContent = l ? `Kärjessä ${l.n} ${f1(l.d)} m` : '';
+  $('hLead').innerHTML = l ? `<span>${esc(l.n)}</span> <span>${f1(l.d)} m</span>` : '';
   const nl = J.need;
   if (comp.practice) { const pb = !TUT && (meta.pb || {})[hill.def.city]; $('hearts').innerHTML = ''; $('hLead').textContent = MODS[hill.mod].n; $('req').innerHTML = pb ? `<span style="color:#ffc53d">Ennätys ${f1(pb)} m</span>` : ''; return; }
-  $('req').innerHTML = `<span style="color:${comp.round === 'r2' ? '#ffc53d' : '#5ee08a'}">${nl.label} ~${f1(nl.d)} m</span>` + (comp.round !== 'qual' ? `<br><span style="color:#ffc53d">★ ${comp.stars} / ${comp.target}</span>` : run.fx.length ? '<br>' : '') + run.fx.map(id => pxIcon(itemOf(id).ic)).join('');
+  $('req').innerHTML = `<span style="color:${comp.round === 'r2' ? '#ffc53d' : '#5ee08a'}">${nl.label} ~${f1(nl.d)} m</span>` + (comp.round !== 'qual' ? ` <span style="color:#ffc53d;white-space:nowrap;margin-left:6px">★ ${comp.stars} / ${comp.target}</span>` : '') + run.fx.map(id => pxIcon(itemOf(id).ic)).join('');
 }
 let lastWindTxt = '';
+// a small flag on a pole: it flies the way the wind blows (headwind to the left, against the jumper) and straightens as the wind grows
+function windFlag(w, c) {
+  const a = Math.abs(w), dir = w >= 0 ? -1 : 1, n = 8, droop = a < .3 ? 1.1 : a < 1 ? .5 : a < 2 ? .2 : 0, f = Math.floor(T * (a < .3 ? 2 : 3 + a * 2)) % 4; let o = '<path d="M9 1h1v11h-1z" fill="#dfeaf6"/><path d="M9 0h1v1h-1zM8 11h3v1h-3z" fill="#ffc53d"/>';
+  for (let i = 0; i < n; i++) { const x = droop > 1 ? Math.floor(i * .5) : i, y = 1 + Math.round(i * droop * .7 + (a < .3 ? 0 : Math.sin((i - f * 2) * .8) * .6)); o += `<rect x="${9.5 + dir * (x + 1) - .5}" y="${Math.max(0, y)}" width="1" height="5" fill="${c}"/>`; }
+  return `<svg viewBox="${dir < 0 ? 0 : 8} 0 11 12" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`;
+}
 function hudLive() {
   const w = phase === 'flight' ? J.wind : curWind(T);
   let html;
   if (hill.mod === 'fog') html = '<span style="color:#a9bdd4">Tuuli: ? (sumu)</span>';
   else {
     const c = w >= .3 ? '#5ee08a' : w <= -.3 ? '#ff6b6b' : '#f4f8fc';
-    html = `<svg viewBox="0 0 26 16" style="transform:rotate(${w >= 0 ? 180 : 0}deg)"><path d="M2 8 H20 M14 2 L22 8 L14 14" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="color:${c}">${Math.abs(w).toFixed(1)} m/s ${w >= 0 ? 'vasta' : 'myötä'}</span>`;
+    html = `${windFlag(w, c)}<span style="color:${c}">${Math.abs(w).toFixed(1)} m/s ${w >= 0 ? 'vasta' : 'myötä'}</span>`;
   }
   if (html !== lastWindTxt) { $('wind').innerHTML = html; lastWindTxt = html; }
-  $('timer').textContent = phase === 'ready' ? J.light === 'green' ? `Lähtöaikaa ${Math.ceil(J.readyT)} s` : 'Ei vielä lupaa' : '';
+  $('timer').textContent = phase === 'ready' ? J.light === 'green' ? `lähtö ${Math.ceil(J.readyT)} s` : '' : '';
   drawCoach();
   if (false) { const i = $('gauge').querySelector('i'); i.style.top = `calc(${50 + clamp(J.p, -1, 1) * 50}% - 3px)`; i.classList.toggle('frz', stick.id === null && !J.stickY && (J.freezeT > 0 || !!J.landKind)); }
 }
@@ -2143,7 +2155,7 @@ function reindeer(L, x, y, p, left) {
 const FWC = [['#ff6a8a', '#ffc0cc'], ['#ffd27a', '#fff3cf'], ['#6ae0ff', '#d6f7ff'], ['#a8ff7a', '#e6ffd6'], ['#d9a0ff', '#f3e0ff'], ['#ffffff', '#ffe9a0']];
 // Santa's sleigh and four reindeer fly slowly across the sky, every ~40 s
 function drawSanta(put, w, h, t) {
-  const per = 40, k = (t % per) / per, x0 = Math.round(-60 + k * (w + 120)), y0 = Math.round(h * .16 + Math.sin(t * .9) * 3); if (x0 > w + 10) return;
+  const per = 40, k = (t % per) / per, x0 = Math.round(-60 + k * (w + 120)), y0 = Math.round(h * .26 + Math.sin(t * .9) * 3); if (x0 > w + 10) return;
   for (let i = 1; i < 14; i++) if ((i + Math.floor(t * 8)) % 3 === 0) put(x0 - i * 2, y0 + 3 + Math.round(Math.sin(t * .9 - i * .1) * 2), i % 2 ? '#fff6c0' : '#ffd66a'); // sparkles
   const R = (x, y, ww, hh, c) => { for (let a = 0; a < ww; a++) for (let b2 = 0; b2 < hh; b2++) put(x0 + x + a, y0 + y + b2, c); };
   R(0, 2, 9, 3, '#c8202a'); R(0, 5, 10, 1, '#ffd66a'); R(9, 4, 2, 1, '#ffd66a'); R(1, 0, 3, 2, '#c8202a'); R(1, -1, 3, 1, '#f4e8e0'); R(2, -2, 2, 1, '#c8202a'); R(3, 1, 2, 2, '#f4f4f4'); R(5, 1, 4, 1, '#7a4a28'); // sleigh, Santa and the sack
@@ -2296,8 +2308,8 @@ function render() {
         const tw2 = Math.round(w * .7), tx = xL + 1, tt = yt - M1(12), n = M1(2.5); for (let y = tt; y < yt; y += n) { pline(tx, y, tx + tw2, Math.min(yt, y + n), 1, stD); pline(tx + tw2, y, tx, Math.min(yt, y + n), 1, stM); R1(tx, y, tw2, 1, stM); }
         R1(tx, tt, 1, yt - tt, stL); R1(tx + tw2, tt, 1, yt - tt, stD); R1(tx - 2, tt - M1(2.2), tw2 + 5, M1(2.2), b2); R1(tx, tt - M1(1.6), tw2 + 1, 2, win); R1(tx - 2, tt - M1(2.2) - 1, tw2 + 5, 1, p.snow[0]);
       } else if (top === 'canti' || top === 'kollen') { // a cantilevered inrun: a beam reaching out beyond the start, held by stays
-        const bx = xL - M1(9), by = yt - 1; R1(bx, by, x1 - bx, 2, stD); R1(bx, by - 1, x1 - bx, 1, stL);
-        for (let k = 1; k <= 3; k++) { const ax = bx + (xL - bx) * k / 4; pline(ax, by + 2, ax + M1(3), by + M1(5), 1, stM); }
+        // (short and thick at the root: a long thin beam looked like a stray line across the sky)
+        const len = M1(2.6), bx = xL - len, by = yt - 1; for (let i = 0; i <= len; i++) { const hh = 2 + Math.round(M1(2.2) * i / len); R1(bx + i, by, 1, hh, i & 1 ? stM : mixH(stM, stD, .3)); R1(bx + i, by + hh, 1, 1, stD); } R1(bx, by - 1, x1 - bx, 1, stL); R1(bx, by - 2, len, 1, p.snow[0]);
         if (top === 'kollen') { const mx = xL - M1(2), mt = yt - M1(16); R1(mx, mt, 2, yt - mt, stL); R1(mx + 1, mt, 1, yt - mt, stM); R1(mx - 3, mt - 2, 8, 2, stD); pline(mx, mt + 4, bx, by, 1, stM); pline(mx + 1, mt + 4, x1, Y(iyAt(ix[0] + 10)), 1, stM); R1(mx, mt - 4, 1, 2, '#e63946'); }
       } else if (top === 'cafe') { // a slim tower with a café head (Bergisel)
         const tx = Math.round(cx) - M1(.7), th2 = M1(9), hw2 = M1(4), hh2 = M1(2); R1(tx, yt - th2, M1(1.4), th2, stL); R1(tx + M1(1.4) - 1, yt - th2, 1, th2, stM);
@@ -2710,16 +2722,15 @@ function showIntro() {
   $('iKick').textContent = `Kisa ${run.i + 1}/${COMPS.length}${evLabel(d) ? ' · ' + evLabel(d) : ''}${d.final ? ' · kauden päätös' : ''}`;
   $('iName').textContent = d.city;
   $('iHill').textContent = `${d.hill} · ${d.land}`;
-  $('iStats').innerHTML = statBox('K' + d.K, 'HS ' + d.HS) + `<div role="button" tabindex="0" id="iTgt" aria-haspopup="dialog"><b>★ ${comp.target}</b><span>tähtitavoite <i>?</i></span></div>` + statBox(`${run.hearts}/${run.maxHearts}`, 'sydämet');
+  $('iStats').innerHTML = statBox('K' + d.K, 'HS ' + d.HS) + `<div role="button" tabindex="0" id="iTgt" aria-haspopup="dialog"><b>★ ${comp.target}</b><span>tähtitavoite <i>?</i></span></div>`;
+  $('iHearts').innerHTML = heartsHtml(); $('iHearts').setAttribute('role', 'img'); $('iHearts').setAttribute('aria-label', `Sydämiä ${run.hearts}/${run.maxHearts}`);
+  $('iUp').textContent = d.ser !== 'w' ? `Nousu ${SERIES[d.ser === 's' ? 'k' : 'w'].to}: ${SERIES[d.ser].g} top 5` : d.ev !== 'ol' ? `Olympiapaikka: maailmancupin top 10 tai MM-kisojen top 6${run.mmPos ? ` (MM-kisoissa olit ${run.mmPos < 99 ? run.mmPos + '.' : 'ulkona'})` : ''}` : '';
   $('iTgt').onclick = showTarget; $('iTgt').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); showTarget(); } };
   const info = []; // only what is out of the ordinary
   if (hill.mod !== 'calm') info.push(`<h3>${m.n}</h3><div class="muted" style="color:#f4f8fc">${m.d}</div>`);
   for (const q of run.quests) info.push(`<div style="color:#ffc53d">${esc(q.n)}: ole ${q.top} parhaan joukossa.</div>`);
   if (comp.teams) info.push(`<h3>Joukkuekilpailu</h3><div class="muted" style="color:#f4f8fc">Suomen joukkue: ${comp.teams[0][1].map(n => n === ME ? 'sinä' : esc(n)).join(', ')}. Jokainen hyppää kaksi kierrosta, ja pisteet lasketaan yhteen.</div>`);
-  { const now = '';
-    if (dblOf(d)) info.push('<div style="color:#ffc53d">Tuplapisteet cupiin.</div>');
-    if (d.ser !== 'w') info.push(`<div style="color:#9fd3ff">Nousu ${SERIES[d.ser === 's' ? 'k' : 'w'].to}: ${SERIES[d.ser].g} top 5${now}.</div>`);
-    else if (d.ev !== 'ol') info.push(`<div style="color:#9fd3ff">Olympiapaikka: maailmancupin top 10${now} tai MM-kisojen top 6${run.mmPos ? ` (MM-kisoissa olit ${run.mmPos < 99 ? run.mmPos + '.' : 'ulkona'})` : ''}.</div>`); }
+  if (dblOf(d)) info.push('<div style="color:#ffc53d">Tuplapisteet cupiin.</div>');
   if (comp.press && comp.press !== 'ei') info.push(`<div style="color:#ffc53d">Lupasit lehdistölle: ”${PRESS[comp.press].n}”</div>`);
   $('iMod').innerHTML = info.join(''); $('iMod').style.display = info.length ? '' : 'none';
   $('iRival').innerHTML = run.rival && !comp.teams ? `<b>${esc(run.rival.n)}</b><small>rivaali · keskinäiset ${run.duel[0]}–${run.duel[1]}</small><p>”${esc(comp.quote || '')}”</p>` : ''; $('iRival').style.display = $('iRival').innerHTML ? '' : 'none';
@@ -2843,7 +2854,7 @@ const tuFine = () => matchMedia('(pointer:fine)').matches;
 const tuEdge = () => L() - J.s;
 const TUTS = [
   { h: 'Tervetuloa hyppykouluun', t: 'Hypätään yksi hyppy yhdessä. Mäki pysähtyy aina, kun on jotain opittavaa, joten kiirettä ei ole.', when: () => J.x < -20, btn: 'Aloitetaan' },
-  { h: 'Tuuli', t: 'Tuuli näkyy täällä. <b style="color:#5ee08a">Vastatuuli</b> kantaa ja pidentää hyppyä, <b style="color:#ff6b6b">myötätuuli</b> lyhentää sitä.', at: ['wind'], btn: 'Seuraava' },
+  { h: 'Tuuli', t: 'Lippu ja luku näyttävät tuulen. <b style="color:#5ee08a">Vastatuuli</b> (lippu vasemmalle) kantaa ja pidentää hyppyä, <b style="color:#ff6b6b">myötätuuli</b> (lippu oikealle) lyhentää sitä.', at: ['wind'], btn: 'Seuraava' },
   { h: 'Valo ja valmentaja', t: 'Punaisella valolla odotetaan. Vihreällä saa lähteä, mutta valmentaja etsii vielä hyvää tuulta. Kun hän heiluttaa lippua, on paras hetki.', at: ['coach'], btn: 'Odotetaan lippua' },
   { h: 'Lippu heiluu!', t: 'Valo on vihreä ja tuuli hyvä.', when: () => J.go, at: ['coach'], act: 'Napauta mäkeä, niin hyppääjä lähtee.', tap: 'start' },
   { h: 'Hyppyrin nokka', t: 'Rata päättyy nokkaan. Ponnista <b>juuri ennen sitä</b>: liian aikainen tai myöhäinen ponnistus lyhentää koko hyppyä, ja aivan liian aikainen kaataa.', when: () => phase === 'inrun' && tuEdge() < 17, at: ['edge'], btn: 'Jatka nokalle' },
@@ -3005,7 +3016,7 @@ function showFriend(mode) {
   if (mode === 'home') {
     $('fKick').textContent = 'Samoissa tuulissa kavereiden kanssa'; $('fHead').textContent = 'Kaverikisa';
     $('fBody').innerHTML = `<h3>Liity turnaukseen</h3><p class="muted">Kirjoita kaverilta saamasi koodi.</p><input class="fname" id="fCode" maxlength="48" placeholder="esim. K7Q2-M9XA-3BHC" autocapitalize="characters" autocomplete="off" spellcheck="false" style="letter-spacing:2px;text-transform:uppercase"><button id="fJoin">Liity</button><p class="muted" id="fErr" style="color:#ff6b6b"></p>
-      <h3 style="margin-top:18px">Oma turnaus</h3><p class="muted">Valitse yhdestä kuuteen kisaa ja halutessasi bottihyppääjiä. Jokaisessa kisassa hypätään kaksi hyppyä. Saat lyhyen koodin, jonka annat kavereille: he hyppäävät samat kisat täsmälleen samoissa tuulissa samoja botteja vastaan, ja kaikkien tulokset näkyvät samassa taulukossa. Kavereiden hypyt näkyvät haamuina. Kaikki hyppäävät ilman Valmennuskeskusta ja kortteja.</p>`;
+      <h3 style="margin-top:18px">Oma turnaus</h3><p class="muted">Valitse yhdestä kymmeneen kisaa ja halutessasi bottihyppääjiä. Jokaisessa kisassa hypätään kaksi hyppyä. Saat lyhyen koodin, jonka annat kavereille: he hyppäävät samat kisat täsmälleen samoissa tuulissa samoja botteja vastaan, ja kaikkien tulokset näkyvät samassa taulukossa. Kavereiden hypyt näkyvät haamuina. Kaikki hyppäävät ilman Valmennuskeskusta ja kortteja.</p>`;
     $('fJoin').onclick = () => { const t = tDecode($('fCode').value); if (!t) { $('fErr').textContent = 'Koodi ei kelpaa. Tarkista kirjoitusasu.'; SND.soi('huono'); return; } joinFriend(t); };
     $('fCode').onkeydown = e => { if (e.key === 'Enter') $('fJoin').onclick(); };
     $('fBack').textContent = 'Takaisin'; $('fBack').onclick = home;
@@ -3407,9 +3418,14 @@ function endSeason(done, quit, why) {
   show('sEnd');
 }
 $('bAgain').onclick = () => { titleStats(); show('sTitle'); };
-let shopFrom = 'sTitle';
+// Upgrades and cards are first only chosen (pick): the choices can be taken back until they are confirmed, after that they are final.
+let pick = { lv: {}, un: [] };
+const pickSum = () => SHOP.reduce((a, it) => { const l = meta.lv[it.id] || 0; for (let i = 0; i < (pick.lv[it.id] || 0); i++) a += it.cost[l + i]; return a; }, 0) + pick.un.reduce((a, id) => a + PERKS.find(p => p.id === id).lock, 0);
+function openShop() { pick = { lv: {}, un: [] }; renderShop(); show('sShop'); }
 function renderShop() {
-  $('shMaine').textContent = `${meta.maine} mainetta`;
+  const sum = pickSum(), left = meta.maine - sum, n = Object.values(pick.lv).reduce((a, x) => a + x, 0) + pick.un.length;
+  $('shMaine').textContent = `${meta.maine} mainetta${sum ? ` · jää ${left}` : ''}`;
+  $('bShopOk').style.display = $('bShopUndo').style.display = n ? '' : 'none'; $('bShopOk').textContent = `Vahvista ${n === 1 ? 'valinta' : n + ' valintaa'} (−${sum})`; $('bShopBack').classList.toggle('wide', !n); delete $('bShopBack').dataset.arm; $('bShopBack').textContent = 'Takaisin';
   const chN = id => CHALS.find(c => c.id === id).n, sub = t => `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${t}</h3>`;
   let h = sub('Hahmo');
   for (const [id, x] of Object.entries(HEROES)) { const ok = open_(x), on = meta.hero === id || !open_(HEROES[meta.hero] || {}) && id === 'nuori'; const L = (meta.hx || {})[id] || { lvl: 1 }; h += `<div${ok ? '' : ' class="ch"'}><span><h3>${esc(x.n)} <small style="color:#9fd3ff;font-size:12px;display:block;font-weight:400">taso ${L.lvl} · kortteja avattu ${heroUn(id).length}/${PERKS.filter(p => p.hl).length}${heroNext(id) ? ` · tasolla ${L.lvl + 1}: ${esc(heroNext(id).n)}` : ''}</small></h3><p>${esc(ok ? x.d : `Avautuu haasteesta ${chN(x.ch)}.`)}</p></span>${on ? '<span class="done">Valittu</span>' : `<button class="ghost" data-h="${id}" ${ok ? '' : 'disabled'}>Valitse</button>`}</div>`; }
@@ -3417,13 +3433,13 @@ function renderShop() {
   h += '<p class="muted" style="font-size:13px;margin:0">Lukitut puvut ja hahmot avautuvat haasteista (lista alempana).</p>';
   for (const [cat, title] of [['gear', 'Varusteet'], [undefined, 'Harjoittelu']]) { h += `<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">${title}</h3>`;
   for (const it of SHOP.filter(x => x.cat === cat)) {
-    const l = meta.lv[it.id] || 0, max = l >= it.max, c = it.cost[l];
-    h += `<div><span><h3>${esc(it.n)} ${'●'.repeat(l)}${'○'.repeat(it.max - l)}</h3><p>${esc(it.d)}</p></span>${max ? '<span class="done">Valmis</span>' : `<button data-s="${it.id}" ${meta.maine < c ? 'disabled' : ''}>${c}</button>`}</div>`;
+    const l = meta.lv[it.id] || 0, k = pick.lv[it.id] || 0, max = l + k >= it.max, c = it.cost[l + k];
+    h += `<div${k ? ' class="sel"' : ''}><span><h3>${esc(it.n)} ${'●'.repeat(l)}<i>${'●'.repeat(k)}</i>${'○'.repeat(it.max - l - k)}</h3><p>${esc(it.d)}</p></span><span class="picks">${k ? `<button class="ghost minus" data-m="${it.id}" aria-label="Peru yksi taso: ${esc(it.n)}">−</button>` : ''}${max ? k ? '' : '<span class="done">Valmis</span>' : `<button data-s="${it.id}" ${left < c ? 'disabled' : ''}>${c}</button>`}</span></div>`;
   } }
   h += '<h3 style="font-size:17px;color:var(--ice);margin:6px 0 0">Avaa uusia kortteja</h3>';
   for (const p of PERKS.filter(p => p.lock)) {
-    const has = meta.un.includes(p.id);
-    h += `<div><span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></span>${has ? '<span class="done">Avattu</span>' : `<button data-u="${p.id}" ${meta.maine < p.lock ? 'disabled' : ''}>${p.lock}</button>`}</div>`;
+    const has = meta.un.includes(p.id), on = pick.un.includes(p.id);
+    h += `<div${on ? ' class="sel"' : ''}><span><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p></span>${has ? '<span class="done">Avattu</span>' : on ? `<button class="ghost" data-u="${p.id}">Peru</button>` : `<button data-u="${p.id}" ${left < p.lock ? 'disabled' : ''}>${p.lock}</button>`}</div>`;
   }
   const done = CHALS.filter(c => meta.ch[c.id]).length;
   h += sub(`Haasteet ${done}/${CHALS.length}`);
@@ -3431,11 +3447,18 @@ function renderShop() {
   $('shList').innerHTML = h;
   $('shList').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { meta.hero = b.dataset.h; saveMeta(); renderShop(); });
   $('shList').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { meta.suit = b.dataset.c; saveMeta(); renderShop(); });
-  $('shList').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const it = SHOP.find(x => x.id === b.dataset.s); const l = meta.lv[it.id] || 0; if (meta.maine >= it.cost[l]) { meta.maine -= it.cost[l]; meta.lv[it.id] = l + 1; saveMeta(); renderShop(); } });
-  $('shList').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const p = PERKS.find(x => x.id === b.dataset.u); if (meta.maine >= p.lock) { meta.maine -= p.lock; meta.un.push(p.id); saveMeta(); renderShop(); } });
+  const add = (id, v) => { const x = (pick.lv[id] || 0) + v; if (x > 0) pick.lv[id] = x; else delete pick.lv[id]; renderShop(); };
+  $('shList').querySelectorAll('[data-s]').forEach(b => b.onclick = () => add(b.dataset.s, 1));
+  $('shList').querySelectorAll('[data-m]').forEach(b => b.onclick = () => add(b.dataset.m, -1));
+  $('shList').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const id = b.dataset.u; pick.un = pick.un.includes(id) ? pick.un.filter(x => x !== id) : [...pick.un, id]; renderShop(); });
 }
-$('bShop').onclick = () => { shopFrom = 'sTitle'; renderShop(); show('sShop'); };
-$('bEShop').onclick = () => { shopFrom = 'sTitle'; renderShop(); show('sShop'); };
+$('bShopUndo').onclick = () => { pick = { lv: {}, un: [] }; renderShop(); };
+$('bShopOk').onclick = () => {
+  const sum = pickSum(); if (!sum || sum > meta.maine) return;
+  meta.maine -= sum; for (const id in pick.lv) meta.lv[id] = (meta.lv[id] || 0) + pick.lv[id]; meta.un.push(...pick.un); saveMeta(); pick = { lv: {}, un: [] }; SND.soi('taso'); renderShop(); toast('Valinnat vahvistettu', `Mainetta jäljellä ${meta.maine}.`);
+};
+$('bShop').onclick = openShop;
+$('bEShop').onclick = openShop;
 // Wiping the progress: a separate dialog, and the red button opens only after a countdown so that a double tap cannot hit it
 let wipeTimer = 0;
 function closeWipe() { clearInterval(wipeTimer); $('wipe').classList.remove('on'); $('wiYes').disabled = true; }
@@ -3447,7 +3470,7 @@ $('bWipe').onclick = () => {
 };
 $('wiNo').onclick = closeWipe;
 $('wiYes').onclick = () => { if ($('wiYes').disabled) return; closeWipe(); clearRun(); run = null; comp = null; meta = newMeta(); saveMeta(); goHome(); };
-$('bShopBack').onclick = () => { titleStats(); show('sTitle'); };
+$('bShopBack').onclick = () => { if (pickSum() && !armed($('bShopBack'), 'Hylkää valinnat?')) return; titleStats(); show('sTitle'); };
 makeBackdrop(Math.floor(Math.random() * HILLS.length), HILLS);
 // a tournament link (#t=CODE) opens the tournament
 function openFriendHash() { const m = location.hash.match(/^#t=([\w-]+)/), t = m && tDecode(m[1]); if (!t) return; history.replaceState(null, '', location.pathname + location.search); joinFriend(t); }

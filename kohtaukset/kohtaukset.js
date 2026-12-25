@@ -188,26 +188,44 @@
   // ---------- the ski jump seen from the side: inrun, landing hill, outrun ----------
   // o: tx, ty (top of the inrun), kx, ky (take-off), bx, by (end of the landing hill = outrun level), st: 'wood' | 'steel'
   const hillY = (o, x) => x <= o.kx ? o.ky : x >= o.bx ? o.by : o.ky + (o.by - o.ky) * (1 - Math.cos(Math.PI * (x - o.kx) / (o.bx - o.kx))) / 2;
-  const groundY = (o, x) => lerp(o.ty + o.gd, o.ky + 2, Math.min(1, x / o.kx));
   function jumpHill(g, o, seed) {
-    const ADS = ['#d0283a', '#1d4fa0', '#ffc53d', '#f4f6fa', '#28a83a'];
-    // the natural hillside under the inrun, with trees
-    for (let x = 0; x < o.kx; x++) { const top = Math.round(groundY(o, x)); for (let y = top; y < o.by + 4; y++) P(g, x, y, pick(ST.snow, .55 - (y - top) / 60 + (vn(x * .1, y * .1, seed) - .5) * .3, x, y)); }
-    for (let i = 0; i < 9; i++) { const x = 4 + i * (o.kx - 8) / 8 + (hs(i, 2, seed) - .5) * 6; spruce(g, x, groundY(o, x) + 4 + hs(i, 3, seed) * 6, 12 + hs(i, 4, seed) * 10 | 0, seed + i, .15); }
-    // the landing hill: groomed snow, lighter at the top edge, a fence with boards, distance marks
-    for (let x = o.kx; x < W; x++) { const top = Math.round(hillY(o, x)); for (let y = top; y < o.by + 6; y++) { const d = y - top; let v = .92 - d / 46 + (vn(x * .05, y * .3, seed + 3) - .5) * .12; if (x < o.bx && d > 2 && (d + Math.round(x * .02)) % 6 === 0) v -= .12; P(g, x, y, pick(ST.snow, v, x, y)); } }
-    for (let x = o.kx + 4; x < o.bx + 10; x += 1) { const top = hillY(o, x); const k = Math.floor((x - o.kx) / 16) % ADS.length; R(g, x, top - 5, 1, 3, mix(ADS[k], ST.fog, .15)); if (x % 6 === 0) R(g, x, top - 7, 1, 7, '#3a4050'); }
-    for (let i = 1; i < 6; i++) { const x = o.kx + (o.bx - o.kx) * (.25 + i * .1); R(g, x, hillY(o, x) - 1, 1, 3, i === 4 ? '#d0283a' : '#2a5ac8'); }
-    // judges' tower beside the hill
-    { const x = Math.round(o.kx + (o.bx - o.kx) * .62), y = Math.round(hillY(o, x)) - 2; R(g, x, y - 18, 12, 18, '#5a6a8a'); R(g, x, y - 18, 12, 2, '#3a4460'); for (let i = 0; i < 3; i++) R(g, x + 1 + i * 4, y - 14, 3, 3, ST.stars ? '#ffe9a0' : '#9acaff'); R(g, x - 1, y - 20, 14, 2, '#2a3048'); }
+    const ADS = ['#d0283a', '#1d4fa0', '#ffc53d', '#f4f6fa', '#28a83a'], s01 = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    // one continuous hill: the wooded slope under the inrun goes on as the landing hill and runs out into the flat snow of the stadium
+    const top0 = o.ty + o.gd, knoll = o.ky + 8;
+    const land = x => hillY(o, x) + 8 * Math.max(0, 1 - (x - o.kx) / (o.bx - o.kx));
+    const slope = x => (x < o.tx ? top0 - Math.min(5, (o.tx - x) * .12) : lerp(top0, knoll, s01((x - o.tx) / (o.kx - o.tx)) * .35 + (x - o.tx) / (o.kx - o.tx) * .65));
+    const topY = x => x < o.kx ? slope(x) + (vn(x * .16, 1, seed) - .5) * 2.5 * Math.min(1, (o.kx - x) / 12) : land(x);
+    const flat = (x, y) => .66 + (vn(x * .03, y * .08, seed) - .5) * .4 + (y - 122) / 54 * .2;
+    for (let x = 0; x < W; x++) {
+      const top = Math.round(topY(x)), wood = 1 - s01((x - o.kx + 26) / 52);
+      for (let y = top; y < o.by + 1; y++) {
+        const d = y - top; let v = lerp(.96 - s01((d - 4) / 34) * .5, .66 - s01(d / 40) * .3, wood) + (vn(x * .06, y * .12, seed + 3) - .5) * .22;
+        if (x > o.kx && x < o.bx - 8 && d > 2 && d < 20 && (d + Math.round(x * .02)) % 6 === 0) v -= .1; // tracks of the grooming machine
+        P(g, x, y, pick(ST.snow, lerp(v, flat(x, y), s01((y - o.by + 20 + (vn(x * .05, 2, seed) - .5) * 14) / 20)), x, y));
+      }
+    }
+    // the forest stands on the slope: the higher ones behind the inrun, the lower ones in front of it
+    const trees = [], n = Math.round(o.kx / 5.5) + 5; for (let i = 0; i < n; i++) { const x = hs(i, 2, seed) * (o.kx + 8) - 6, t = topY(Math.max(0, x)), room = o.by - 6 - t; trees.push([x, t + 5 + Math.pow(hs(i, 3, seed), .8) * room, hs(i, 4, seed)]); }
+    trees.sort((a, b) => a[1] - b[1]); const back = trees.filter(q => q[1] < topY(Math.max(0, q[0])) + 13), front = trees.filter(q => !back.includes(q));
+    const tree = q => spruce(g, q[0], q[1], 12 + (q[1] - top0) / 9 + q[2] * 7 | 0, seed + q[0], .15); back.forEach(tree);
+    // fence with boards on the edge of the landing hill, and distance marks
+    for (let x = o.kx + 8; x < o.bx + 10; x++) { const y = land(x), k = Math.floor((x - o.kx) / 16) % ADS.length; R(g, x, y - 5, 1, 4, mix(ADS[k], ST.fog, .15)); if (x % 6 === 0) R(g, x, y - 6, 1, 7, '#3a4050'); }
+    for (let i = 1; i < 6; i++) { const x = o.kx + (o.bx - o.kx) * (.25 + i * .1); R(g, x, land(x) + 1, 1, 3, i === 4 ? '#d0283a' : '#2a5ac8'); }
+    // judges' tower, with its foot in the snow
+    { const x = Math.round(o.kx + (o.bx - o.kx) * .62), y = Math.round(land(x + 11)); R(g, x, y - 23, 12, 24, '#5a6a8a'); R(g, x + 9, y - 23, 3, 24, '#4a5876'); for (let i = 0; i < 3; i++) R(g, x + 1 + i * 4, y - 18, 3, 3, ST.stars ? '#ffe9a0' : '#9acaff'); R(g, x + 4, y - 9, 3, 5, '#3a4460'); R(g, x - 1, y - 25, 14, 2, '#2a3048'); R(g, x - 1, y - 26, 14, 1, '#f4f8fc'); }
     // the inrun: a straight ramp that rounds into the take-off table
-    const E = [o.kx - 2, o.ky - 6], M = [o.kx - 16, o.ky - 10], pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(t < .82 ? [lerp(o.tx, M[0], t / .82), lerp(o.ty, M[1], t / .82)] : [lerp(M[0], E[0], (t - .82) / .18), lerp(M[1], E[1], Math.pow((t - .82) / .18, .6))]); }
-    const wood = o.st === 'wood', beam = wood ? '#6a4626' : '#4a5470', beamL = wood ? '#8a5e34' : '#6a7898';
-    for (let i = 0; i < pts.length; i += 5) { const [x, y] = pts[i], gy = groundY(o, x); R(g, x, y + 2, 2, Math.max(0, gy - y), beam); if (i + 5 < pts.length) pline(g, x, y + 3, pts[i + 5][0], gy - 2, beamL); }
-    for (const [x, y] of pts) { R(g, x, y, 1, 2, '#f4f8fc'); R(g, x, y + 2, 1, 2, beam); P(g, x, y - 1, '#9aa4b8'); }
-    // start house at the top
-    R(g, o.tx - 12, o.ty - 12, 14, 12, wood ? '#8a3a2a' : '#c8d0dc'); R(g, o.tx - 14, o.ty - 14, 18, 3, wood ? '#4a2a1a' : '#5a6a8a'); R(g, o.tx - 9, o.ty - 8, 4, 4, ST.stars ? '#ffe9a0' : '#9acaff');
-    if (!wood) { R(g, o.tx - 10, o.ty, 2, groundY(o, o.tx) - o.ty, beam); R(g, o.tx - 2, o.ty, 2, groundY(o, o.tx) - o.ty, beam); for (let y = o.ty + 4; y < groundY(o, o.tx); y += 8) pline(g, o.tx - 10, y, o.tx - 1, y + 8, beamL); }
+    const E = [o.kx - 1, o.ky - 5], M = [o.kx - 16, o.ky - 9], pts = []; for (let i = 0; i <= 90; i++) { const t = i / 90; pts.push(t < .82 ? [lerp(o.tx, M[0], t / .82), lerp(o.ty, M[1], t / .82)] : [lerp(M[0], E[0], (t - .82) / .18), lerp(M[1], E[1], Math.pow((t - .82) / .18, .6))]); }
+    const wood = o.st === 'wood', beam = wood ? '#6a4626' : '#4a5470', beamL = wood ? '#8a5e34' : '#6a7898', dark = mix(beam, '#0c0618', .35), G = x => Math.round(topY(Math.max(0, x))) + 2;
+    const rampY = x => { let b = pts[0]; for (const q of pts) if (Math.abs(q[0] - x) < Math.abs(b[0] - x)) b = q; return b[1]; };
+    // trestles: a post every 10 pixels down to a footing in the ground, braced crosswise
+    for (let x = o.tx + 2, px = null; x < o.kx - 13; x += 10) { const y = rampY(x) + 3, gy = G(x); if (px !== null && gy - y > 5) { pline(g, px, rampY(px) + 4, x, gy - 2, beamL); pline(g, px, G(px) - 2, x, y + 1, beamL); } R(g, x, y, 2, gy - y, beam); R(g, x - 1, gy - 1, 4, 2, dark); px = x; }
+    // the take-off table: a solid block on the knoll
+    for (let x = o.kx - 13; x < o.kx; x++) { const y = rampY(x) + 2, gy = G(x) + 1; R(g, x, y, 1, gy - y, x > o.kx - 3 ? dark : (x - o.kx + 40) % 4 ? beam : beamL); }
+    for (const [x, y] of pts) { R(g, x, y, 1, 2, '#f4f8fc'); R(g, x, y + 2, 1, 2, dark); if (Math.round(x) % 3 === 0) P(g, x, y - 2, '#9aa4b8'); }
+    // start house: a tower that stands on the hill
+    { const x = o.tx - 12, y = o.ty - 12, gy = G(o.tx - 6), wall = wood ? '#8a3a2a' : '#c8d0dc', roof = wood ? '#4a2a1a' : '#5a6a8a'; for (let yy = o.ty; yy < gy - 3; yy += 9) { const e = Math.min(gy, yy + 9); pline(g, x + 1, yy, x + 12, e, beamL); pline(g, x + 12, yy, x + 1, e, beamL); } R(g, x + 1, o.ty, 2, gy - o.ty, beam); R(g, x + 11, o.ty, 2, gy - o.ty, beam); R(g, x - 1, gy - 1, 16, 3, dark);
+      R(g, x, y, 14, 12, wall); R(g, x + 11, y, 3, 12, mix(wall, '#0c0618', .2)); R(g, x - 2, y - 2, 18, 3, roof); R(g, x - 2, y - 3, 18, 1, '#f4f8fc'); R(g, x + 3, y + 4, 4, 4, ST.stars ? '#ffe9a0' : '#9acaff'); }
+    front.forEach(tree);
   }
   // snow under the mountains, so that nothing behind the hill is left empty
   function snowBase(g, y0) { for (let y = y0; y < H; y++) for (let x = 0; x < W; x++) P(g, x, y, pick(ST.snow, .6 + (vn(x * .04, y * .1, 13) - .5) * .3, x, y)); }

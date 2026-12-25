@@ -3223,7 +3223,8 @@ function compResults() {
   if (cereData) showCeremony(cereData[0], cereData[1], cereData[2], cereData[3], fin2, cereData[4]); else fin2();
 }
 const afterComp = () => {
-  if (run.lvUp > 0) showLevel(afterComp); else if (run.hearts <= 0) endSeason(false); else if (run.over) endSeason(false, false, run.over);
+  // moving up belongs right after the ceremony: only then the cards of the level and of the competition
+  if (run.lvUp > 0 && !run.stageUp) showLevel(afterComp); else if (run.hearts <= 0) endSeason(false); else if (run.over) endSeason(false, false, run.over);
   else if (hill.def.final) { if (run.olPos === 1 && !run.credits) { run.credits = 1; playScene('lopputekstit', creditsData(), ['Kauden päätös', 'Olympiavoittaja!', '♪ Porilaisten marssi', 'Kauden tulokset'], () => endSeason(true), 'porilaiset'); } else endSeason(true); }
   else if (run.stageUp) { const to = run.stageUp; run.stageUp = null; saveRun('cards'); const n = { k: 'Kontinental cup', w: 'Maailmancup', ol: 'Olympialaiset' }[to]; playScene('vaihe', { kohde: to, maisema: sceneLand(), korkeus: sceneHeight(), saa: hill.mod === 'snow' ? 'lumisade' : sceneSky(), nimi: (HEROES[run.heroId] || HEROES.nuori).n, kausi: run.year, kisa: SERIES[hill.def.ser] ? SERIES[hill.def.ser].n : '' }, ['Uran seuraava vaihe', to === 'ol' ? 'Olympiapaikka!' : `Nousu: ${n}`, to === 'ol' ? 'Edessä on uran suurin kisa.' : 'Vastus kovenee, ja cup-pisteet alkavat alusta.', 'Ohita'], afterComp, 'palkinto'); if (scene) scene.skip = 1; }
   else showCards();

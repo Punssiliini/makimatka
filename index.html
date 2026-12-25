@@ -159,11 +159,11 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="muted" id="tYear" style="color:#f4f8fc;font-size:15px"></div>
   <div class="stats" id="tStats"></div>
   <div id="tStake"></div>
-  <div class="chips snd"><button class="chip" data-snd="musiikki"></button><button class="chip" data-snd="tehosteet"></button></div>
-  <details class="help" id="tHelp"><summary>Näin pelaat</summary><div>
+  <button class="opt" id="bTut"></button>
+  <details class="help" id="tHelp"><summary>Säännöt ja ohjeet</summary><div>
   <p class="muted">Kausi on ura neljässä vaiheessa. Suomen cupissa on kuusi kisaa, ja viimeisenä ovat Suomen mestaruuskisat tuplapisteillä. Jos olet cupissa viiden parhaan joukossa, nouset Kontinental cupiin (kuusi kisaa). Sen top 5 nostaa maailmancupiin, jossa on 15 kisaa: Mäkiviikko, MM-kisat puolivälissä ja finaali lentomäessä. Jos olet maailmancupissa kymmenen parhaan joukossa tai MM-kisoissa kuuden parhaan joukossa, pääset lopuksi olympialaisiin. Taso kovenee koko ajan. Kisapaikat arvotaan joka kaudelle. Jokaisessa kisassa on tähtitavoite: tähdet = (pisteet + bonukset) × kerroin (korttien kertoimet lasketaan yhteen), ja lisäksi saat tähtiä sijoituksesta (voitosta eniten). Tavoitteet kasvavat kisa kisalta, joten tarvitset kortteja, joiden kertoimet kasautuvat. Jos tavoite jää saavuttamatta, menetät sydämen. Sydämiä on kolme.</p>
   <p class="muted">Jokaisella kaudella on rivaali, joka kehittyy kauden mittaan, ja lehdistö kysyy välillä tavoitettasi: lupaus tuo lisää tähtiä, mutta pettäminen maksaa. Kun hyppäät kauden loppuun, avautuu kovempi panostaso. Hypyistä ja sijoituksista kertyy hahmollesi kokemusta, joka säilyy kaudesta toiseen. Jokaisella tasolla valitset uuden kortin, joka lisätään sen hahmon korttipakkaan: se voi tulla tarjolle kisojen välissä. Haasteet avaavat Valmennuskeskukseen uusia hahmoja, pukuja ja kortteja.</p>
-  <p class="muted">Kisojen välissä valitset reitin: voit hypätä lisäkisan, käydä kaupassa tai harjoitusleirillä, levätä tai katsoa, mitä matkalla tapahtuu. Palkintorahoilla (mk) ostat kortteja ja reppuun kertakäyttöisiä esineitä. Esineet otat käyttöön itse ennen hyppyä. Kauden lopussa jokaisesta säästetystä 20 markasta tulee yksi maine.</p>
+  <p class="muted">Kisojen välissä valitset reitin: voit hypätä lisäkisan, käydä kaupassa tai harjoitusleirillä, levätä tai katsoa, mitä matkalla tapahtuu. Palkintorahoilla (mk) ostat kortteja ja reppuun kertakäyttöisiä esineitä. Esineet otat käyttöön itse ennen hyppyä. Kauden lopussa jokaisesta säästetystä 40 markasta tulee yksi maine.</p>
   <ul class="steps">
     <li><b>1</b><span>Odota <strong>vihreää valoa</strong> ja valmentajan lippua. <strong>Napauta</strong>, kun tuuli on hyvä, niin lähdet liikkeelle. Jos tuulee yli 2 m/s, lupaa pitää odottaa.</span></li>
     <li><b>2</b><span><strong>Napauta juuri ennen nokkaa</strong>, niin ponnistat. Hyppääjä irtoaa heti napautuksesta: aikainen ponnistus lyhentää hyppyä, myöhäinen vielä enemmän, ja aivan liian aikainen päättyy kaatumiseen.</span></li>
@@ -171,9 +171,21 @@ h2{text-shadow:3px 3px 0 #061226}
     <li><b>4</b><span><strong>Paina molempia kulmia yhtä aikaa</strong>, niin teet alastulon. Ajoissa painettuna tulee telemark. Myöhään painettuna tai yli TM-rajan tulee tasajalka, josta saa vähemmän pisteitä.</span></li>
   </ul>
   </div></details>
-  <div class="muted" style="text-align:center;font-size:14px">Pelin tekijä: Juhani Kerminen</div>
 </div>
-<div class="foot duo"><button class="wide" id="bCont" style="display:none">Jatka kautta</button><button class="wide" id="bStart">Ura: uusi kausi</button><button class="ghost" id="bPrac">Harjoittelu</button><button class="ghost" id="bFriend">Kaverikisa</button><button class="ghost" id="bShop">Valmennuskeskus</button></div></section>
+<div class="foot duo"><button class="wide" id="bCont" style="display:none">Jatka kautta</button><button class="wide" id="bStart">Ura: uusi kausi</button><button class="ghost" id="bPrac">Harjoittelu</button><button class="ghost" id="bFriend">Kaverikisa</button><button class="ghost" id="bShop">Valmennuskeskus</button><button class="ghost" id="bSet">Asetukset</button></div></section>
+
+<section class="scr" id="sSet"><div class="wrap">
+  <h2 style="font-size:40px">Asetukset</h2>
+  <div class="kick" style="color:#f4f8fc">Äänet</div>
+  <div class="chips snd"><button class="chip" data-snd="musiikki"></button><button class="chip" data-snd="tehosteet"></button></div>
+  <div class="kick" style="color:#f4f8fc">Kieli</div>
+  <div class="chips" id="seLang"></div>
+  <div class="kick" style="color:#f4f8fc">Tulosnäkymä</div>
+  <p class="muted" style="margin:-8px 0 0">Mitä näet urakisassa jokaisen hypyn jälkeen. Ei vaikuta harjoitteluun eikä kaverikisaan.</p>
+  <div class="resPick" id="seRes"></div>
+  <div class="kick" style="color:#f4f8fc">Tietoja</div>
+  <div class="opts2"><button class="ghost" id="seCred">Tekijätiedot</button><button class="ghost" id="seBug">Ilmoita bugista tai anna palautetta</button></div>
+</div><div class="foot"><button id="bSetBack">Takaisin</button></div></section>
 
 <section class="scr" id="sPress"><div class="wrap">
   <div class="kick">Lehdistö ennen kisaa</div>
@@ -297,6 +309,31 @@ h2{text-shadow:3px 3px 0 #061226}
 <button class="chip" id="puRes" style="margin:0 auto 10px;display:block"></button><button id="puGo">Jatka</button><button class="ghost" id="puPrac"></button><button class="ghost" id="puHome">Päävalikkoon</button><button class="ghost" id="puQuit">Lopeta kausi</button></div>
 <div id="target" role="dialog" aria-modal="true" aria-labelledby="tgHead" aria-describedby="tgInfo"><p class="kick" style="margin:0">Tähtitavoite</p><h2 id="tgHead" style="color:#ffc53d"></h2><p class="muted" id="tgInfo" style="color:#f4f8fc"></p>
   <table id="tgTab"></table><p class="muted">Pituus on arvio telemark-alastulolla ilman kortteja. ”Kortteja” tarkoittaa, että pelkkä pituus ei riitä. Kun kortteja on paljon, uusi kortti lisää tähtiä vähemmän.</p><button id="tgOk">Selvä</button></div>
+<div id="info" role="dialog" aria-modal="true" aria-labelledby="inHead"><h2 id="inHead"></h2><div id="inBody"></div><button id="inOk">Selvä</button></div>
+<div class="tutRing" id="tuR1"></div><div class="tutRing" id="tuR2"></div>
+<div id="tut" role="dialog" aria-labelledby="tuHead"><div class="tuTop"><span id="tuNo"></span><button class="chip" id="tuEnd">Lopeta</button></div><h3 id="tuHead"></h3><div id="tuTxt" aria-live="polite"></div><div id="tuAct"></div><button id="tuGo"></button></div>
+<style>
+#info{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:24px;background:rgba(6,18,38,.94);overflow-y:auto}#info.on{display:flex}
+#info>*{width:100%;max-width:340px;text-align:center}#info h2{font-size:32px}#inBody{font-size:17px;line-height:1.4}#inBody dl{margin:0}#inBody dt{color:var(--ice);font-size:14px;margin-top:12px}#inBody dd{margin:0;font-size:19px}
+.opts2{display:grid;gap:12px}.opts2 button{font-size:17px;padding:10px 8px;min-height:48px;letter-spacing:0}
+.resPick{display:grid;gap:14px}.resPick button{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px;min-height:96px;background:rgba(14,39,71,.96);box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;letter-spacing:0;font-size:14px;font-weight:500;line-height:1.3;text-shadow:none}
+.resPick button.on{box-shadow:0 0 0 3px #ffc53d,0 0 0 5px #061226}.resPick b{display:block;font-size:18px}.resPick .on b{color:#ffc53d}
+.resPick svg{width:112px;height:78px;display:block;background:#0b1a33}
+#bTut{border:0}#bTut.new{box-shadow:0 0 0 3px #ffc53d,0 0 0 5px #061226}#bTut svg{width:30px;height:30px}#bTut b{display:block;font-size:18px}
+/* tutorial: a panel under the HUD while the hill stands still, and rings on the thing it talks about */
+#tut{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 112px);width:min(94vw,420px);display:none;background:rgba(11,35,66,.97);box-shadow:0 0 0 3px #ffc53d,0 0 0 6px #061226;padding:8px 12px 12px;max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 130px);overflow-y:auto}
+#tut.on{display:block}#tut.page{top:50%;transform:translate(-50%,-50%);max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}
+#tut .tuTop{display:flex;justify-content:space-between;align-items:center;color:var(--ice);font-size:14px}#tuEnd{min-height:44px;margin:-2px}
+#tut h3{font-size:23px;margin:2px 0 4px;color:#ffc53d}#tuTxt{font-size:16px;line-height:1.35}#tuTxt p{margin:0 0 8px}
+#tuAct{font:700 18px/1.25 "VT323","Pixelify Sans",monospace;color:#5ee08a;margin-top:6px}#tuGo{width:100%;margin:12px 0 0;padding:10px;min-height:48px}
+#tuTxt .cards{gap:14px;margin:12px 3px}#tuTxt .card{width:100%;min-height:64px;padding:8px 10px;grid-template-columns:40px 1fr;gap:10px}#tuTxt .card .ic{width:40px;height:40px}#tuTxt .card h3{color:inherit;font-size:18px;margin:0}
+#tuTxt .vana i{display:inline-block;width:26px;height:10px;margin-right:6px;box-shadow:0 0 0 2px #061226}#tuTxt .hrt svg{width:22px;height:19px;margin-right:4px;vertical-align:middle}
+#tuTxt .sbar i{transition:width .3s}
+.tutRing{position:fixed;z-index:5;display:none;pointer-events:none;border:4px solid #ffc53d;box-shadow:0 0 0 3px #061226,inset 0 0 0 3px #061226;animation:tuP .8s steps(4) infinite alternate}.tutRing.round{border-radius:50%}
+@keyframes tuP{from{transform:scale(1)}to{transform:scale(1.1)}}@media (prefers-reduced-motion:reduce){.tutRing{animation:none}}
+#hud.tut #hint,#hud.tut #timer{visibility:hidden}
+@media (max-height:700px){#tut.page{padding-bottom:10px}#tuTxt{font-size:15px;line-height:1.25}#tuTxt .cards{gap:10px;margin:8px 3px}#tuTxt .card{min-height:52px;padding:4px 10px}#tuTxt .card .ic{width:36px;height:36px}#tuTxt .card p{font-size:13px;line-height:1.2;margin:0}#tuGo{margin-top:8px;min-height:44px}}
+</style>
 <div id="wipe" role="alertdialog" aria-modal="true" aria-labelledby="wiTitle" aria-describedby="wiInfo"><h2 id="wiTitle" style="font-size:34px">Poistetaanko kehitys?</h2><p class="muted" id="wiInfo"></p>
 <button class="ghost" id="wiNo">Peruuta</button><button id="wiYes" style="margin-top:28px"></button></div>
 <div id="jOv"><div id="jDist"></div><div id="jCards"></div><div id="jSum"></div><div id="jLines"></div></div>
@@ -1327,7 +1364,7 @@ function lateTakeoff() {
 function updateFlight(dt) {
   if (FR && J.gh && !J.landT0 && J.t >= J.gh.length * GH_DT) J.gh.push([Math.round(J.x * 10), Math.round(J.y * 10)]);
   if (J.late && J.t >= LATE) { J.late = false; flash('Et ponnistanut!', '#ff6b6b'); }
-  if (!J.landKind) {
+  if (!J.landKind && !TUT) { // in the tutorial the posture follows the lesson (tutTick)
     const early = .3 + .7 * sm(J.t / .9);
     const tape = fx('teippi') ? .4 : 1, lam = .05 * tape * run.instab * (hill.mod === 'gusty' ? 1.4 : hill.mod === 'storm' ? 1.25 : 1) * early;
     const sig = .38 * tape * run.instab * (hill.mod === 'gusty' ? 1.5 : hill.mod === 'storm' ? 1.25 : 1) * early;
@@ -1353,7 +1390,7 @@ function updateFlight(dt) {
   const hot = !J.landKind && !J.doomed && J.x > 0 && (J.tti < 1 || h < 1.5) && J.t > .8;
   $('padL').classList.toggle('hot', hot); $('padR').classList.toggle('hot', hot);
   if (!J.landKind) setHint(hot ? (hillS(hill, J.x) > telMax() - 4 ? 'Molemmat! (yli TM-rajan: tasajalka)' : 'Molemmat kulmat: alastulo!') : '');
-  if (Math.random() < .55) { const a = Math.abs(J.p); parts.push({ x: J.x - .6, y: J.y + .1, vx: J.vx * .15, vy: 0, life: .7, c: a < .18 ? 'rgba(94,224,138,.8)' : a < .4 ? 'rgba(255,197,61,.8)' : 'rgba(255,107,107,.85)', r: .14 }); }
+  if (Math.random() < (TUT ? Math.min(.55, 5 * TUT.slow) : .55)) { const a = Math.abs(J.p); parts.push({ x: J.x - .6, y: J.y + .1, vx: J.vx * .15, vy: 0, life: .7, c: a < .18 ? 'rgba(94,224,138,.8)' : a < .4 ? 'rgba(255,197,61,.8)' : 'rgba(255,107,107,.85)', r: .14 }); }
 }
 function landInput() {
   if (J.landKind || J.t < .35 || J.doomed || J.x < 0) return;
@@ -1456,6 +1493,7 @@ function pressSide(side, id) {
 }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (TUT) { tutTap(e); return; }
   if (phase === 'ready') { tryStart(); return; }
   if (phase === 'inrun') { tapTakeoff(); return; }
   if (phase === 'flight') { if (lateTakeoff()) return; const side = padHit(e.clientX, e.clientY); if (side) pressSide(side, e.pointerId); }
@@ -1464,6 +1502,7 @@ function endPtr(e) { if (pads.L === e.pointerId) pads.L = null; if (pads.R === e
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
 addEventListener('keydown', e => {
   if (!J || e.repeat || paused) return;
+  if (TUT) { tutKey(e); return; }
   if (e.code === 'Space') { if (phase === 'ready') tryStart(); else if (phase === 'inrun') tapTakeoff(); else if (phase === 'flight') { if (!lateTakeoff()) landInput(); } }
   if (phase === 'flight') { if (e.code === 'ArrowRight') nudge('R'); if (e.code === 'ArrowLeft') nudge('L'); if (e.code === 'ArrowDown') landInput(); }
 });
@@ -1479,11 +1518,11 @@ function hudStatic() {
   $('hName').textContent = hill.def.city;
   $('hSub').textContent = `K${hill.K} · HS${hill.HS} · TM ${Math.round(telMax())}`;
   $('hearts').innerHTML = heartsHtml();
-  $('hRound').textContent = comp.friend ? fLabel() : RN[comp.round];
+  $('hRound').textContent = comp.friend ? fLabel() : TUT ? 'Hyppykoulu' : RN[comp.round];
   const l = leader();
   $('hLead').textContent = l ? `Kärjessä ${l.n} ${f1(l.d)} m` : '';
   const nl = J.need;
-  if (comp.practice) { const pb = (meta.pb || {})[hill.def.city]; $('hearts').innerHTML = ''; $('hLead').textContent = MODS[hill.mod].n; $('req').innerHTML = pb ? `<span style="color:#ffc53d">Ennätys ${f1(pb)} m</span>` : ''; return; }
+  if (comp.practice) { const pb = !TUT && (meta.pb || {})[hill.def.city]; $('hearts').innerHTML = ''; $('hLead').textContent = MODS[hill.mod].n; $('req').innerHTML = pb ? `<span style="color:#ffc53d">Ennätys ${f1(pb)} m</span>` : ''; return; }
   $('req').innerHTML = `<span style="color:${comp.round === 'r2' ? '#ffc53d' : '#5ee08a'}">${nl.label} ~${f1(nl.d)} m</span>` + (comp.round !== 'qual' ? `<br><span style="color:#ffc53d">★ ${comp.stars} / ${comp.target}</span>` : run.fx.length ? '<br>' : '') + run.fx.map(id => pxIcon(itemOf(id).ic)).join('');
 }
 let lastWindTxt = '';
@@ -2145,7 +2184,7 @@ function render() {
     cx = inr ? .16 : cr ? .12 : .2; cy = inr ? -.16 : cr ? -.16 : phase === 'flight' ? -.26 : -.2; if (!port) cy *= .5;
     if (!cam.s) { cam.tx = cam.lx = cx; cam.ty = cam.ly = cy; }
     const k = 1 - Math.exp(-FDT * 4.5); cam.tx += (cx - cam.tx) * k; cam.ty += (cy - cam.ty) * k; cam.lx += (cam.tx - cam.lx) * k; cam.ly += (cam.ty - cam.ly) * k;
-    cam.s = W / want; cam.x = J.x + cam.lx * want; cam.y = J.y + cam.ly * want;
+    cam.s = W / want; cam.x = J.x + cam.lx * want; cam.y = J.y + (TUT ? (TUT.y - H / 2) / cam.s : cam.ly * want); // in the tutorial the jumper stays below the panel
   } else { // static postcard view for menus
     want = hill.K * (port ? .7 : 1); sTreeW = want; cam.s = W / want; cam.x = hill.K * (port ? .22 : .35); cam.y = hillY(hill, hill.K * .3) + hill.K * (port ? .05 : .02);
   }
@@ -2523,20 +2562,40 @@ function resumeRun() {
 }
 function armed(b, txt) { if (b.dataset.arm) { delete b.dataset.arm; return true; } b.dataset.arm = 1; b.textContent = txt; return false; } // second tap confirms
 function openPause() {
-  resUiBtn();
   if (paused || $('jOv').style.display === 'flex') return;
   paused = true; releaseStick(); const pr = comp && comp.practice && !$('sMap').classList.contains('on') && !$('sNode').classList.contains('on'), mid = !document.querySelector('.scr.on');
+  resUiBtn(); $('puRes').style.display = pr ? 'none' : 'block'; // only the career has these views
   $('puInfo').textContent = pr ? 'Harjoittelu' : !savedRun ? 'Kausi tallentuu ensimmäisestä hypystä alkaen.' : 'Kausi tallentuu, ja voit jatkaa sitä päävalikosta.' + (mid && savedRun ? ' Kesken jäänyt hyppy hypätään uudelleen.' : '');
   $('puPrac').textContent = pr ? 'Vaihda mäki tai olosuhteet' : 'Harjoittelemaan';
   $('puQuit').style.display = pr ? 'none' : ''; delete $('puQuit').dataset.arm; $('puQuit').textContent = 'Lopeta kausi';
   $('pause').classList.add('on');
 }
 function closePause() { paused = false; $('pause').classList.remove('on'); }
-function leaveJump() { closePause(); hideFlightHud(); setHint(''); tFlash = 0; $('flash').style.opacity = 0; $('bNext2').style.display = 'none'; parts = []; shake = 0; J = null; phase = 'title'; }
+function leaveJump() { tutOff(); closePause(); hideFlightHud(); setHint(''); tFlash = 0; $('flash').style.opacity = 0; $('bNext2').style.display = 'none'; parts = []; shake = 0; J = null; phase = 'title'; }
 function goHome() { G = GJ = Math.random; leaveJump(); makeBackdrop(Math.floor(Math.random() * HILLS.length), HILLS); titleStats(); show('sTitle'); }
 $('bMenu').onclick = openPause;
 const resUiBtn = () => { $('puRes').textContent = `Tulosnäkymä: ${resUi()} · ${RES_UI[resUi()]}`; };
 $('puRes').onclick = () => { meta.resUi = { A: 'B', B: 'C', C: 'A' }[resUi()]; saveMeta(); resUiBtn(); if ($('sResult').classList.contains('on') && lastView && comp && !comp.practice) resultView(lastView); };
+// ---------- Settings ----------
+// Languages: a new one needs a row here and its texts; until then the menu shows only Finnish.
+const LANGS = [['fi', 'Suomi']];
+const RES_INFO = { A: 'Kaikki yhdessä ruudussa: pituus, kolme lukua (sija, tähdet ja kokemus) ja tulokset.', B: 'Ensin oma hyppysi ja tähtipalkki, sitten napista toinen ruutu, jossa on tilanne.', C: 'Oma rivisi isona ylimpänä, tähtipalkki, hypyn onnistumiset ja tulokset.' };
+// small drawings of the three views
+const resPic = v => { const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, G1 = '#5ee08a', Y = '#ffc53d', B1 = '#2b4d7c', L1 = '#a9bdd4', rows = (x, y, w, n, me) => Array.from({ length: n }, (_, i) => r(x, y + i * 6, w, 4, i === me ? Y : B1)).join(''), bar = (x, y, w) => r(x, y, w, 5, '#16304f') + r(x, y, w * .5, 5, '#c8962a') + r(x + w * .5, y, w * .2, 5, '#ffd84a');
+  return `<svg viewBox="0 0 112 78" shape-rendering="crispEdges" aria-hidden="true">${v === 'A' ? r(38, 5, 36, 12, G1) + [0, 1, 2].map(i => r(8 + i * 33, 23, 30, 16, B1) + r(16 + i * 33, 27, 14, 5, '#fff')).join('') + rows(8, 46, 96, 5, 2) : v === 'B' ? r(14, 8, 26, 10, G1) + r(6, 26, 42, 12, B1) + bar(6, 44, 42) + r(6, 54, 18, 6, B1) + r(28, 54, 18, 6, B1) + r(53, 34, 6, 4, Y) + r(57, 32, 3, 8, Y) + r(76, 8, 16, 14, Y) + rows(64, 28, 42, 7, 2) : r(6, 5, 100, 18, '#3a2a10') + r(10, 9, 10, 10, Y) + r(26, 11, 30, 6, '#fff') + r(80, 11, 20, 6, '#fff') + bar(6, 29, 100) + [0, 1, 2].map(i => r(6 + i * 24, 39, 20, 6, L1)).join('') + rows(6, 51, 100, 4, 1)}</svg>`; };
+function renderSettings() {
+  $('seLang').innerHTML = LANGS.map(([id, n]) => `<button class="chip${id === (meta.lang || 'fi') ? ' on' : ''}" data-l="${id}" aria-pressed="${id === (meta.lang || 'fi')}">${n}</button>`).join('') + '<span class="muted" style="align-self:center">Muita kieliä tulossa myöhemmin.</span>';
+  $('seLang').querySelectorAll('[data-l]').forEach(b => b.onclick = () => { meta.lang = b.dataset.l; saveMeta(); renderSettings(); });
+  $('seRes').innerHTML = Object.keys(RES_UI).map(v => `<button data-v="${v}" class="${v === resUi() ? 'on' : ''}" aria-pressed="${v === resUi()}">${resPic(v)}<span><b>${v} · ${RES_UI[v]}</b>${RES_INFO[v]}</span></button>`).join('');
+  $('seRes').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { meta.resUi = b.dataset.v; saveMeta(); renderSettings(); });
+}
+function info(head, html) { $('inHead').textContent = head; $('inBody').innerHTML = html; $('info').classList.add('on'); $('inOk').focus({ preventScroll: true }); }
+$('inOk').onclick = () => $('info').classList.remove('on');
+$('bSet').onclick = () => { renderSettings(); show('sSet'); };
+$('bSetBack').onclick = () => { titleStats(); show('sTitle'); };
+$('seCred').onclick = () => info('Mäkimatka', '<dl><dt>Pelin tekijä</dt><dd>Juhani Kerminen</dd><dt>Musiikki</dt><dd>Pelin omat sävelmät, Porilaisten marssi ja kansallislaulut</dd><dt>Fontit</dt><dd>Pixelify Sans ja VT323</dd></dl>');
+// TODO: a real way to send feedback (needs an e-mail address or a service of its own)
+$('seBug').onclick = () => info('Palaute', '<p>Ei ole vielä edes tätä kehitetty :D</p>');
 $('puGo').onclick = closePause;
 $('puHome').onclick = goHome;
 $('puPrac').onclick = () => { leaveJump(); makeBackdrop(prac.i, HILLS); renderPractice(); show('sPrac'); };
@@ -2564,7 +2623,7 @@ function boardRows(list, fmt, cutAt) {
 }
 function titleStats() {
   delete $('bStart').dataset.arm; $('bCont').style.display = savedRun ? '' : 'none'; $('bCont').textContent = savedRun && runOver() ? 'Kauden tulokset' : 'Jatka kautta'; $('bStart').className = savedRun ? 'wide ghost' : 'wide'; $('bStart').textContent = savedRun ? 'Uusi kausi' : 'Ura: uusi kausi';
-  $('tHelp').open = !meta.seasons && !savedRun; // first-timers see the instructions
+  $('bTut').innerHTML = `${pxIcon('ski')}<span><b>Hyppykoulu</b>${meta.tut ? 'Kertaa, miten hypätään.' : 'Aloita tästä: opi hyppäämään vaihe vaiheelta.'}</span>`; $('bTut').classList.toggle('new', !meta.tut);
   $('tStats').innerHTML = statBox(meta.maine, 'mainetta') + statBox(meta.bestRank ? meta.bestRank + '.' : '–', 'paras cup-sija') + statBox(meta.medals ? meta.medals.g + meta.medals.s + meta.medals.b : 0, 'arvokisamitalit');
   const sm = meta.stakeMax || 0; meta.stake = Math.min(meta.stake || 0, sm);
   $('tStake').innerHTML = sm ? `<div class="chips">${STAKES.slice(0, sm + 1).map((x, i) => `<button class="chip${i === meta.stake ? ' on' : ''}" data-k="${i}">Panos ${i}</button>`).join('')}</div><p class="muted" style="margin:4px 0 0">${esc(STAKES[meta.stake].n)}: ${esc(meta.stake ? STAKES.slice(1, meta.stake + 1).map(x => x.d.replace(/^Lisäksi /, '')).join(' ') : 'tavallinen kausi.')}${meta.stake ? ` Mainetta +${meta.stake * 25} %.` : ''}</p>` : '';
@@ -2636,7 +2695,7 @@ $('bStart').onclick = () => { if (savedRun && !armed($('bStart'), 'Vanha kausi p
 $('bCont').onclick = resumeRun;
 $('bJump').onclick = startRound;
 
-function jumpDone() { const r = judge(); const st = !comp.practice && comp.round !== 'qual' ? starCalc(r) : null; if (SPEED > 1) jumpDoneAfter(r, st); else showJudges(r, st, () => jumpDoneAfter(r, st)); }
+function jumpDone() { const r = judge(); if (TUT) { showJudges(r, null, () => tutScore(r)); return; } const st = !comp.practice && comp.round !== 'qual' ? starCalc(r) : null; if (SPEED > 1) jumpDoneAfter(r, st); else showJudges(r, st, () => jumpDoneAfter(r, st)); }
 function jumpDoneAfter(r, st) {
   const rd = comp.round;
   if (comp.friend) return friendDone(r);
@@ -2716,6 +2775,104 @@ function startPractice(keepLog) {
   newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); }
   cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null);
 }
+// ---------- Tutorial (Hyppykoulu) ----------
+// A real jump on a real hill in a light, steady headwind. The hill stands still (hold) or runs slowly (slow) while a step is on.
+// Step: when = the step comes on (until then the game runs), at = what the rings point at, btn = goes on with a button,
+// act = what the player has to do on the hill (tap: 'start' | 'jump' | 'R' | 'L' | 'both'), page = a text page after the jump.
+let TUT = null; // { i, on, hold, slow, r: judged jump, tip: where the posture is being tilted, taps }
+const tuFine = () => matchMedia('(pointer:fine)').matches;
+const tuEdge = () => L() - J.s;
+const TUTS = [
+  { h: 'Tervetuloa hyppykouluun', t: 'Hypätään yksi hyppy yhdessä. Mäki pysähtyy aina, kun on jotain opittavaa, joten kiirettä ei ole.', when: () => J.x < -20, btn: 'Aloitetaan' },
+  { h: 'Tuuli', t: 'Tuuli näkyy täällä. <b style="color:#5ee08a">Vastatuuli</b> kantaa ja pidentää hyppyä, <b style="color:#ff6b6b">myötätuuli</b> lyhentää sitä.', at: ['wind'], btn: 'Seuraava' },
+  { h: 'Valo ja valmentaja', t: 'Punaisella valolla odotetaan. Vihreällä saa lähteä, mutta valmentaja etsii vielä hyvää tuulta. Kun hän heiluttaa lippua, on paras hetki.', at: ['coach'], btn: 'Odotetaan lippua' },
+  { h: 'Lippu heiluu!', t: 'Valo on vihreä ja tuuli hyvä.', when: () => J.go, at: ['coach'], act: 'Napauta mäkeä, niin hyppääjä lähtee.', tap: 'start' },
+  { h: 'Hyppyrin nokka', t: 'Rata päättyy nokkaan. Ponnista <b>juuri ennen sitä</b>: liian aikainen tai myöhäinen ponnistus lyhentää koko hyppyä, ja aivan liian aikainen kaataa.', when: () => phase === 'inrun' && tuEdge() < 17, at: ['edge'], btn: 'Jatka nokalle' },
+  { h: 'Nyt!', t: 'Tässä on täydellisen ponnistuksen paikka. Oikeassa hypyssä mäki ei pysähdy, joten paina kohta mieleesi.', when: () => phase === 'inrun' && tuEdge() < 2.2, at: ['edge'], act: 'Napauta ja ponnista!', tap: 'jump' },
+  { h: 'Lentojälki', t: '<p>Hyppääjän perässä kulkeva vana kertoo asennon:</p><p class="vana"><i style="background:#5ee08a"></i>hyvä <i style="background:#ffc53d;margin-left:10px"></i>vino <i style="background:#ff6b6b;margin-left:10px"></i>huono</p>Huono asento ei kaada, mutta hyppy lyhenee.', when: () => phase === 'flight' && J.t > .75, at: ['trail'], btn: 'Seuraava' },
+  { h: 'Hyppääjä kallistuu taakse', t: 'Suksien kärjet nousevat ja vana muuttuu. Korjaa nojaamalla eteen.', when: () => phase === 'flight' && J.t > .95, slow: .12, tip: .55, at: ['padR'], act: 'Naputa oikeaa nappia, kunnes vana on vihreä.', tap: 'R' },
+  { h: 'Nyt hän kallistuu eteen', t: 'Suksien kärjet painuvat. Korjaa nojaamalla taakse.', when: () => phase === 'flight' && J.t > 1.15, slow: .12, tip: -.55, at: ['padL'], act: 'Naputa vasenta nappia, kunnes vana on vihreä.', tap: 'L' },
+  { h: 'Alastulo', t: 'Kun napit muuttuvat vihreiksi, maa on lähellä. Ajoissa tehty alastulo on tyylikäs telemark, myöhäinen vain tasajalka. Ilman painallusta hyppy päättyy kaatumiseen.', when: () => phase === 'flight' && $('padL').classList.contains('hot') && J.tti < .85, at: ['padL', 'padR'], act: 'Paina molempia nappeja yhtä aikaa!', tap: 'both' },
+  { h: 'Pisteet', page: 1, html: r => `<p>Hyppäsit <b>${f1(J.dist)} m</b> ja sait <b>${f1(r.points)} pistettä</b>.</p><p>Pituus tuo pisteitä sen mukaan, meneekö hyppy yli K-pisteen (tässä mäessä ${hill.K} m). Viisi tuomaria antaa tyylistä enintään 20 pistettä, ja paras ja huonoin arvio jätetään pois.</p><p>Telemark ja vihreä vana tuovat hyvät tyylipisteet.</p>`, btn: 'Seuraava' },
+  { h: 'Tähdet ja sydämet', page: 1, html: r => `<p>Uralla pisteet muuttuvat tähdiksi, ja jokaisella kisalla on <b style="color:#ffc53d">tähtitavoite</b>.</p>${tuBar(r)}<p>Myös hyvä sijoitus tuo tähtiä. Jos tavoite jää vajaaksi, menetät sydämen. Kun sydämet loppuvat, kausi päättyy.</p><p class="hrt">${heartSvg(true)}${heartSvg(true)}${heartSvg(false)}</p>`, btn: 'Miten saan lisää?' },
+  { h: 'Kortit', page: 1, html: r => `<p>Kisojen välissä valitset kortin. Tähtikortit kasvattavat tähtiä, ja toiset kortit parantavat hyppyä. <b>Kokeile: napauta kortteja.</b></p><div class="cards">${tuCards().map((p, i) => cardHtml(p, i).replace('class="card', run.perks.includes(p) ? 'aria-pressed="true" class="card sel' : 'aria-pressed="false" class="card')).join('')}</div>${tuBar(r)}`, btn: 'Seuraava' },
+  { h: 'Matka olympialaisiin', page: 1, html: () => '<p>Ura kulkee Suomen cupista Kontinental cupiin, maailmancupiin ja lopulta olympialaisiin. Nousu vaatii hyvän sijoituksen.</p><p>Kisojen välissä valitset reitin: kauppa, harjoitusleiri, tapahtuma tai lepo.</p><p>Kauden jälkeen saat <b>mainetta</b>. Sillä kehität hyppääjääsi pysyvästi Valmennuskeskuksessa, joten ensimmäisen kauden ei tarvitse onnistua.</p>', btn: 'Seuraava' },
+  { h: 'Valmista!', page: 1, html: () => '<p>Nyt osaat hypätä. Oikeassa mäessä mikään ei pysähdy, joten käy ensin kokeilemassa muutama hyppy harjoittelussa.</p>', btn: 'Harjoittelemaan', end: 1 }
+];
+const tuCards = () => ['tma', 'sar', 'koti'].map(id => PERKS.find(p => p.id === id));
+// the same star count as in the career, against a target that needs a card
+function tuBar(r) {
+  const st = starCalc(r), tgt = Math.round(r.points) + 12, ok = st.stars >= tgt, num = v => String(+v.toFixed(2)).replace('.', ',');
+  return `<p style="margin-top:10px">(${st.raw} pistettä${st.chips ? ` + ${st.chips} ★` : ''}) × ${num(st.mult)} = <b style="color:#ffc53d">${st.stars} ★</b></p><div class="sbar"><i style="width:${Math.min(100, st.stars / tgt * 100)}%"></i></div><div class="sbarL" style="margin-bottom:8px"><span>★ ${st.stars} / ${tgt}</span><span>${ok ? '<b style="color:#5ee08a">tavoite koossa</b>' : `puuttuu ${tgt - st.stars}`}</span></div>`;
+}
+function startTutorial() {
+  leaveJump(); newRun(true); comp = { practice: true, round: 'prac', res: { prac: {} } };
+  setupHill(HILLS.findIndex(h => h.city === 'Hollola'), 'calm', HILLS); hill.windMean = .8; hill.windVar = .12;
+  TUT = { i: 0, on: false, hold: false, slow: 1, r: null, tip: null, taps: 0, y: H * .55 };
+  newJump(); for (const id of ['padL', 'padR']) { $(id).style.display = 'flex'; $(id).classList.add('dim'); }
+  cam.s = 0; const p = inrunPos(3.2); cam.x = p.x; cam.y = p.y; hudStatic(); show(null); $('bMenu').style.display = 'none';
+  const low = (parseFloat(getComputedStyle($('tut')).top) || 112) + 285; TUT.y = Math.min(low + 75, (low + $('padL').getBoundingClientRect().top) / 2); // between the tallest panel and the pads
+  TUT.y1 = TUT.y;
+}
+function tutOff() { TUT = null; tutPanel(false); $('info').classList.remove('on'); }
+function tutPanel(on) { $('tut').classList.toggle('on', on); $('hud').classList.toggle('tut', on); if (!on) $('tuR1').style.display = $('tuR2').style.display = 'none'; }
+function tutNext() { TUT.i++; TUT.on = false; TUT.hold = false; TUT.slow = 1; TUT.tip = null; tutPanel(false); }
+function tutScore(r) { if (!TUT) return; TUT.r = r; tutTick(0); }
+function tutShow(S) {
+  TUT.on = true; TUT.taps = 0; TUT.hold = !S.slow && !S.page; TUT.slow = S.slow || 1; TUT.tip = S.tip === undefined ? null : S.tip;
+  $('tuNo').textContent = `Hyppykoulu ${TUT.i + 1} / ${TUTS.length}`; $('tuHead').textContent = S.h; $('tut').classList.toggle('page', !!S.page); $('tut').scrollTop = 0;
+  $('tuTxt').innerHTML = S.html ? S.html(TUT.r) : S.t;
+  $('tuAct').textContent = (S.act || '') + (tuFine() && { R: ' (Näppäimistöllä nuoli oikealle.)', L: ' (Näppäimistöllä nuoli vasemmalle.)', both: ' (Näppäimistöllä nuoli alas.)' }[S.tap] || '');
+  $('tuGo').style.display = S.btn ? '' : 'none'; $('tuGo').textContent = S.btn || ''; $('tuEnd').textContent = S.end ? 'Päävalikkoon' : 'Lopeta';
+  if (S.end) { meta.tut = 1; saveMeta(); }
+  $('tuTxt').querySelectorAll('.card').forEach(b => b.onclick = () => { const p = tuCards()[+b.dataset.i], k = run.perks.indexOf(p), top = $('tut').scrollTop; if (k < 0) run.perks.push(p); else run.perks.splice(k, 1); SND.soi('tahti'); tutShow(S); $('tut').scrollTop = top; });
+  tutPanel(true); tFlash = 0; $('flash').style.opacity = 0; // no old message over the lesson
+}
+function tutTick(dt) {
+  const S = TUTS[TUT.i];
+  if (phase === 'ready') { const c = $('coach').getBoundingClientRect(); if (c.height) TUT.y = Math.min(TUT.y1, c.top - 30); } // at the start above the coach's picture
+  else if (!TUT.hold) TUT.y += (TUT.y1 - TUT.y) * (1 - Math.exp(-2.5 * dt));
+  if (!TUT.on && (S.page ? TUT.r : !S.when || S.when())) tutShow(S);
+  // the posture runs in real time also in slow motion: first the lesson tilts the jumper, then the taps bring him back
+  if (phase === 'flight' && J && !J.landKind) {
+    if (TUT.on && TUT.tip !== null) { J.p += Math.sign(TUT.tip) * 1.1 * dt; if (Math.abs(J.p) >= Math.abs(TUT.tip)) { J.p = TUT.tip; TUT.tip = null; } J.pv = 0; }
+    else if (TUT.on && S.tip) {
+      J.p += J.pv * dt; J.pv *= Math.exp(-8 * dt); if (J.p * S.tip < 0) { J.p = 0; J.pv = 0; }
+      if (J.tti < 1.7) TUT.slow = .02; // plenty of time, but the hill must not come too close
+      if (TUT.taps && Math.abs(J.p) < .15) tutNext();
+    } else J.p *= Math.exp(-3 * dt);
+  }
+  tutRings(TUT.on ? TUTS[TUT.i].at || [] : []);
+}
+function tutRings(at) {
+  [$('tuR1'), $('tuR2')].forEach((el, k) => {
+    const a = at[k]; if (!a || !TUT.on || !J) { el.style.display = 'none'; return; }
+    let x, y, w, h;
+    if (a === 'edge' || a === 'trail') { const [wx, wy, m] = a === 'edge' ? [0, 0, 26] : [J.x - 3.2, J.y + .3, 34]; x = W / 2 + (wx - cam.x) * cam.s - m; y = H / 2 - (wy - cam.y) * cam.s - m; w = h = m * 2; }
+    else { const r = $(a).getBoundingClientRect(); x = r.left - 7; y = r.top - 7; w = r.width + 14; h = r.height + 14; }
+    el.classList.toggle('round', a !== 'wind' && a !== 'coach'); Object.assign(el.style, { display: 'block', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  });
+}
+function tutAct(kind) {
+  const S = TUTS[TUT.i]; if (!TUT.on || !S.tap) { if (phase === 'inrun' && !TUT.on) setHint('Ei vielä: peli pysähtyy oikeassa kohdassa'); return; }
+  if (S.tap === 'start' && kind === 'tap') { startInrun(); setHint('Vauhti kasvaa…'); tutNext(); }
+  else if (S.tap === 'jump' && kind === 'tap') { tapTakeoff(); setHint(''); tutNext(); }
+  else if (S.tap === kind && kind !== 'both') { if (TUT.tip === null) { nudge(kind); TUT.taps++; } }
+  else if (S.tap === 'both' && kind === 'both') { landInput(); tutNext(); }
+}
+function tutTap(e) {
+  const S = TUTS[TUT.i];
+  if (phase !== 'flight') { tutAct('tap'); return; }
+  const side = padHit(e.clientX, e.clientY); if (!side) return; pads[side] = e.pointerId;
+  if (S.tap === 'both') { if (TUT.on && pads.L !== null && pads.R !== null) tutAct('both'); } else tutAct(side); // here the thumbs need not land at the same moment
+}
+function tutKey(e) {
+  if (e.target && e.target.closest && e.target.closest('button')) return;
+  if (phase !== 'flight') { if (e.code === 'Space') tutAct('tap'); } else if (e.code === 'ArrowRight') tutAct('R'); else if (e.code === 'ArrowLeft') tutAct('L'); else if (e.code === 'ArrowDown' || e.code === 'Space') tutAct('both');
+}
+$('bTut').onclick = startTutorial;
+$('tuGo').onclick = () => { if (!TUT || !TUT.on) return; if (TUTS[TUT.i].end) { leaveJump(); makeBackdrop(prac.i, HILLS); renderPractice(); show('sPrac'); } else { tutNext(); if (TUTS[TUT.i].page) tutTick(0); } };
+$('tuEnd').onclick = goHome;
 // ---------- Friend tournament (2026-12-21) ----------
 // A tournament = 1–10 competitions (hill + conditions), 0–30 bot jumpers and their level, and a seed for the winds.
 // It fits in a short code (tCode), e.g. K7Q2-M9XA-3BHC, so the code alone is enough to jump the same tournament in the same winds
@@ -3235,7 +3392,6 @@ makeBackdrop(Math.floor(Math.random() * HILLS.length), HILLS);
 // a tournament link (#t=CODE) opens the tournament
 function openFriendHash() { const m = location.hash.match(/^#t=([\w-]+)/), t = m && tDecode(m[1]); if (!t) return; history.replaceState(null, '', location.pathname + location.search); joinFriend(t); }
 addEventListener('load', () => setTimeout(openFriendHash, 60)); addEventListener('hashchange', openFriendHash); // after the start-up, which shows the menu
-titleStats();
 
 // ---------- Pixel card icons (12x12) ----------
 const PXC = { w: '#ffffff', k: '#0b2342', r: '#e63946', y: '#ffc53d', b: '#2b6cb0', g: '#5ee08a', s: '#9fd3ff' };
@@ -3791,13 +3947,13 @@ $('bScene').onclick = () => { const s = scene; scene = null; sceneMusic = null; 
 // ---------- Loop ----------
 // sounds that follow the speed: skis on the track, wind in the flight, murmur of the crowd
 function loopSounds() {
-  const on = hill && J && !paused && !document.querySelector('.scr.on'), sliding = on && (phase === 'landed' || phase === 'done' && J.res === 'landed');
+  const on = hill && J && !paused && !(TUT && TUT.hold) && !document.querySelector('.scr.on'), sliding = on && (phase === 'landed' || phase === 'done' && J.res === 'landed');
   SND.jatkuva('liuku', !on ? null : phase === 'inrun' ? clamp(J.v / (hill.v0 * speedMul()), 0, 1) ** 1.4 : sliding && J.outV > 1 ? clamp(J.outV / 34, 0, .6) : null);
   SND.jatkuva('tuuli', on && phase === 'flight' ? clamp((Math.hypot(J.vx, J.vy) - 18) / 16, .1, 1) : null);
   const c = on ? crowdLevel() : 0, cereOn = $('sCere').classList.contains('on') && cere; // the crowd hums through the ceremony too
   SND.jatkuva('yleiso', cereOn ? (cere.C.flags ? .75 : .5) : c ? c / 4 * clamp(.35 + J.x / hill.HS * .65, .3, 1) : null);
 }
-const MUSIC = { sTitle: 'valikko', sPrac: 'valikko', sShop: 'valikko', sEnd: 'valikko' }; // others are silent, or play the music of the season's world (worldSong)
+const MUSIC = { sTitle: 'valikko', sSet: 'valikko', sPrac: 'valikko', sShop: 'valikko', sEnd: 'valikko' }; // others are silent, or play the music of the season's world (worldSong)
 const ON_TOUR = ['sMap', 'sNode', 'sCards', 'sGift', 'sPress', 'sIntro', 'sResult', 'sComp', 'sLevel'];
 // The music of a competition: it changes on the map as soon as the next competition belongs to another series, region or event.
 const worldSong = d => d.ev === 'ol' ? 'olympia' : ['mm', 'lm', 'mv', 'fin'].includes(d.ev) ? 'arvokisa' : d.g === 'j' ? 'japani' : { s: 'matka', k: 'kontinental', w: 'maailmancup' }[d.ser];
@@ -3815,17 +3971,19 @@ function musicFor(id) {
 function soundButtons() { document.querySelectorAll('[data-snd]').forEach(b => { const k = b.dataset.snd, on = SND.asetukset[k]; b.classList.toggle('on', !!on); b.textContent = `${k === 'musiikki' ? 'Musiikki' : 'Tehosteet'}: ${on ? 'päällä' : 'pois'}`; }); }
 document.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { SND.vaihda(b.dataset.snd); soundButtons(); });
 addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && !b.disabled) SND.soi('nappi'); }, true);
-soundButtons(); SND.musiikki('valikko');
+titleStats(); soundButtons(); SND.musiikki('valikko');
 ['p', 'a', 'j'].forEach((r, i) => setTimeout(() => regionMap(r), 400 + i * 250)); // draw the maps beforehand, so that a new season starts at once
 let last = performance.now(), acc = 0, FDT = 1 / 60;
 let SPEED = 1, AUTO = null; // tests only (?debug): time runs SPEED times faster, AUTO = autopilot
 function frame(now) {
   let real = Math.min(.1, (now - last) / 1000); last = now;
   { const r = real * 120, k = Math.round(r); if (k >= 1 && Math.abs(r - k) < .3) real = k / 120; } // even out timer noise
-  if (paused) real = 0;
+  if (TUT && !paused) tutTick(real);
+  const still = paused || TUT && TUT.hold;
+  if (still) real = 0;
   FDT = real;
-  const sim = real * tempo() * SPEED, n = Math.max(1, Math.ceil(sim / DT - 1e-6)), h = sim / n;
-  if (!paused) for (let i = 0; i < n; i++) update(h);
+  const sim = real * tempo() * SPEED * (TUT ? TUT.slow : 1), n = Math.max(1, Math.ceil(sim / DT - 1e-6)), h = sim / n;
+  if (!still) for (let i = 0; i < n; i++) update(h);
   render(); try { loopSounds(); } catch (e) { console.error(e); } // a sound problem must never stop the game
   if (window.__log && J) window.__log.push([now, cam.x, cam.s, J.x, phase]);
   if (hill && J && !document.querySelector('.scr.on')) hudLive();

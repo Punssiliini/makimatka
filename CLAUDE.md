@@ -125,9 +125,16 @@ Tehdään portaittain ja testataan välissä.
 - **Asennettava sovellus** (2026-12-21): `manifest.json` ja kuvakkeet `kuvake/` (piirretään `tools/kuvake.py`:llä 32×32-pikselitaiteena). Ei service workeria, jotta päivitykset tulevat heti. iPhonessa kotivalikkoon lisätyllä sovelluksella on Safarista erillinen tallennus.
 - **GitHub Pages** (2026-12-23): peli on julkisessa repositoriossa `Punssiliini/makimatka` ja osoitteessa https://punssiliini.github.io/makimatka/ (haara `main`, juurikansio, `.nojekyll`), koska Netlifyn ilmainen tili lisää sivulle merkin. Merkin takia tehty alapalkki poistettiin. Jokainen `git push` julkaisee pelin. Pages ei aja palvelinkoodia, joten `API` osoittaa `github.io`-osoitteessa Netlifyn tulospalveluun (`makimatka.netlify.app/api/tulos`, CORS sallittu): **älä poista Netlify-sivustoa**. Tulospalvelun muutokset julkaistaan yhä Netlifyyn. Repositorio on julkinen: ei sähköpostia, IP-osoitteita eikä salaisuuksia tiedostoihin tai commiteihin.
 - Netlify Blobs luetaan `consistency: 'strong'` -tilassa: oletuksena juuri tallennettu tulos näkyi viiveellä, ja lähes yhtä aikaa lähetetty tulos olisi voinut kadota.
-- Tekijätiedot (Juhani Kerminen): aloitusnäkymän lopussa ja lopputeksteissä (`kohtaukset.js`, `lopputekstit`).
+- Tekijätiedot (Juhani Kerminen): asetuksissa (Tekijätiedot) ja lopputeksteissä (`kohtaukset.js`, `lopputekstit`), ei aloitusnäkymässä.
 - Tulospalvelun rajat (molemmat palvelimet): koodi 6–30 merkkiä, 20 hyppyä. Ennen 2026-12-23 rajat olivat 24 ja 12, joten yli kuuden kisan turnaukset eivät tallentuneet oikein.
 - Seuraavaksi sovittu: samanaikainen nettimoninpeli (WebRTC, esim. PeerJS) Netlifyssä olevaan peliin.
+
+## Asetukset, hyppykoulu ja julkaisutapa 2026-12-25
+
+- **Julkaisutapa (käyttäjän sääntö):** kehitys ja testaus tehdään paikallisesti. `git push` (julkaisee GitHub Pagesiin) ja Netlify-julkaisu tehdään **vain, kun käyttäjä pyytää**. Netlifyyn (`netlify/`, tulospalvelu) kosketaan vain pakosta, koska jokainen julkaisu kuluttaa tilin krediittejä.
+- **Asetukset** (`#sSet`, `renderSettings`, aloitusnäkymän `#bSet`): äänet, kieli (`LANGS`, toistaiseksi vain suomi, `meta.lang`), tulosnäkymä kuvineen (`resPic`, `RES_INFO`), tekijätiedot ja palaute. Pienet ikkunat avaa `info(otsikko, html)` (`#info`). Tulosnäkymä vaikuttaa vain uran hyppyjen väliseen näkymään, joten tauon `#puRes` on piilossa harjoittelussa ja kaverikisassa.
+- **Hyppykoulu** (`TUTS`, `startTutorial`, tila `TUT`, aloitusnäkymän `#bTut`): 15 vaihetta oikealla hypyllä Hollolassa. Vaihe alkaa, kun `when` toteutuu; peli pysähtyy (`TUT.hold`) tai hidastuu (`TUT.slow`), ja pelaaja tekee pyydetyn asian (`tap`) tai painaa nappia (`btn`). `at` = mitä renkaat näyttävät. Asentoa ohjaa `tutTick`, ei `updateFlight`. Kamera pitää hyppääjän laatikon alapuolella (`TUT.y`). Ei vaikuta tallennukseen eikä ennätyksiin. `meta.tut` = käyty loppuun.
+- **Tekemättä:** oikea palautteen lähetys (`#seBug` näyttää vain ilmoituksen; tarvitsee sähköpostin tai palvelun) ja muut kielet (tekstit ovat vielä suoraan koodissa).
 
 ## Testikierroksen korjaukset 2026-12-21
 

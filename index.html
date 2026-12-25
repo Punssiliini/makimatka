@@ -183,6 +183,9 @@ h2{text-shadow:3px 3px 0 #061226}
   <div class="kick" style="color:#f4f8fc">Tulosnäkymä</div>
   <p class="muted" style="margin:-8px 0 0">Mitä näet urakisassa jokaisen hypyn jälkeen. Ei vaikuta harjoitteluun eikä kaverikisaan.</p>
   <div class="resPick" id="seRes"></div>
+  <div class="kick" style="color:#f4f8fc">Hahmon kehitys</div>
+  <p class="muted" style="margin:-8px 0 0">Tallenna kehityksesi koodiksi ja tuo se toiseen laitteeseen tai pelin uuteen versioon.</p>
+  <div class="opts2"><button class="ghost" id="seExp">Vie kehitys</button><button class="ghost" id="seImp">Tuo kehitys</button></div>
   <div class="kick" style="color:#f4f8fc">Tietoja</div>
   <div class="opts2"><button class="ghost" id="seCred">Tekijätiedot</button><button class="ghost" id="seBug">Ilmoita bugista tai anna palautetta</button></div>
 </div><div class="foot"><button id="bSetBack">Takaisin</button></div></section>
@@ -314,7 +317,7 @@ h2{text-shadow:3px 3px 0 #061226}
 <div id="tut" role="dialog" aria-labelledby="tuHead"><div class="tuTop"><span id="tuNo"></span><button class="chip" id="tuEnd">Lopeta</button></div><h3 id="tuHead"></h3><div id="tuTxt" aria-live="polite"></div><div id="tuAct"></div><button id="tuGo"></button></div>
 <style>
 #info{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:24px;background:rgba(6,18,38,.94);overflow-y:auto}#info.on{display:flex}
-#info>*{width:100%;max-width:340px;text-align:center}#info h2{font-size:32px}#inBody{font-size:17px;line-height:1.4}#inBody dl{margin:0}#inBody dt{color:var(--ice);font-size:14px;margin-top:12px}#inBody dd{margin:0;font-size:19px}
+#info>*{width:100%;max-width:340px;text-align:center}#info h2{font-size:32px}#inBody{font-size:17px;line-height:1.4}#inBody dl{margin:0}#inBody p{margin:0 0 10px}#inBody textarea{resize:none;height:112px;font-size:16px;line-height:1.3;word-break:break-all;-webkit-user-select:text;user-select:text}#inBody table{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:10px}#inBody th{font-size:13px;font-weight:500;color:var(--mute)}#inBody th,#inBody td{padding:4px;text-align:right}#inBody td:first-child,#inBody th:first-child{text-align:left}#inBody td:last-child{color:#ffc53d}#inBody button{width:100%}#inBody dt{color:var(--ice);font-size:14px;margin-top:12px}#inBody dd{margin:0;font-size:19px}
 .opts2{display:grid;gap:12px}.opts2 button{font-size:17px;padding:10px 8px;min-height:48px;letter-spacing:0}
 .resPick{display:grid;gap:14px}.resPick button{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px;min-height:96px;background:rgba(14,39,71,.96);box-shadow:0 0 0 2px #3d6296,0 0 0 4px #061226;letter-spacing:0;font-size:14px;font-weight:500;line-height:1.3;text-shadow:none}
 .resPick button.on{box-shadow:0 0 0 3px #ffc53d,0 0 0 5px #061226}.resPick b{display:block;font-size:18px}.resPick .on b{color:#ffc53d}
@@ -2589,11 +2592,67 @@ function renderSettings() {
   $('seRes').innerHTML = Object.keys(RES_UI).map(v => `<button data-v="${v}" class="${v === resUi() ? 'on' : ''}" aria-pressed="${v === resUi()}">${resPic(v)}<span><b>${v} · ${RES_UI[v]}</b>${RES_INFO[v]}</span></button>`).join('');
   $('seRes').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { meta.resUi = b.dataset.v; saveMeta(); renderSettings(); });
 }
-function info(head, html) { $('inHead').textContent = head; $('inBody').innerHTML = html; $('info').classList.add('on'); $('inOk').focus({ preventScroll: true }); }
+function info(head, html, ok = 'Selvä') { $('inOk').textContent = ok; $('inOk').className = ok === 'Selvä' ? '' : 'ghost'; $('inHead').textContent = head; $('inBody').innerHTML = html; $('info').classList.add('on'); $('inOk').focus({ preventScroll: true }); }
 $('inOk').onclick = () => $('info').classList.remove('on');
 $('bSet').onclick = () => { renderSettings(); show('sSet'); };
 $('bSetBack').onclick = () => { titleStats(); show('sTitle'); };
 $('seCred').onclick = () => info('Mäkimatka', '<dl><dt>Pelin tekijä</dt><dd>Juhani Kerminen</dd><dt>Musiikki</dt><dd>Pelin omat sävelmät, Porilaisten marssi ja kansallislaulut</dd><dt>Fontit</dt><dd>Pixelify Sans ja VT323</dd></dl>');
+// ---------- Progress code (export and import of the development) ----------
+// The code is a list of fields "key + value" joined with ';', written in base 62 with a checksum, so it survives copying in any message app.
+// Cards, challenges, heroes and upgrades are stored by their id, never by their place: what is new in the game stays locked, what has been
+// removed is left out. Unknown fields are skipped. So: do not rename ids, and only add new hills to the end of HILLS (records use the index).
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', PTAG = 'MAKI';
+const pSum = t => { let h = 5381; for (const c of t) h = (h * 33 + c.charCodeAt(0)) % 238328; let o = ''; for (let i = 0; i < 3; i++) { o = B62[h % 62] + o; h = Math.floor(h / 62); } return o; };
+function progCode() {
+  const n = v => Math.max(0, Math.round(v || 0)).toString(36), ids = o => Object.keys(o || {}).filter(k => o[k]), M = meta.medals || {};
+  const hs = Object.keys(HEROES).filter(h => (meta.hx || {})[h] || ((meta.hu || {})[h] || []).length), H = h => (meta.hx || {})[h] || { lvl: 1, xp: 0 };
+  const cards = [...new Set(hs.flatMap(h => (meta.hu || {})[h] || []))]; // which heroes have the card: one bit for each hero of field x
+  const t = ['m' + n(meta.maine), 'y' + n(meta.seasons), 'r' + n(meta.best), 'q' + n(meta.bestRank), 's' + n(meta.salt), 'k' + n(meta.stakeMax), 'j' + n(meta.stake), 'g' + [M.g, M.s, M.b].map(n), 'h' + meta.hero, 'p' + meta.suit,
+    'l' + ids(meta.lv).map(k => k + ':' + n(meta.lv[k])), 'u' + (meta.un || []), 'd' + ids(meta.ch), 'x' + hs.map(h => [h, n(H(h).lvl), n(H(h).xp)].join(':')),
+    'c' + cards.map(c => c + ':' + n(hs.reduce((a, h, i) => a + (((meta.hu || {})[h] || []).includes(c) ? 2 ** i : 0), 0))),
+    'b' + HILLS.map((d, i) => (meta.pb || {})[d.city] ? n(i) + ':' + n(meta.pb[d.city] * 2) : '').filter(Boolean), 't' + (meta.tut ? 1 : 0)].join(';');
+  let v = 1n, o = ''; for (const c of t) v = v * 128n + BigInt(c.charCodeAt(0) & 127); // the leading 1 keeps the length
+  while (v) { o = B62[Number(v % 62n)] + o; v /= 62n; }
+  return PTAG + o + pSum(o);
+}
+// returns a complete progress (like meta), or null if the code is damaged; out = how many things this version does not know
+function progDecode(str) {
+  const m = String(str || '').replace(/[^0-9A-Za-z]/g, '').match(/MAKI([0-9A-Za-z]{8,6000})$/); if (!m) return null;
+  const o = m[1].slice(0, -3); if (pSum(o) !== m[1].slice(-3)) return null;
+  let v = 0n, t = ''; for (const c of o) v = v * 62n + BigInt(B62.indexOf(c)); while (v > 1n) { t = String.fromCharCode(Number(v % 128n)) + t; v /= 128n; }
+  const F = {}; for (const f of t.split(';')) F[f[0]] = f.slice(1);
+  const int = (x, max = 1e7) => clamp(parseInt(x, 36) || 0, 0, max), list = k => (F[k] || '').split(',').filter(Boolean), has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const N = newMeta(), g = list('g'); let out = 0; const ok = c => { if (!c) out++; return c; };
+  N.maine = int(F.m); N.seasons = int(F.y, 9999); N.best = int(F.r); N.bestRank = int(F.q, 999); N.salt = int(F.s) || N.salt; N.stakeMax = int(F.k, STAKES.length - 1); N.stake = int(F.j, N.stakeMax); if (F.t === '1') N.tut = 1;
+  if (g.some(x => int(x))) N.medals = { g: int(g[0], 9999), s: int(g[1], 9999), b: int(g[2], 9999) };
+  for (const e of list('l')) { const [id, l] = e.split(':'), it = SHOP.find(q => q.id === id); if (ok(it)) N.lv[id] = int(l, it.max); }
+  N.un = [...new Set(list('u'))].filter(id => ok(PERKS.some(q => q.id === id)));
+  for (const id of list('d')) if (ok(CHALS.some(q => q.id === id))) N.ch[id] = 1;
+  const hs = list('x').map(e => e.split(':'));
+  for (const [id, l, xp] of hs) if (ok(has(HEROES, id))) { const lvl = Math.max(1, int(l, 999)); N.hx[id] = { lvl, xp: int(xp, xpNeed(lvl) - 1) }; N.hu[id] = []; }
+  for (const e of list('c')) { const [id, b] = e.split(':'); if (ok(PERKS.some(q => q.id === id && q.hl))) hs.forEach(([h], i) => { if (N.hu[h] && Math.floor(int(b) / 2 ** i) % 2) N.hu[h].push(id); }); }
+  for (const e of list('b')) { const [i, d] = e.split(':'), q = HILLS[int(i)]; if (ok(q)) N.pb[q.city] = int(d) / 2; }
+  if (has(HEROES, F.h) && (!HEROES[F.h].ch || N.ch[HEROES[F.h].ch])) N.hero = F.h; if (has(SUITS, F.p) && (!SUITS[F.p].ch || N.ch[SUITS[F.p].ch])) N.suit = F.p;
+  return { meta: N, out };
+}
+const progRows = m => [['Maine', m.maine], ['Kausia', m.seasons], ['Päivityksiä', Object.values(m.lv || {}).reduce((a, x) => a + x, 0)], ['Kortteja', (m.un || []).length + Object.values(m.hu || {}).reduce((a, x) => a + x.length, 0)], ['Haasteita', Object.values(m.ch || {}).filter(Boolean).length], ['Paras hahmon taso', Math.max(1, ...Object.values(m.hx || {}).map(x => x.lvl))]];
+$('seExp').onclick = () => {
+  const code = progCode();
+  info('Vie kehitys', `<p>Kopioi koodi talteen, esimerkiksi muistiinpanoihin tai viestiin itsellesi.</p><textarea class="fname" id="peCode" readonly aria-label="Kehityskoodi">${code}</textarea><button id="peCopy">Kopioi koodi</button><p class="muted" style="margin-top:12px">Mukana ovat maine, päivitykset, kortit, hahmojen tasot, haasteet, mitalit ja mäkiennätykset. Kesken oleva kausi ei siirry.</p>`, 'Sulje');
+  $('peCopy').onclick = () => { const ok = copyText(code); if (!ok) { $('peCode').focus(); $('peCode').select(); } $('peCopy').textContent = ok ? 'Kopioitu!' : 'Kopioi valittu teksti itse'; };
+};
+$('seImp').onclick = () => {
+  info('Tuo kehitys', '<p>Liitä koodi tähän. Näet sisällön ennen kuin mikään muuttuu.</p><textarea class="fname" id="piCode" placeholder="MAKI…" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Kehityskoodi"></textarea><p id="piErr" role="alert" style="color:#ff8a8a;font-size:15px"></p><button id="piGo">Tarkista koodi</button>', 'Peruuta');
+  $('piGo').onclick = () => {
+    const d = progDecode($('piCode').value); if (!d) { $('piErr').textContent = 'Koodi ei kelpaa. Kopioi se kokonaan ja yritä uudelleen.'; SND.soi('huono'); return; }
+    const a = progRows(meta), b = progRows(d.meta);
+    info('Tuodaanko tämä?', `<table><tr><th></th><th>Nyt</th><th>Koodissa</th></tr>${b.map((r, i) => `<tr><td>${r[0]}</td><td>${a[i][1]}</td><td>${r[1]}</td></tr>`).join('')}</table>${d.out ? `<p class="muted">Koodissa on ${d.out} ${d.out === 1 ? 'asia, jota' : 'asiaa, joita'} tässä pelin versiossa ei ole. ${d.out === 1 ? 'Se jää' : 'Ne jäävät'} pois.</p>` : ''}<p>Nykyinen kehitys korvataan${savedRun ? ', ja <b>kesken oleva kausi poistuu</b>' : ''}. Tätä ei voi perua.</p><button id="piYes">Korvaa kehitys</button>`, 'Peruuta');
+    $('piYes').onclick = () => {
+      const N = d.meta; for (const k of ['did', 'nick', 'resUi', 'lang']) if (meta[k] !== undefined) N[k] = meta[k]; if (meta.tut) N.tut = 1; // these belong to the device
+      clearRun(); run = null; comp = null; meta = N; saveMeta(); $('info').classList.remove('on'); goHome(); toast('Kehitys tuotu', `${N.maine} mainetta, ${progRows(N)[3][1]} korttia.`);
+    };
+  };
+};
 // TODO: a real way to send feedback (needs an e-mail address or a service of its own)
 $('seBug').onclick = () => info('Palaute', '<p>Ei ole vielä edes tätä kehitetty :D</p>');
 $('puGo').onclick = closePause;
@@ -2945,7 +3004,7 @@ function showFriend(mode) {
   $('fGo').disabled = false;
   if (mode === 'home') {
     $('fKick').textContent = 'Samoissa tuulissa kavereiden kanssa'; $('fHead').textContent = 'Kaverikisa';
-    $('fBody').innerHTML = `<h3>Liity turnaukseen</h3><p class="muted">Kirjoita kaverilta saamasi koodi.</p><input class="fname" id="fCode" maxlength="24" placeholder="esim. K7Q2-M9XA-3BHC" autocapitalize="characters" autocomplete="off" spellcheck="false" style="letter-spacing:2px;text-transform:uppercase"><button id="fJoin">Liity</button><p class="muted" id="fErr" style="color:#ff6b6b"></p>
+    $('fBody').innerHTML = `<h3>Liity turnaukseen</h3><p class="muted">Kirjoita kaverilta saamasi koodi.</p><input class="fname" id="fCode" maxlength="48" placeholder="esim. K7Q2-M9XA-3BHC" autocapitalize="characters" autocomplete="off" spellcheck="false" style="letter-spacing:2px;text-transform:uppercase"><button id="fJoin">Liity</button><p class="muted" id="fErr" style="color:#ff6b6b"></p>
       <h3 style="margin-top:18px">Oma turnaus</h3><p class="muted">Valitse yhdestä kuuteen kisaa ja halutessasi bottihyppääjiä. Jokaisessa kisassa hypätään kaksi hyppyä. Saat lyhyen koodin, jonka annat kavereille: he hyppäävät samat kisat täsmälleen samoissa tuulissa samoja botteja vastaan, ja kaikkien tulokset näkyvät samassa taulukossa. Kavereiden hypyt näkyvät haamuina. Kaikki hyppäävät ilman Valmennuskeskusta ja kortteja.</p>`;
     $('fJoin').onclick = () => { const t = tDecode($('fCode').value); if (!t) { $('fErr').textContent = 'Koodi ei kelpaa. Tarkista kirjoitusasu.'; SND.soi('huono'); return; } joinFriend(t); };
     $('fCode').onkeydown = e => { if (e.key === 'Enter') $('fJoin').onclick(); };
